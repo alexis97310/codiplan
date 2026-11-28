@@ -161,3 +161,96 @@ Les douze écrans mesurés ne portent plus aucune violation `critical`/
 correction du point 2.3 profite aussi à `/sites/[id]`, non auditée par ce
 lot faute d'être nommée par le ticket — un futur lot d'accessibilité qui la
 mesurerait la trouvera déjà saine.
+
+## Reprise 9L63A-REPRISE-ACCESSIBILITE-BUREAU (28/11/2026)
+
+9L63 était RECALÉ : rouge deux fois sur la même cause, quatre échecs dans la
+4e tranche e2e, tous dans des écrans touchés par ce lot (contrat :
+`tickets/recales/9L63-ACCESSIBILITE-BUREAU.md`, non trouvé dans ce dépôt au
+moment de cette reprise — travaillé à partir de la mesure du pilote recopiée
+dans le ticket de reprise lui-même).
+
+**Les deux commits de `9L63-ACCESSIBILITE-BUREAU-garde` ont été repris par
+cherry-pick, sans conflit**, sur une branche dédiée partant d'`origin/main`
+(`main` étant déjà extraite dans un autre worktree) : `0ffd53d06` (point 1-2)
+et `54c975242` (point 3-4).
+
+**Les quatre échecs mesurés n'étaient AUCUN une régression** — aucun écran
+n'affiche moins qu'avant à l'utilisateur, seuls des localisateurs e2e
+devenus périmés par les deux corrections d'accessibilité du code (jamais le
+code lui-même) :
+
+1. **`ToggleAnnulees` et `BasculerPleinEcran` portent désormais `role="button"`**
+   (`aria-allowed-attr` critique corrigé par 9L63 : `aria-pressed` n'est pas
+   un attribut valide sur le rôle `link` par défaut d'un `<Link>`). Quatre
+   localisateurs cherchaient encore `getByRole("link", { name:
+   fr["planning.plein_ecran"] })` (ou `quitter_plein_ecran`) — devenus
+   `getByRole("button", ...)`, même nom, rôle corrigé :
+   - `tests/e2e/planning-gabarit-maquette.spec.ts:189` (« à 1280/1440 px, le
+     segment, les flèches et « Plein écran » restent sur la même ligne »).
+   - `tests/e2e/planning-largeur-et-carte.spec.ts:279`, `:307` (les deux
+     scènes « Plein écran » replie la colonne / la barre de navigation).
+   - `tests/e2e/planning-largeur-et-carte.spec.ts:332` et `:339`
+     (« sous 901 px… ») — PAS listée par la mesure du pilote (son
+     `.not.toBeVisible()` passait sans le vouloir sur un localisateur qui ne
+     trouvait plus rien), mais de la même famille et corrigée pour la même
+     raison : un `getByRole("link", ...)` qui ne trouve jamais rien ne prouve
+     plus que l'absence du bouton d'entrée sous 901 px — par accident, pas
+     par la règle testée. Corrigée pour que l'assertion reste honnête.
+2. **`EnTeteFiche` pose désormais un `<dl>` PAR fait, plus un seul autour de
+   tous** (`definition-list`/`dlitem` sérieux). `tests/e2e/
+   9ef-tp-ux4-2-fiches-1.spec.ts:315` prenait `page.locator("dl").first()`
+   en supposant un seul `<dl>` portant tous les faits de la fiche site — il
+   ne ramène plus que le premier (« Client »), d'où l'absence apparente de
+   la commune (second fait, « Adresse »). Remplacé par `page.locator("main#
+   contenu header").first()` : le `<header>` de la fiche (posé par
+   `components/mise-en-page/page.tsx`) englobe tous les faits, quel que soit
+   leur nombre de `<dl>`, et `main#contenu` l'isole du `<header>` du bandeau
+   de navigation globale (`BandeauBureau`), qui le précède dans le DOM —
+   sans cette portée, `page.locator("header").first()` aurait ramené le
+   bandeau, pas la fiche.
+
+**Recherche des localisateurs de la même famille** (`tests/e2e/**`) :
+   - `plein_ecran`/`afficher_annulees` : seuls les deux fichiers ci-dessus
+     les référencent — aucun autre.
+   - `locator("dl")` / `"dt"` / `"dd"` : un seul autre point d'appel
+     (`9eb-2-parc-imports-gabarit.spec.ts`, composant différent, sans
+     rapport) ; `9eq-fiche-intervention.spec.ts:162` utilise `dt` suivi de
+     `following-sibling::dd[1]` — dt et dd restent des frères directs DANS
+     leur propre `<dl>` depuis 9L63, ce motif reste exact, rien à changer.
+   - `nav.mon_compte` : cinq fichiers le cherchent par `getByRole("link", {
+     name: fr["nav.mon_compte"] })`, SANS `exact: true` — le nom accessible
+     est désormais « AD Mon compte » (initiales + texte `sr-only`), et un
+     nom non-exact est un sous-texte normalisé chez Playwright : ces cinq
+     localisateurs continuent de trouver le lien sans modification.
+   - `aria-pressed` : cinq assertions dans deux fichiers, toutes sur des
+     composants étrangers à ce lot (pastilles de checklist) — sans rapport.
+
+**Aucune assertion retirée ni élargie** : les quatre épreuves corrigées
+prouvent exactement ce qu'elles prouvaient avant 9L63 — la position des
+éléments, le repli de la colonne/de la barre, la présence de la commune —
+jamais moins.
+
+### Vérification
+
+- `CI=1 npx playwright test --workers=1` sur les quatre fichiers cités plus
+  `tests/e2e/9l63-accessibilite-bureau.spec.ts` (l'épreuve axe) : 39 passés.
+- `CI=1 pnpm verify` (format + typecheck + lint + test 546/6153 + test:
+  isolation 270/2613 + build) : vert.
+- `tests/e2e/tous-les-ecrans-rendent.spec.ts` : 62 passés, 4 ignorés
+  (pré-existant, sans rapport avec ce lot).
+- `pnpm test:isolation` seul, rejoué deux fois : vert les deux fois
+  (270/270, 2613/2613) — une exécution intercalée (non retenue) avait fait
+  échouer `tests/isolation/document.test.ts:668` sur la FORME du plan
+  PostgreSQL (`hashed subplan`/`semi join`/`hash join` attendu, non trouvé),
+  reproductible ni avant ni après : un choix de planificateur non
+  déterministe, sans rapport avec ce lot (aucun fichier touché par 9L63 ni
+  par cette reprise n'approche `document.test.ts` ni ses requêtes). Non
+  retouché, conformément à l'interdit de ce ticket — signalé ici pour
+  mémoire, pas pour fixer.
+
+### Numéro d'arbitrage
+
+Aucun — ce lot ne tranche aucune règle métier, ne touche à aucun schéma, et
+ne corrige que des localisateurs de test. `docs/arbitrages.md` inchangé,
+comme le disait déjà 9L63 pour son propre contenu.
