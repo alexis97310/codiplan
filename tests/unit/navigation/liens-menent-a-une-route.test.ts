@@ -63,7 +63,7 @@ describe("chaque lien statique de navigation désigne une route qui existe", () 
   it("la barre du portail (ENTREES_PORTAIL)", () => {
     for (const entree of ENTREES_PORTAIL) {
       expect(entree.chemin, entree.cle).not.toBeNull();
-      expect(ROUTES_REELLES.has(entree.chemin as string), entree.chemin).toBe(
+      expect(ROUTES_REELLES.has(entree.chemin as string), entree.cle).toBe(
         true,
       );
     }
