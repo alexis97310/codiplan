@@ -25,18 +25,23 @@ export type FaitFiche = {
 };
 
 /**
- * `<dl>`, avec `<dt>`/`<dd>` par fait — PAS une paire de `<div>` muets :
- * plusieurs épreuves de bout en bout de la fiche cherchaient déjà le
- * `<dt>` « Technicien » (`intervention.technicien`) ou le `<dd>` d'une
- * machine n'importe où sur la page, et continuent de le trouver ici, sans
- * qu'aucune attente n'ait eu besoin de changer — seul le `<dt>` « Date
- * planifiée » devient « Créneau », renommage voulu par la maquette.
+ * UN `<dl>` PAR FAIT, PAS UN `<dl>` AUTOUR DE TOUS (9L63-ACCESSIBILITE-
+ * BUREAU, `definition-list`/`dlitem` sérieux mesurés par axe) — un `<dl>`
+ * qui contient directement un `<div>` exige que CE `<div>` ne contienne que
+ * le groupe `<dt>`/`<dd>`, rien d'autre : l'icône, posée juste avant le
+ * `<dt>`/`<dd>` de chaque fait, en faisait un troisième enfant. Toujours
+ * `<dt>`/`<dd>` par fait — PAS une paire de `<div>` muets : plusieurs
+ * épreuves de bout en bout de la fiche cherchaient déjà le `<dt>`
+ * « Technicien » (`intervention.technicien`) ou le `<dd>` d'une machine
+ * n'importe où sur la page, et continuent de le trouver ici, sans qu'aucune
+ * attente n'ait eu besoin de changer — seul le `<dt>` « Date planifiée »
+ * devient « Créneau », renommage voulu par la maquette.
  */
 export function EnTeteFiche({
   faits,
 }: Readonly<{ faits: readonly FaitFiche[] }>) {
   return (
-    <dl className="flex flex-wrap gap-x-5 gap-y-2">
+    <div className="flex flex-wrap gap-x-5 gap-y-2">
       {faits.map((fait) => (
         <div key={fait.cle} className="flex min-w-0 items-start gap-2">
           <Icone
@@ -44,14 +49,14 @@ export function EnTeteFiche({
             taille={16}
             className="text-app-encre-faible mt-0.5"
           />
-          <div className="min-w-0 break-words hyphens-auto">
+          <dl className="min-w-0 break-words hyphens-auto">
             <dt className="text-app-encre-faible text-12 font-bold">
               {fait.libelle}
             </dt>
             <dd className="text-13 font-bold">{fait.valeur}</dd>
-          </div>
+          </dl>
         </div>
       ))}
-    </dl>
+    </div>
   );
 }

@@ -373,10 +373,10 @@ export function BarreDeNavigation({
                     ? CHEMINS_MON_COMPTE.portail
                     : CHEMINS_MON_COMPTE.bureau
                 }
-                aria-label={t("nav.mon_compte")}
                 className="rounded-full"
               >
                 <Avatar initiales={initiales} />
+                <span className="sr-only">{t("nav.mon_compte")}</span>
               </Link>
             </div>
           )}
@@ -781,12 +781,18 @@ function Deconnexion() {
   );
 }
 
+/**
+ * NI `aria-label` SUR LE LIEN, NI `aria-hidden` ICI
+ * (9L63-ACCESSIBILITE-BUREAU, `label-content-name-mismatch` sérieux mesuré
+ * par axe) — le lien qui l'entoure n'a plus de nom posé à la main : son nom
+ * accessible se compose de ce texte, VISIBLE ET LU (« AD »), suivi du
+ * `sr-only` « Mon compte » au point d'appel. Un `aria-label` figé aurait
+ * remplacé ce texte rendu à l'écran par un nom qui ne le contient pas —
+ * exactement ce que cette règle refuse.
+ */
 function Avatar({ initiales }: { readonly initiales: string }) {
   return (
-    <span
-      aria-hidden
-      className="bg-app-chrome-actif-encre text-app-chrome-fond grid h-8 w-8 shrink-0 place-items-center rounded-full text-xs font-bold"
-    >
+    <span className="bg-app-chrome-actif-encre text-app-chrome-fond grid h-8 w-8 shrink-0 place-items-center rounded-full text-xs font-bold">
       {initiales}
     </span>
   );

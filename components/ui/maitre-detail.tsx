@@ -115,7 +115,19 @@ export function RangeeMaitreDetail({
     >
       <div>
         <h3 className="mb-[4px] text-[14px] font-bold">{titre}</h3>
-        <p className="text-app-encre-faible text-[12px] font-bold">
+        {/* `text-app-encre` sur la ligne SÉLECTIONNÉE
+            (9L63-ACCESSIBILITE-BUREAU, `color-contrast` sérieux mesuré par
+            axe : 4,4:1 sur `bg-app-bleu-fond`, sous le seuil 4,5:1) — AUCUN
+            jeton neuf, le même texte secondaire REPREND `--app-encre`,
+            déjà posé au registre, uniquement là où le fond pâle approximé
+            (voir l'en-tête de ce fichier) l'exige ; la ligne non
+            sélectionnée garde `text-app-encre-faible`, inchangée. */}
+        <p
+          className={cn(
+            "text-[12px] font-bold",
+            selectionnee ? "text-app-encre" : "text-app-encre-faible",
+          )}
+        >
           {sousTitre}
         </p>
       </div>

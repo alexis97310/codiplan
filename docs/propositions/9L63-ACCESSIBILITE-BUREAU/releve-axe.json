@@ -1,0 +1,50 @@
+[
+  {
+    "ecran": "Planning",
+    "violations": []
+  },
+  {
+    "ecran": "Interventions (liste)",
+    "violations": []
+  },
+  {
+    "ecran": "fiche intervention",
+    "violations": []
+  },
+  {
+    "ecran": "nouvelle demande (volet)",
+    "violations": []
+  },
+  {
+    "ecran": "Clients (liste)",
+    "violations": []
+  },
+  {
+    "ecran": "fiche client",
+    "violations": []
+  },
+  {
+    "ecran": "Parc (liste)",
+    "violations": []
+  },
+  {
+    "ecran": "fiche machine",
+    "violations": []
+  },
+  {
+    "ecran": "Tableau de bord",
+    "violations": []
+  },
+  {
+    "ecran": "Paramètres › Société",
+    "violations": []
+  },
+  {
+    "ecran": "Paramètres › Matériel",
+    "violations": []
+  },
+  {
+    "ecran": "Mon compte",
+    "violations": []
+  }
+]

@@ -4892,6 +4892,11 @@ function Deplacement({
  * LE FILTRE DES ANNULÉES (PG-A8-ANNULEES-MASQUEES) — un lien qui bascule
  * `?annulees=1`, en préservant la vue et la période affichées : jamais un
  * `<form>` séparé, qui perdrait `vue`/`jour`/`semaine` au premier envoi.
+ *
+ * `role="button"` (9L63-ACCESSIBILITE-BUREAU, `aria-allowed-attr` critique
+ * mesuré par axe) — `aria-pressed` n'est pas un attribut ARIA valide sur le
+ * rôle `link` par défaut d'un `<a>` ; ce lien se comporte comme une bascule,
+ * jamais comme une navigation vers un autre contenu, donc le rôle `button`.
  */
 function ToggleAnnulees({
   vue,
@@ -4912,6 +4917,7 @@ function ToggleAnnulees({
   return (
     <Link
       href={href}
+      role="button"
       aria-pressed={afficherAnnulees}
       className={
         afficherAnnulees
@@ -4952,7 +4958,8 @@ function hrefSansPleinEcran(
  * Jour et « 2 semaines » par 9G4-PLANNING-JOUR-ET-MOIS, point 4 — D193
  * justifie l'absence de chevron de repli par ce bouton, qui jusqu'ici ne
  * manquait qu'à ces deux vues). Même patron que `ToggleAnnulees` juste
- * au-dessus : un `<Link>`, `aria-pressed`, l'état dans l'URL.
+ * au-dessus : un `<Link>`, `aria-pressed`, l'état dans l'URL — et le même
+ * `role="button"` (9L63-ACCESSIBILITE-BUREAU), pour la même raison.
  */
 function BasculerPleinEcran({
   vue,
@@ -4974,6 +4981,7 @@ function BasculerPleinEcran({
   return (
     <Link
       href={href}
+      role="button"
       aria-pressed={pleinEcran}
       className={
         pleinEcran

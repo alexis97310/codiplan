@@ -23,8 +23,14 @@ export function Jauge({
   return (
     <div data-bloc="jauge" className="flex flex-col gap-1.5">
       <p className="text-13 font-bold">{etiquette}</p>
+      {/* `aria-label={etiquette}` (9L63-ACCESSIBILITE-BUREAU,
+          `aria-progressbar-name` sérieux mesuré par axe) — LE MÊME TEXTE
+          que le `<p>` juste au-dessus, jamais un second rédigé à la main :
+          `etiquette` dit déjà « N sur 8 », la seule donnée que la barre
+          illustre (voir l'en-tête de ce fichier). */}
       <div
         role="progressbar"
+        aria-label={etiquette}
         aria-valuenow={pourcentage}
         aria-valuemin={0}
         aria-valuemax={100}
