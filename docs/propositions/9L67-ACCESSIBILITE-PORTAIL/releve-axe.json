@@ -1,0 +1,50 @@
+[
+  {
+    "ecran": "connexion (375px)",
+    "violations": []
+  },
+  {
+    "ecran": "liste des interventions (375px)",
+    "violations": []
+  },
+  {
+    "ecran": "fiche intervention (375px)",
+    "violations": []
+  },
+  {
+    "ecran": "bon (sans photo) (375px)",
+    "violations": []
+  },
+  {
+    "ecran": "bon avec photo (375px)",
+    "violations": []
+  },
+  {
+    "ecran": "Mon compte (375px)",
+    "violations": []
+  },
+  {
+    "ecran": "connexion (1280px)",
+    "violations": []
+  },
+  {
+    "ecran": "liste des interventions (1280px)",
+    "violations": []
+  },
+  {
+    "ecran": "fiche intervention (1280px)",
+    "violations": []
+  },
+  {
+    "ecran": "bon (sans photo) (1280px)",
+    "violations": []
+  },
+  {
+    "ecran": "bon avec photo (1280px)",
+    "violations": []
+  },
+  {
+    "ecran": "Mon compte (1280px)",
+    "violations": []
+  }
+]
