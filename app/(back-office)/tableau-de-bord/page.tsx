@@ -65,6 +65,7 @@ import {
   chargerCalendrierAgence,
   type CacheCalendrierAgence,
 } from "@/lib/calendar/agence";
+import type { Calendrier } from "@/lib/calendar/calendrier";
 import { absencesDeLaPeriode } from "@/lib/absences/depot";
 import { annuaireDesPersonnes, type Annuaire } from "@/lib/auth/annuaire";
 import { type ContexteSession } from "@/lib/auth/contexte";
@@ -1326,56 +1327,80 @@ async function demandesACandidatesAQualifier(
     return [];
   }
   const societeId = contexte.societeId as string;
-  const clients = await avecContexteApplicatif(contexte, (tx) =>
-    tx.client.findMany({
+
+  // UNE SEULE TRANSACTION, ET UNE FENÊTRE PAR AGENCE PLUTÔT QUE PAR DEMANDE
+  // (PERF, 9L69) : la borne haute (`instant`) est la MÊME pour toutes les
+  // candidates — c'est un paramètre de l'appel, jamais une donnée de la
+  // demande —, seule la borne basse (`depose_le`) varie. En prenant la plus
+  // ANCIENNE dépose de chaque agence comme borne basse commune, le calendrier
+  // chargé couvre un SUR-ENSEMBLE des jours particuliers dont chaque demande a
+  // besoin, jamais un sous-ensemble : le résultat de `etatAccuse` par demande
+  // ne change pas d'une ligne, seul le nombre de requêtes bouge — de deux par
+  // DEMANDE à deux par AGENCE candidate.
+  return avecContexteApplicatif(contexte, async (tx) => {
+    const clients = await tx.client.findMany({
       where: { id: { in: [...new Set(candidates.map((d) => d.client_id))] } },
       select: { id: true, raison_sociale: true },
-    }),
-  );
-  const nomClientDe = new Map(clients.map((c) => [c.id, c.raison_sociale]));
-  const cache: CacheCalendrierAgence = new Map();
-
-  const resultats: {
-    readonly id: string;
-    readonly clientNom: string;
-    readonly source: string;
-    readonly deposeLe: Date;
-    readonly minutesOuvrees: number;
-  }[] = [];
-  for (const demande of candidates) {
-    const calendrier = await avecContexteApplicatif(contexte, (tx) =>
-      chargerCalendrierAgence(
-        tx,
-        {
-          societeId,
-          agenceId: demande.agence_id,
-          fenetre: {
-            du: versLocal(demande.depose_le, "UTC"),
-            au: versLocal(instant, "UTC"),
-          },
-        },
-        cache,
-      ),
-    );
-    if (calendrier === null) {
-      continue;
-    }
-    const etat = etatAccuse(calendrier, {
-      compteurDepart: demande.compteur_accuse_le,
-      accuseLe: demande.accuse_le,
-      maintenant: instant,
     });
-    if (etat.etat === "sans_reponse" && etat.depasse) {
-      resultats.push({
-        id: demande.id,
-        clientNom: nomClientDe.get(demande.client_id) ?? "",
-        source: demande.source,
-        deposeLe: demande.depose_le,
-        minutesOuvrees: etat.minutesOuvrees,
-      });
+    const nomClientDe = new Map(clients.map((c) => [c.id, c.raison_sociale]));
+
+    const premiereDeposeParAgence = new Map<string, Date>();
+    for (const demande of candidates) {
+      const courante = premiereDeposeParAgence.get(demande.agence_id);
+      if (courante === undefined || demande.depose_le < courante) {
+        premiereDeposeParAgence.set(demande.agence_id, demande.depose_le);
+      }
     }
-  }
-  return resultats;
+
+    const cache: CacheCalendrierAgence = new Map();
+    const calendrierParAgence = new Map<string, Calendrier | null>();
+    for (const [agenceId, premiereDepose] of premiereDeposeParAgence) {
+      calendrierParAgence.set(
+        agenceId,
+        await chargerCalendrierAgence(
+          tx,
+          {
+            societeId,
+            agenceId,
+            fenetre: {
+              du: versLocal(premiereDepose, "UTC"),
+              au: versLocal(instant, "UTC"),
+            },
+          },
+          cache,
+        ),
+      );
+    }
+
+    const resultats: {
+      readonly id: string;
+      readonly clientNom: string;
+      readonly source: string;
+      readonly deposeLe: Date;
+      readonly minutesOuvrees: number;
+    }[] = [];
+    for (const demande of candidates) {
+      const calendrier = calendrierParAgence.get(demande.agence_id) ?? null;
+      if (calendrier === null) {
+        continue;
+      }
+      const etat = etatAccuse(calendrier, {
+        compteurDepart: demande.compteur_accuse_le,
+        accuseLe: demande.accuse_le,
+        maintenant: instant,
+      });
+      if (etat.etat === "sans_reponse" && etat.depasse) {
+        resultats.push({
+          id: demande.id,
+          clientNom: nomClientDe.get(demande.client_id) ?? "",
+          source: demande.source,
+          deposeLe: demande.depose_le,
+          minutesOuvrees: etat.minutesOuvrees,
+        });
+      }
+    }
+    return resultats;
+  });
 }
 
 function termineesPourLeBloc(
