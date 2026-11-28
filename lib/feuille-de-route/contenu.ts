@@ -35,7 +35,7 @@ export type SectionFeuilleDeRoute = {
 };
 
 /** La date affichée en sous-titre de la page. */
-export const DATE_ETAT_FEUILLE_DE_ROUTE = "27/11/2026";
+export const DATE_ETAT_FEUILLE_DE_ROUTE = "28/11/2026";
 
 export const SECTIONS_FEUILLE_DE_ROUTE: readonly SectionFeuilleDeRoute[] = [
   {
@@ -110,6 +110,11 @@ export const SECTIONS_FEUILLE_DE_ROUTE: readonly SectionFeuilleDeRoute[] = [
   {
     titre: "Livré depuis le 31/10",
     elements: [
+      {
+        statut: "livre",
+        titre:
+          "Accessibilité du bureau mesurée automatiquement (axe) à 1280 px sur douze écrans (planning, interventions, nouvelle demande, clients, parc, tableau de bord, Paramètres › Société et › Matériel, Mon compte) ; cinq défauts critiques/sérieux corrigés (rôle ARIA sur deux liens de bascule du planning, nom accessible de l'avatar « Mon compte », structure du `<dl>` de l'en-tête de fiche, contraste du texte secondaire sur une ligne sélectionnée du parc, nom de la jauge du tableau de bord) sans changer de jeton de couleur — (9L63).",
+      },
       {
         statut: "livre",
         titre:
