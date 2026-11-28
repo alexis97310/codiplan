@@ -39,9 +39,7 @@ import { RACINE } from "../outils/fichiers-source";
  * n'existe pas ENCORE, et le lien ne se rend jamais (`entreesAffichables`).
  */
 
-const ROUTES_REELLES = new Set(
-  routesStatiquesDuDepot(join(RACINE, "app")),
-);
+const ROUTES_REELLES = new Set(routesStatiquesDuDepot(join(RACINE, "app")));
 
 describe("chaque lien statique de navigation désigne une route qui existe", () => {
   it("la population de routes n'est pas vide, et elle vient du dépôt", () => {

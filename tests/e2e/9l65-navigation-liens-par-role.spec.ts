@@ -117,7 +117,11 @@ const ROLES_DE_BUREAU: ReadonlyArray<{
   readonly email: string;
   readonly role: Role;
 }> = [
-  { nom: "ADMS", email: COMPTE_ADMIN_SOCIETE_EPREUVE, role: Role.admin_societe },
+  {
+    nom: "ADMS",
+    email: COMPTE_ADMIN_SOCIETE_EPREUVE,
+    role: Role.admin_societe,
+  },
   { nom: "DIR", email: EMAIL_DIRECTION, role: Role.direction },
   { nom: "RM", email: COMPTE_RM_EPREUVE, role: Role.responsable_materiel },
   { nom: "RS", email: COMPTE_RS_EPREUVE, role: Role.responsable_sav },
@@ -140,8 +144,10 @@ for (const { nom, email, role } of ROLES_DE_BUREAU) {
       expect(chemin, `${nom} — ${entree.cle}`).not.toBeNull();
 
       const reponse = await page.goto(chemin as string);
-      expect(reponse, `${nom} — ${chemin} n'a rendu aucune réponse`).not
-        .toBeNull();
+      expect(
+        reponse,
+        `${nom} — ${chemin} n'a rendu aucune réponse`,
+      ).not.toBeNull();
       expect(
         reponse!.status(),
         `${nom} — ${chemin} a répondu ${reponse!.status()}`,
@@ -166,8 +172,10 @@ test("rôle TEC — chaque entrée de la barre basse du terrain ouvre, sans 404 
   expect(ENTREES_BARRE_BASSE.length).toBeGreaterThan(0);
   for (const entree of ENTREES_BARRE_BASSE) {
     const reponse = await page.goto(entree.chemin);
-    expect(reponse, `TEC — ${entree.chemin} n'a rendu aucune réponse`).not
-      .toBeNull();
+    expect(
+      reponse,
+      `TEC — ${entree.chemin} n'a rendu aucune réponse`,
+    ).not.toBeNull();
     expect(
       reponse!.status(),
       `TEC — ${entree.chemin} a répondu ${reponse!.status()}`,
