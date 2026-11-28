@@ -113,6 +113,11 @@ export const SECTIONS_FEUILLE_DE_ROUTE: readonly SectionFeuilleDeRoute[] = [
       {
         statut: "livre",
         titre:
+          "Accessibilité du portail mesurée automatiquement (axe) à 375 et 1280 px sur six écrans (connexion, liste des interventions, fiche, bon sans puis avec photo visible, Mon compte) : aucun défaut, quelle que soit la gravité — (9L67).",
+      },
+      {
+        statut: "livre",
+        titre:
           "Pages « introuvable » et « erreur » propres à chacun des trois espaces (bureau, terrain, portail), nichées derrière le chrome du segment plutôt que de remonter à la racine ; une fiche d'une autre société rend exactement le même texte qu'une adresse inconnue — (9L66).",
       },
       {
