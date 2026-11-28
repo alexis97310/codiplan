@@ -343,7 +343,10 @@ async function inviterLeCompteDuPortail(scene: Scene): Promise<void> {
  * `utilisateur_client_client_fkey` : l'invitation a posé une ligne qui
  * référence le client, et rien dans ce lot n'a besoin de la défaire.
  */
-async function nettoyerScene(client: PrismaClient, scene: Scene): Promise<void> {
+async function nettoyerScene(
+  client: PrismaClient,
+  scene: Scene,
+): Promise<void> {
   await client.$transaction([
     client.$executeRawUnsafe(
       `SET LOCAL "fige_a_la_cloture.exemption" = 'fixture_isolation'`,
@@ -428,7 +431,9 @@ for (const largeur of [375, 1280] as const) {
   test(`${largeur} px — bon (sans photo)`, async ({ page }) => {
     await page.setViewportSize({ width: largeur, height: 900 });
     await ouvrirLaSessionPortail(page);
-    await page.goto(`/portail/interventions/${scene.interventionClotureeId}/bon`);
+    await page.goto(
+      `/portail/interventions/${scene.interventionClotureeId}/bon`,
+    );
     await expect(page).toHaveURL(/\/bon$/);
     await auditerEcran(page, "bon (sans photo)", largeur);
   });
@@ -436,7 +441,9 @@ for (const largeur of [375, 1280] as const) {
   test(`${largeur} px — bon avec photo visible`, async ({ page }) => {
     await page.setViewportSize({ width: largeur, height: 900 });
     await ouvrirLaSessionPortail(page);
-    await page.goto(`/portail/interventions/${scene.interventionAvecPhotoId}/bon`);
+    await page.goto(
+      `/portail/interventions/${scene.interventionAvecPhotoId}/bon`,
+    );
     await expect(page).toHaveURL(/\/bon$/);
     const photo = page.locator("img[src^='/api/documents/']").first();
     await expect(photo).toBeVisible();
