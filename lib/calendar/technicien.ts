@@ -115,6 +115,96 @@ export async function chargerCalendrierDuTechnicien(
 }
 
 /**
+ * LA MÊME RÈGLE, PAR LOT (PERF, 9L69) — un appelant qui a plusieurs
+ * techniciens sous les yeux (planning, tableau de bord) et appelait
+ * `chargerCalendrierDuTechnicien` une fois par technicien payait DEUX
+ * requêtes (`technicien`, `technicienCalendrier`) par technicien distinct,
+ * en plus du calendrier d'agence déjà mutualisé par `cache`. Cette fonction
+ * les lit toutes les DEUX en UNE fois chacune, par `IN (...)`, quel que soit
+ * le nombre de techniciens.
+ *
+ * Rend un `Calendrier | null` par identifiant, selon EXACTEMENT la même
+ * règle de priorité que `chargerCalendrierDuTechnicien` : horaires propres
+ * s'il en a, sinon ceux de son agence ; `null` si le technicien n'a pas de
+ * rattachement ou si son agence n'a pas de calendrier.
+ */
+export async function chargerCalendriersDesTechniciens(
+  tx: Prisma.TransactionClient,
+  parametres: {
+    societeId: string;
+    utilisateurIds: readonly string[];
+    fenetre: FenetreJours;
+  },
+  cache?: CacheCalendrierAgence,
+): Promise<Map<string, Calendrier | null>> {
+  const { societeId, fenetre } = parametres;
+  const ids = [...new Set(parametres.utilisateurIds)];
+  const resultat = new Map<string, Calendrier | null>();
+  if (ids.length === 0) {
+    return resultat;
+  }
+
+  const techniciens = await tx.technicien.findMany({
+    where: { societe_id: societeId, utilisateur_id: { in: ids } },
+    select: { utilisateur_id: true, agence_id: true },
+  });
+  const agenceDuTechnicien = new Map(
+    techniciens.map((t) => [t.utilisateur_id, t.agence_id]),
+  );
+
+  const exceptions = await tx.technicienCalendrier.findMany({
+    where: { societe_id: societeId, utilisateur_id: { in: ids } },
+    select: {
+      utilisateur_id: true,
+      calendrier: {
+        select: {
+          code: true,
+          plages: {
+            select: {
+              jour_semaine: true,
+              debut_minutes: true,
+              fin_minutes: true,
+            },
+          },
+        },
+      },
+    },
+  });
+  const exceptionDuTechnicien = new Map(
+    exceptions.map((e) => [e.utilisateur_id, e.calendrier]),
+  );
+
+  for (const utilisateurId of ids) {
+    const agenceId = agenceDuTechnicien.get(utilisateurId);
+    if (agenceId === undefined) {
+      resultat.set(utilisateurId, null);
+      continue;
+    }
+    const agence = await chargerCalendrierAgence(
+      tx,
+      { societeId, agenceId, fenetre },
+      cache,
+    );
+    if (agence === null) {
+      resultat.set(utilisateurId, null);
+      continue;
+    }
+    const exception = exceptionDuTechnicien.get(utilisateurId);
+    if (exception === undefined || exception.plages.length === 0) {
+      resultat.set(utilisateurId, agence);
+      continue;
+    }
+    resultat.set(utilisateurId, {
+      ...agence,
+      code: exception.code,
+      plages: exception.plages,
+    });
+  }
+
+  return resultat;
+}
+
+/**
  * LE FUSEAU D'UN TECHNICIEN — celui de son AGENCE, jamais celui de l'appareil
  * (L0-08, D72, I7).
  *

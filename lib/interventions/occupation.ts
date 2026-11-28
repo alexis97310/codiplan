@@ -3,7 +3,7 @@ import {
   chargerCalendrierAgence,
   type CacheCalendrierAgence,
 } from "@/lib/calendar/agence";
-import { chargerCalendrierDuTechnicien } from "@/lib/calendar/technicien";
+import { chargerCalendriersDesTechniciens } from "@/lib/calendar/technicien";
 import { minutesOuvrees } from "@/lib/calendar/ouverture";
 import { minuit, versInstant, type JourLocal } from "@/lib/calendar/fuseau";
 import { type PrismaClient } from "@prisma/client";
@@ -267,6 +267,25 @@ export async function occupationsDuPlanning(
       const cacheAgence: CacheCalendrierAgence = new Map();
       const jours = { du: minuit(fenetre.du), au: minuit(fenetre.au) };
 
+      // LE CALENDRIER DE CHAQUE TECHNICIEN EST LU PAR LOT (PERF, 9L69),
+      // AVANT la boucle : un `technicien.findFirst` et un
+      // `technicienCalendrier.findFirst` PAR technicien distinct étaient
+      // deux requêtes qui ne se mutualisaient pas, à la différence du
+      // calendrier d'agence (`cacheAgence`) — une société à cent techniciens
+      // en payait deux cents.
+      const idsTechniciens = [
+        ...new Set(
+          [...groupes.values()]
+            .map(({ cle }) => cle.technicienId)
+            .filter((id): id is string => id !== null),
+        ),
+      ];
+      const calendriersTechniciens = await chargerCalendriersDesTechniciens(
+        tx,
+        { societeId, utilisateurIds: idsTechniciens, fenetre: jours },
+        cacheAgence,
+      );
+
       for (const { cle, lignes } of groupes.values()) {
         const cleCache = `${cle.technicienId ?? ""}|${cle.agenceId}`;
         let ouvrables = ouvrablesParCle.get(cleCache);
@@ -288,12 +307,7 @@ export async function occupationsDuPlanning(
           const calendrier =
             (cle.technicienId === null
               ? null
-              : await chargerCalendrierDuTechnicien(tx, {
-                  societeId,
-                  utilisateurId: cle.technicienId,
-                  fenetre: jours,
-                  cache: cacheAgence,
-                })) ??
+              : (calendriersTechniciens.get(cle.technicienId) ?? null)) ??
             (await chargerCalendrierAgence(
               tx,
               {
