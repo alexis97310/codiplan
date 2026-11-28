@@ -6685,8 +6685,13 @@ export const fr = {
   // canal d'information, soumis au cloisonnement comme une requête) et jamais
   // de trace technique.
   "etat.erreur.titre": "Une erreur est survenue",
+  // DEPUIS 9L66-PAGES-ERREUR-TROIS-ESPACES : ne promet plus « revenir à
+  // l'écran précédent » — le second geste est désormais une destination
+  // NOMMÉE (« Retourner à l'accueil », « Revenir à ma journée »…), jamais
+  // `router.back()`, pour que ce même texte reste vrai dans les trois espaces
+  // ET à la racine (voir `components/ui/etat-ecran.tsx`).
   "etat.erreur.description":
-    "Quelque chose s'est mal passé de ce côté-ci. Vous pouvez réessayer, ou revenir à l'écran précédent.",
+    "Quelque chose s'est mal passé de ce côté-ci. Vous pouvez réessayer, ou retourner à l'accueil.",
   // Une page introuvable propose une SORTIE — un écran sans sortie est une
   // impasse.
   "etat.introuvable.titre": "Page introuvable",
@@ -6697,12 +6702,17 @@ export const fr = {
   "etat.erreur_globale.titre": "L'application ne peut pas s'afficher",
   "etat.erreur_globale.description":
     "Une erreur inattendue a interrompu le chargement. Vous pouvez réessayer, ou retourner à l'accueil.",
-  // Les trois actions, PARTAGÉES entre les états ci-dessus plutôt que
-  // recopiées : aucun délai, aucun compte à rebours, aucun réessai
+  // Les deux gestes, PARTAGÉS entre les états ci-dessus plutôt que
+  // recopiés : aucun délai, aucun compte à rebours, aucun réessai
   // automatique — un geste que l'humain actionne, et rien de plus (§8).
   "etat.reessayer": "Réessayer",
-  "etat.retour_arriere": "Revenir en arrière",
   "etat.retour_accueil": "Retourner à l'accueil",
+  // LES DEUX AUTRES DESTINATIONS DE RETOUR, UNE PAR ESPACE
+  // (9L66-PAGES-ERREUR-TROIS-ESPACES) — le terrain réutilise
+  // `terrain.hors_reseau.revenir_a_ma_journee`, déjà écrite pour exactement ce
+  // geste dans la coquille hors réseau.
+  "etat.retour_tableau_de_bord": "Retour au tableau de bord",
+  "etat.retour_portail": "Retour à l'accueil du portail",
 
   // ── L'ÉQUIPE — créer, modifier, désactiver un technicien (ÉQUIPE-1) ──────
   //

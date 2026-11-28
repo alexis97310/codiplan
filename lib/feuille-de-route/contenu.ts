@@ -35,7 +35,7 @@ export type SectionFeuilleDeRoute = {
 };
 
 /** La date affichée en sous-titre de la page. */
-export const DATE_ETAT_FEUILLE_DE_ROUTE = "28/11/2026";
+export const DATE_ETAT_FEUILLE_DE_ROUTE = "29/11/2026";
 
 export const SECTIONS_FEUILLE_DE_ROUTE: readonly SectionFeuilleDeRoute[] = [
   {
@@ -110,6 +110,11 @@ export const SECTIONS_FEUILLE_DE_ROUTE: readonly SectionFeuilleDeRoute[] = [
   {
     titre: "Livré depuis le 31/10",
     elements: [
+      {
+        statut: "livre",
+        titre:
+          "Pages « introuvable » et « erreur » propres à chacun des trois espaces (bureau, terrain, portail), nichées derrière le chrome du segment plutôt que de remonter à la racine ; une fiche d'une autre société rend exactement le même texte qu'une adresse inconnue — (9L66).",
+      },
       {
         statut: "livre",
         titre:

@@ -32,11 +32,6 @@ import { fr } from "@/lib/i18n/fr";
  * gardien qui aurait dû l'attraper avant qu'Alexis ne le fasse à la main.
  */
 
-const rafraichirEnArriere = vi.fn();
-vi.mock("next/navigation", () => ({
-  useRouter: () => ({ back: rafraichirEnArriere }),
-}));
-
 describe("la page introuvable (app/not-found.tsx)", () => {
   it("nomme l'absence, sans plus, et propose une sortie", () => {
     render(<Introuvable />);
@@ -77,10 +72,13 @@ describe("l'erreur (app/error.tsx)", () => {
     fireEvent.click(screen.getByRole("button", { name: fr["etat.reessayer"] }));
     expect(reset).toHaveBeenCalledTimes(1);
 
-    fireEvent.click(
-      screen.getByRole("button", { name: fr["etat.retour_arriere"] }),
-    );
-    expect(rafraichirEnArriere).toHaveBeenCalledTimes(1);
+    // DEPUIS 9L66-PAGES-ERREUR-TROIS-ESPACES : le second geste est une
+    // destination NOMMÉE (`next/link`), jamais `router.back()` — voir
+    // l'en-tête du composant pour le motif.
+    const retour = screen.getByRole("link", {
+      name: fr["etat.retour_accueil"],
+    });
+    expect(retour).toHaveAttribute("href", "/");
   });
 });
 
