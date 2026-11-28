@@ -312,7 +312,12 @@ test("la fiche site : les faits d'en-tête, les consignes en bandeau, « Qui ser
 }) => {
   await page.goto(`/sites/${SITE_PLEIN}`);
 
-  const faits = page.locator("dl").first();
+  // `main#contenu header` — PAS `dl` seul : 9L63-ACCESSIBILITE-BUREAU pose
+  // désormais un `<dl>` PAR fait (`EnTeteFiche`), plus un seul `<dl>` autour
+  // de tous ; `.first()` ne ramènerait que le fait « Client ». Le `<header>`
+  // englobe tous les faits, et `main#contenu` l'isole du `<header>` du
+  // bandeau de navigation globale, qui précède celui-ci dans le DOM.
+  const faits = page.locator("main#contenu header").first();
   await expect(
     faits.locator("a").filter({ hasText: RAISON_SOCIALE_PLEIN }),
   ).toBeVisible();

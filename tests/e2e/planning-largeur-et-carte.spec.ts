@@ -276,7 +276,7 @@ test("« Plein écran » replie la colonne « À planifier », et Échap la rend
   );
   await expect(carteAAffecter).toBeVisible();
 
-  const bouton = page.getByRole("link", {
+  const bouton = page.getByRole("button", {
     name: fr["planning.plein_ecran"],
   });
   await bouton.click();
@@ -304,7 +304,7 @@ test("« Plein écran » replie aussi la barre de navigation globale", async ({
   const colonneNavigation = page.locator("#colonne-navigation");
   await expect(colonneNavigation).toBeVisible();
 
-  const bouton = page.getByRole("link", {
+  const bouton = page.getByRole("button", {
     name: fr["planning.plein_ecran"],
   });
   await bouton.click();
@@ -330,13 +330,13 @@ test("sous 901 px, « Entrer » reste masqué mais « Quitter le plein écran »
 
   await allerALaSemaineDeLaScene(page);
   await expect(
-    page.getByRole("link", { name: fr["planning.plein_ecran"] }),
+    page.getByRole("button", { name: fr["planning.plein_ecran"] }),
   ).not.toBeVisible();
 
   await page.goto(
     `/planning?vue=semaine&semaine=${cleDeJour(reperes.lundi)}&pleinEcran=1`,
   );
-  const sortir = page.getByRole("link", {
+  const sortir = page.getByRole("button", {
     name: fr["planning.quitter_plein_ecran"],
   });
   await expect(sortir).toBeVisible();

@@ -186,7 +186,7 @@ for (const largeur of [1280, 1440] as const) {
       name: fr["planning.aujourdhui"],
       exact: true,
     });
-    const pleinEcran = page.getByRole("link", {
+    const pleinEcran = page.getByRole("button", {
       name: fr["planning.plein_ecran"],
       exact: true,
     });
