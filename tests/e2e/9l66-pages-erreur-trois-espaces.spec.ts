@@ -68,12 +68,10 @@ async function preparerLaScene(): Promise<void> {
       where: { email: COMPTE_ADMIN_SOCIETE_EPREUVE },
       select: { id: true },
     });
-    const utilisateurSociete = await admin.utilisateurSociete.findFirstOrThrow(
-      {
-        where: { utilisateur_id: utilisateur.id },
-        select: { societe_id: true },
-      },
-    );
+    const utilisateurSociete = await admin.utilisateurSociete.findFirstOrThrow({
+      where: { utilisateur_id: utilisateur.id },
+      select: { societe_id: true },
+    });
     const societeId = utilisateurSociete.societe_id;
     const client = await admin.client.findFirstOrThrow({
       where: { societe_id: societeId },
@@ -166,7 +164,9 @@ test.describe("une adresse inconnue, dans chacun des trois espaces", () => {
     page,
   }) => {
     await ouvrirLaSessionSensible(page, COMPTE_EPREUVE);
-    const reponse = await page.goto("/planning/une-sous-route-qui-n-existe-pas");
+    const reponse = await page.goto(
+      "/planning/une-sous-route-qui-n-existe-pas",
+    );
     expect(reponse?.status()).toBe(404);
     await attendreLaCarteIntrouvable(page);
     await expect(page.locator("#colonne-navigation")).toBeVisible();
@@ -230,9 +230,7 @@ test.describe("une fiche d'une autre société — même réponse qu'une adresse
     page,
   }) => {
     await ouvrirLaSessionSensible(page, COMPTE_TECHNICIEN_EPREUVE);
-    const reponse = await page.goto(
-      `/terrain/${interventionAutreSociete}`,
-    );
+    const reponse = await page.goto(`/terrain/${interventionAutreSociete}`);
     expect(reponse?.status()).toBe(404);
     await attendreLaCarteIntrouvable(page);
     await expect(page.locator('[data-zone="terrain"]')).toBeVisible();

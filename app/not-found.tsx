@@ -20,6 +20,9 @@ import { t } from "@/lib/i18n/fr";
  */
 export default function Introuvable() {
   return (
-    <EtatIntrouvable hrefAccueil="/" libelleAccueil={t("etat.retour_accueil")} />
+    <EtatIntrouvable
+      hrefAccueil="/"
+      libelleAccueil={t("etat.retour_accueil")}
+    />
   );
 }
