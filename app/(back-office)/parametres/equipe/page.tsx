@@ -47,10 +47,10 @@ import {
   dateCivile,
   jourDe,
   maintenant,
-  schemaFuseau,
   type Fuseau,
   type JourLocal,
 } from "@/lib/calendar/fuseau";
+import { schemaFuseau } from "@/lib/calendar/fuseau-saisie";
 import { avecContexteApplicatif } from "@/lib/db/client";
 import {
   habilitationsDesTechniciens,

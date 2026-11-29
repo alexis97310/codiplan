@@ -18,9 +18,9 @@ import {
   dateCivile,
   instantDuJour,
   jourDe,
-  lireFuseau,
   maintenant,
 } from "@/lib/calendar/fuseau";
+import { lireFuseau } from "@/lib/calendar/fuseau-saisie";
 import { avecContexteApplicatif } from "@/lib/db/client";
 import { estCleTraduction, t } from "@/lib/i18n/fr";
 import { mot, motDansUnePhrase } from "@/lib/i18n/vocabulaire";

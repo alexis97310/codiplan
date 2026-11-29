@@ -1,13 +1,8 @@
 import { dansUnEchangeAuth } from "@/lib/auth/echange";
 import { peut } from "@/lib/auth/habilitations";
 import { exigerCapacite, motifDuRefus } from "@/lib/auth/porte";
-import {
-  cleJour,
-  dateCivile,
-  jourDe,
-  maintenant,
-  schemaFuseau,
-} from "@/lib/calendar/fuseau";
+import { cleJour, dateCivile, jourDe, maintenant } from "@/lib/calendar/fuseau";
+import { schemaFuseau } from "@/lib/calendar/fuseau-saisie";
 import { enDuree } from "@/lib/calendar/duree";
 import { libelleCodeExterne } from "@/lib/clients/code-externe";
 import { avecContexteApplicatif } from "@/lib/db/client";

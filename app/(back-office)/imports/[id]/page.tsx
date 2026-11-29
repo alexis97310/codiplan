@@ -11,7 +11,7 @@ import { Cellule, LignePleine, Tableau } from "@/components/ui/tableau";
 import { RefusAcces } from "@/components/ui/refus-acces";
 import { Role } from "@/lib/auth/roles";
 import { obtenirSession } from "@/lib/auth/session";
-import { lireFuseau } from "@/lib/calendar/fuseau";
+import { lireFuseau } from "@/lib/calendar/fuseau-saisie";
 import { avecContexteApplicatif } from "@/lib/db/client";
 import { estCleTraduction, t } from "@/lib/i18n/fr";
 import { lireLeLot } from "@/lib/imports/depot";

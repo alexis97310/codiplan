@@ -2,12 +2,8 @@ import { type Prisma } from "@prisma/client";
 
 import { niveau, type Capacite } from "@/lib/auth/habilitations";
 import { type ContexteActif } from "@/lib/auth/contexte";
-import {
-  instantDuJour,
-  jourDe,
-  maintenant,
-  schemaFuseau,
-} from "@/lib/calendar/fuseau";
+import { instantDuJour, jourDe, maintenant } from "@/lib/calendar/fuseau";
+import { schemaFuseau } from "@/lib/calendar/fuseau-saisie";
 
 /**
  * QUI LE PLANNING MONTRE — la restriction par PERSONNE, distincte du

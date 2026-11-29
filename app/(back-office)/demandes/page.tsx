@@ -21,12 +21,8 @@ import { peut } from "@/lib/auth/habilitations";
 import { RefusAcces } from "@/components/ui/refus-acces";
 import { Role } from "@/lib/auth/roles";
 import { obtenirSession } from "@/lib/auth/session";
-import {
-  jourDe,
-  lireFuseau,
-  maintenant,
-  versLocal,
-} from "@/lib/calendar/fuseau";
+import { jourDe, maintenant, versLocal } from "@/lib/calendar/fuseau";
+import { lireFuseau } from "@/lib/calendar/fuseau-saisie";
 import { avecContexteApplicatif } from "@/lib/db/client";
 import { uuidv7 } from "@/lib/db/uuid";
 import {

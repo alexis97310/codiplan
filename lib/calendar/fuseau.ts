@@ -1,5 +1,3 @@
-import { z } from "zod";
-
 /**
  * Fuseaux horaires — la seule porte du dépôt vers « quelle heure il est, et où »
  * (ticket L0-08, invariant I7).
@@ -80,28 +78,10 @@ export function fuseauxConnus(): readonly string[] {
 }
 
 /**
- * Schéma d'un fuseau (CLAUDE.md §2 — Zod sur toute entrée).
- *
- * Refuse aussi un décalage numérique déguisé en fuseau (`UTC+11`, `+11:00`) :
- * un décalage est une conséquence du fuseau et de la date, jamais une donnée.
- * Stocké tel quel, il fige Paris à une heure de l'année et se trompe l'autre.
+ * `schemaFuseau` et `lireFuseau` vivent dans `./fuseau-saisie` (9L77-TERRAIN-
+ * POIDS-PREMIER-AFFICHAGE) — voir son docblock pour la raison. Ce module
+ * garde `estFuseauConnu`, qu'ils réutilisent.
  */
-export const schemaFuseau = z
-  .string()
-  .min(1)
-  .refine((valeur) => !/^(utc|gmt)?[+-]\d/i.test(valeur), {
-    message:
-      "un décalage numérique n'est pas un fuseau : il est une conséquence du " +
-      "fuseau et de la date. Attendu : un identifiant IANA.",
-  })
-  .refine(estFuseauConnu, {
-    message: "fuseau horaire IANA inconnu du moteur",
-  });
-
-/** Valide un identifiant de fuseau et le retourne. */
-export function lireFuseau(valeur: unknown): Fuseau {
-  return schemaFuseau.parse(valeur);
-}
 
 /**
  * Formateurs mémorisés. `Intl.DateTimeFormat` est coûteux à construire et les

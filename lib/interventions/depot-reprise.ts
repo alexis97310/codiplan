@@ -1,6 +1,7 @@
 import { type Prisma } from "@prisma/client";
 
-import { anneeCourante, lireFuseau } from "@/lib/calendar/fuseau";
+import { anneeCourante } from "@/lib/calendar/fuseau";
+import { lireFuseau } from "@/lib/calendar/fuseau-saisie";
 import { uuidv7 } from "@/lib/db/uuid";
 import {
   type LigneHistorique,

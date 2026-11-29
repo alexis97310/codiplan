@@ -40,8 +40,8 @@ import {
   instantDuJour,
   jourDe,
   maintenant,
-  schemaFuseau,
 } from "@/lib/calendar/fuseau";
+import { schemaFuseau } from "@/lib/calendar/fuseau-saisie";
 import { destinataireClient } from "@/lib/avertissements/planification";
 import {
   libelleCodeExterne,

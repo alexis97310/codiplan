@@ -1,9 +1,5 @@
-import {
-  instantDuJour,
-  jourDe,
-  lireFuseau,
-  maintenant,
-} from "@/lib/calendar/fuseau";
+import { instantDuJour, jourDe, maintenant } from "@/lib/calendar/fuseau";
+import { lireFuseau } from "@/lib/calendar/fuseau-saisie";
 import { prisma } from "@/lib/db/client";
 import { avecSociete } from "@/lib/db/rls";
 import { lireDevise, montant, type Devise, type Montant } from "@/lib/money";

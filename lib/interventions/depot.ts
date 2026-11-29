@@ -19,11 +19,11 @@ import {
   jourDe,
   jourSuivant,
   maintenant,
-  schemaFuseau,
   versLocal,
   type Fuseau,
   type JourLocal,
 } from "@/lib/calendar/fuseau";
+import { schemaFuseau } from "@/lib/calendar/fuseau-saisie";
 import { avecContexteApplicatif } from "@/lib/db/client";
 import { uuidv7 } from "@/lib/db/uuid";
 import { absenceCouvrant } from "@/lib/absences/periode";

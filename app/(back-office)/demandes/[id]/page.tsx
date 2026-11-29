@@ -23,12 +23,8 @@ import {
   fuseauDeLAgence,
   chargerCalendrierAgence,
 } from "@/lib/calendar/agence";
-import {
-  dateCivile,
-  lireFuseau,
-  maintenant,
-  versLocal,
-} from "@/lib/calendar/fuseau";
+import { dateCivile, maintenant, versLocal } from "@/lib/calendar/fuseau";
+import { lireFuseau } from "@/lib/calendar/fuseau-saisie";
 import { avecContexteApplicatif } from "@/lib/db/client";
 import { uuidv7 } from "@/lib/db/uuid";
 import { etatAccuse, type EtatAccuse } from "@/lib/demandes/accuse";

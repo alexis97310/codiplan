@@ -7,7 +7,8 @@ import {
   schemaModificationClient,
   type CreationClient,
 } from "@/lib/clients/saisie";
-import { lireFuseau, maintenant } from "@/lib/calendar/fuseau";
+import { maintenant } from "@/lib/calendar/fuseau";
+import { lireFuseau } from "@/lib/calendar/fuseau-saisie";
 import { avecContexteApplicatif } from "@/lib/db/client";
 
 import { creerSitesEnLot, modifierSiteDans } from "@/lib/sites/depot";

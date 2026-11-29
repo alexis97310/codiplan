@@ -4,9 +4,9 @@ import {
   cleJour,
   jourDe,
   lireCleJour,
-  lireFuseau,
   maintenant,
 } from "@/lib/calendar/fuseau";
+import { lireFuseau } from "@/lib/calendar/fuseau-saisie";
 import { avecSociete } from "@/lib/db/rls";
 import { uuidv7 } from "@/lib/db/uuid";
 import { lireDevise, montant, type Devise, type Montant } from "@/lib/money";

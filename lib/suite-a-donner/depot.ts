@@ -8,10 +8,10 @@ import {
   comparerJours,
   jourDe,
   jourSuivant,
-  lireFuseau,
   maintenant,
   versLocal,
 } from "@/lib/calendar/fuseau";
+import { lireFuseau } from "@/lib/calendar/fuseau-saisie";
 import { avecContexteApplicatif } from "@/lib/db/client";
 import { poserNotification } from "@/lib/notifications/depot";
 

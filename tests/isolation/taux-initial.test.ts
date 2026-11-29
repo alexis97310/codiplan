@@ -1,7 +1,8 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { Role } from "@/lib/auth/roles";
-import { cleJour, jourDe, lireFuseau, maintenant } from "@/lib/calendar/fuseau";
+import { cleJour, jourDe, maintenant } from "@/lib/calendar/fuseau";
+import { lireFuseau } from "@/lib/calendar/fuseau-saisie";
 import { avecContexteRls } from "@/lib/db/rls";
 import { uuidv7 } from "@/lib/db/uuid";
 import { tauxEnVigueur } from "@/lib/tarification/taux-horaire";

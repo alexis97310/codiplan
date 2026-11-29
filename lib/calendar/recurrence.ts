@@ -5,12 +5,12 @@ import {
   instantAMinutes,
   jourDe,
   jourSuivant,
-  lireFuseau,
   versLocal,
   MINUTES_PAR_JOUR,
   type Fuseau,
   type JourLocal,
 } from "./fuseau";
+import { lireFuseau } from "./fuseau-saisie";
 import { estJourSemaineIso, jourSemaineIso } from "./semaine";
 
 /**

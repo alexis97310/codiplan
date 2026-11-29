@@ -10,7 +10,8 @@ import {
   exigerContexteActif,
   exigerSocieteActive,
 } from "@/lib/auth/contexte";
-import { lireFuseau, maintenant } from "@/lib/calendar/fuseau";
+import { maintenant } from "@/lib/calendar/fuseau";
+import { lireFuseau } from "@/lib/calendar/fuseau-saisie";
 import { avecContexteApplicatif } from "@/lib/db/client";
 
 import { creerBonPretDans } from "./bon";

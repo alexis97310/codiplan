@@ -1,12 +1,8 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { Role } from "@/lib/auth/roles";
-import {
-  instantDuJour,
-  jourDe,
-  maintenant,
-  schemaFuseau,
-} from "@/lib/calendar/fuseau";
+import { instantDuJour, jourDe, maintenant } from "@/lib/calendar/fuseau";
+import { schemaFuseau } from "@/lib/calendar/fuseau-saisie";
 import { lireClasseur } from "@/lib/excel/classeur";
 
 import { clientOwner, fermerClients, urlApp } from "./setup/db";

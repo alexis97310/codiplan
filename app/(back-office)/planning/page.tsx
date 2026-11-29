@@ -38,12 +38,12 @@ import {
   maintenant,
   minuit,
   minutesDepuisMinuit,
-  schemaFuseau,
   versInstant,
   versLocal,
   type Fuseau,
   type JourLocal,
 } from "@/lib/calendar/fuseau";
+import { schemaFuseau } from "@/lib/calendar/fuseau-saisie";
 import {
   chargerCalendrierAgence,
   type CacheCalendrierAgence,

@@ -4,12 +4,8 @@ import { join } from "node:path";
 import { PrismaClient } from "@prisma/client";
 import { expect, test, type Page } from "@playwright/test";
 
-import {
-  instantDuJour,
-  jourDe,
-  maintenant,
-  schemaFuseau,
-} from "@/lib/calendar/fuseau";
+import { instantDuJour, jourDe, maintenant } from "@/lib/calendar/fuseau";
+import { schemaFuseau } from "@/lib/calendar/fuseau-saisie";
 import { fr } from "@/lib/i18n";
 
 import { urlAdministration } from "./setup/base";

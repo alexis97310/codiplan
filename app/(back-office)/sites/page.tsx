@@ -16,12 +16,8 @@ import { agencesProposables } from "@/lib/agences/proposables";
 import { peut } from "@/lib/auth/habilitations";
 import { Role } from "@/lib/auth/roles";
 import { obtenirSession } from "@/lib/auth/session";
-import {
-  instantDuJour,
-  jourDe,
-  maintenant,
-  schemaFuseau,
-} from "@/lib/calendar/fuseau";
+import { instantDuJour, jourDe, maintenant } from "@/lib/calendar/fuseau";
+import { schemaFuseau } from "@/lib/calendar/fuseau-saisie";
 import { lireClient } from "@/lib/clients/depot";
 import { avecContexteApplicatif } from "@/lib/db/client";
 import { estCleTraduction, t } from "@/lib/i18n/fr";

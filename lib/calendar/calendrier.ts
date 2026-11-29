@@ -3,11 +3,11 @@ import { z } from "zod";
 import {
   cleJour,
   lireCleJour,
-  lireFuseau,
   MINUTES_PAR_JOUR,
   type Fuseau,
   type JourLocal,
 } from "./fuseau";
+import { lireFuseau } from "./fuseau-saisie";
 import { estJourSemaineIso } from "./semaine";
 
 /**

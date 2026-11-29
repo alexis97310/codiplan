@@ -32,9 +32,9 @@ import {
   instantDuJour,
   jourDe,
   maintenant,
-  schemaFuseau,
   type Fuseau,
 } from "@/lib/calendar/fuseau";
+import { schemaFuseau } from "@/lib/calendar/fuseau-saisie";
 import { avecContexteApplicatif } from "@/lib/db/client";
 import {
   documentsDeLaMachine,

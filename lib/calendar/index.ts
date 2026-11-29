@@ -29,14 +29,15 @@ export {
   jourDe,
   jourSuivant,
   lireCleJour,
-  lireFuseau,
   maintenant,
   moisDecale,
-  schemaFuseau,
   versInstant,
   versLocal,
   type JourLocal,
 } from "./fuseau";
+// `./fuseau-saisie`, séparé de `./fuseau` (9L77-TERRAIN-POIDS-PREMIER-
+// AFFICHAGE) — voir son docblock : Zod n'y vit plus.
+export { lireFuseau, schemaFuseau } from "./fuseau-saisie";
 export {
   ecartEnJours,
   joursDeLaSemaine,

@@ -54,10 +54,10 @@ import {
   jourSuivant,
   maintenant,
   minutesDepuisMinuit,
-  schemaFuseau,
   versLocal,
   type JourLocal,
 } from "@/lib/calendar/fuseau";
+import { schemaFuseau } from "@/lib/calendar/fuseau-saisie";
 import { enHeure } from "@/lib/calendar/parametrage";
 import { enDuree } from "@/lib/calendar/duree";
 import { lundiDeLaSemaine, semaineIso } from "@/lib/calendar/semaine";

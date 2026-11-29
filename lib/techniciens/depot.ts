@@ -15,12 +15,8 @@ import {
 } from "@/lib/auth/lecture-identite";
 import { identiteExclusiveALaSociete } from "@/lib/auth/lien-d-acces";
 import { Role } from "@/lib/auth/roles";
-import {
-  instantDuJour,
-  jourDe,
-  maintenant,
-  schemaFuseau,
-} from "@/lib/calendar/fuseau";
+import { instantDuJour, jourDe, maintenant } from "@/lib/calendar/fuseau";
+import { schemaFuseau } from "@/lib/calendar/fuseau-saisie";
 import {
   avecContexteApplicatif,
   garantirRoleApplicatif,

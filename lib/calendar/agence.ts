@@ -1,6 +1,7 @@
 import type { Prisma } from "@prisma/client";
 
-import { cleJour, lireFuseau, type Fuseau, type JourLocal } from "./fuseau";
+import { cleJour, type Fuseau, type JourLocal } from "./fuseau";
+import { lireFuseau } from "./fuseau-saisie";
 import { appliquerEcarts, lireCalendrier, type Calendrier } from "./calendrier";
 
 /**

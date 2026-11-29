@@ -2,7 +2,8 @@ import { createHash } from "node:crypto";
 
 import { Prisma } from "@prisma/client";
 
-import { lireFuseau, maintenant } from "@/lib/calendar/fuseau";
+import { maintenant } from "@/lib/calendar/fuseau";
+import { lireFuseau } from "@/lib/calendar/fuseau-saisie";
 import { uuidv7 } from "@/lib/db/uuid";
 import { t } from "@/lib/i18n/fr";
 import { lireLogoEtRaisonSociale } from "@/lib/societes/logo";

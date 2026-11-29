@@ -9,7 +9,8 @@ import { Button } from "@/components/ui/button";
 import { Carte } from "@/components/ui/carte";
 import { EtatVide } from "@/components/ui/etat-vide";
 import { obtenirSession } from "@/lib/auth/session";
-import { type Fuseau, lireFuseau } from "@/lib/calendar/fuseau";
+import { type Fuseau } from "@/lib/calendar/fuseau";
+import { lireFuseau } from "@/lib/calendar/fuseau-saisie";
 import { avecContexteApplicatif } from "@/lib/db/client";
 import { t } from "@/lib/i18n/fr";
 import {

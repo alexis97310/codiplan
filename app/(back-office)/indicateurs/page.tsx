@@ -15,9 +15,9 @@ import {
   jourDe,
   maintenant,
   moisDecale,
-  schemaFuseau,
   type MoisLocal,
 } from "@/lib/calendar/fuseau";
+import { schemaFuseau } from "@/lib/calendar/fuseau-saisie";
 import { avecContexteApplicatif } from "@/lib/db/client";
 import { t } from "@/lib/i18n/fr";
 import { compterInterventions } from "@/lib/interventions/depot";

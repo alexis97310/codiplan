@@ -1,7 +1,8 @@
 import { type Prisma, type PrismaClient } from "@prisma/client";
 
 import { type ContexteSession, exigerSocieteActive } from "@/lib/auth/contexte";
-import { lireFuseau, maintenant } from "@/lib/calendar/fuseau";
+import { maintenant } from "@/lib/calendar/fuseau";
+import { lireFuseau } from "@/lib/calendar/fuseau-saisie";
 import { modifierClientDans } from "@/lib/clients/depot";
 import { schemaModificationClient } from "@/lib/clients/saisie";
 import { avecContexteApplicatif } from "@/lib/db/client";
