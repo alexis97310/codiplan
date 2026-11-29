@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { FUSEAUX_EPROUVES, codeDeSortieAgrege } from "../../scripts/lib/fuseaux";
+import {
+  FUSEAUX_EPROUVES,
+  codeDeSortieAgrege,
+} from "../../scripts/lib/fuseaux";
 
 /**
  * `pnpm test:fuseaux` (9L76) — voir `scripts/lib/fuseaux.ts` pour le
@@ -12,7 +15,11 @@ import { FUSEAUX_EPROUVES, codeDeSortieAgrege } from "../../scripts/lib/fuseaux"
  */
 describe("les fuseaux éprouvés", () => {
   it("couvrent Nouméa, UTC et un fuseau tiers à heure d'été", () => {
-    expect(FUSEAUX_EPROUVES).toEqual(["UTC", "Pacific/Noumea", "America/New_York"]);
+    expect(FUSEAUX_EPROUVES).toEqual([
+      "UTC",
+      "Pacific/Noumea",
+      "America/New_York",
+    ]);
   });
 });
 
