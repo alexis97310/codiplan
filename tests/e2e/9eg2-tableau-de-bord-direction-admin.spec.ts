@@ -1,4 +1,6 @@
-import { mkdirSync } from "node:fs";
+import { randomUUID } from "node:crypto";
+import { mkdirSync, unlinkSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { PrismaClient } from "@prisma/client";
@@ -388,21 +390,50 @@ async function effacerLaScene(): Promise<void> {
   }
 }
 
-test.beforeAll(async () => {
+/**
+ * UNE SESSION CAPTURÉE PAR IDENTITÉ, PARTAGÉE PAR TOUS LES TESTS DE SON
+ * `describe` (9L79) — avant, `beforeEach` rouvrait la session (mot de passe
+ * + second facteur) À CHAQUE TEST, pour les deux identités. Mesuré :
+ * l'essentiel des 103 s de ce fichier venait de ces reconnexions répétées,
+ * jamais du tableau de bord lui-même — ce que ces tests éprouvent. La
+ * connexion par l'écran reste éprouvée une fois ICI (dans `beforeAll`, par
+ * `ouvrirLaSessionSensible`) et ailleurs pour elle-même
+ * (`tests/e2e/9edz-connexion*.spec.ts`).
+ */
+const CHEMIN_SESSION_DIRECTION = join(
+  tmpdir(),
+  `e2e-session-direction-${randomUUID()}.json`,
+);
+const CHEMIN_SESSION_ADMIN = join(
+  tmpdir(),
+  `e2e-session-admin-${randomUUID()}.json`,
+);
+
+test.beforeAll(async ({ browser }) => {
   await ecrireLaScene();
+
+  for (const [email, chemin] of [
+    [EMAIL_DIRECTION, CHEMIN_SESSION_DIRECTION],
+    [COMPTE_ADMIN_SOCIETE_EPREUVE, CHEMIN_SESSION_ADMIN],
+  ] as const) {
+    // `storageState` explicite et VIDE — sinon ce contexte hériterait du
+    // `test.use({ storageState })` posé dans chaque `describe` ci-dessous, et
+    // tenterait de lire un fichier pas encore écrit.
+    const contexte = await browser.newContext({
+      storageState: { cookies: [], origins: [] },
+    });
+    const page = await contexte.newPage();
+    await ouvrirLaSessionSensible(page, email);
+    await contexte.storageState({ path: chemin });
+    await contexte.close();
+  }
 });
 
 test.afterAll(async () => {
   await effacerLaScene();
+  unlinkSync(CHEMIN_SESSION_DIRECTION);
+  unlinkSync(CHEMIN_SESSION_ADMIN);
 });
-
-async function connecterDirection(page: Page): Promise<void> {
-  await ouvrirLaSessionSensible(page, EMAIL_DIRECTION);
-}
-
-async function connecterAdmin(page: Page): Promise<void> {
-  await ouvrirLaSessionSensible(page, COMPTE_ADMIN_SOCIETE_EPREUVE);
-}
 
 /**
  * LES CAPTURES — APRÈS SEULEMENT, même recette que `captures-9eg1-tableau-
@@ -466,8 +497,9 @@ function seChevauchent(
 }
 
 test.describe("Direction", () => {
+  test.use({ storageState: CHEMIN_SESSION_DIRECTION });
+
   test.beforeEach(async ({ page }) => {
-    await connecterDirection(page);
     await page.goto("/tableau-de-bord");
   });
 
@@ -699,8 +731,9 @@ test.describe("Direction", () => {
 });
 
 test.describe("administrateur de société", () => {
+  test.use({ storageState: CHEMIN_SESSION_ADMIN });
+
   test.beforeEach(async ({ page }) => {
-    await connecterAdmin(page);
     await page.goto("/tableau-de-bord");
   });
 

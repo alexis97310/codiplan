@@ -1,4 +1,6 @@
-import { mkdirSync } from "node:fs";
+import { randomUUID } from "node:crypto";
+import { mkdirSync, unlinkSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { PrismaClient } from "@prisma/client";
@@ -59,7 +61,18 @@ function urlApplicative(): string {
 
 let utilisateurDirectionId = "";
 
-test.beforeAll(async () => {
+/**
+ * UNE SEULE CONNEXION POUR TOUT LE FICHIER (9L79) — une seule identité
+ * (direction), neuf tests ; `ouvrirSessionDirection` rouvrait la session à
+ * chacun. Capturée une fois ici, réutilisée via `test.use` ci-dessous.
+ */
+const CHEMIN_SESSION_DIRECTION = join(
+  tmpdir(),
+  `e2e-session-direction-${randomUUID()}.json`,
+);
+test.use({ storageState: CHEMIN_SESSION_DIRECTION });
+
+test.beforeAll(async ({ browser }) => {
   const reperes = await reperesDeLaScene();
   const applicatif = new PrismaClient({
     datasources: { db: { url: urlApplicative() } },
@@ -93,9 +106,21 @@ test.beforeAll(async () => {
   } finally {
     await applicatif.$disconnect();
   }
+
+  // `storageState` explicite et VIDE — sinon ce contexte hériterait du
+  // `test.use({ storageState })` posé plus haut, et tenterait de lire un
+  // fichier pas encore écrit.
+  const contexte = await browser.newContext({
+    storageState: { cookies: [], origins: [] },
+  });
+  const page = await contexte.newPage();
+  await ouvrirLaSessionSensible(page, EMAIL_DIRECTION);
+  await contexte.storageState({ path: CHEMIN_SESSION_DIRECTION });
+  await contexte.close();
 });
 
 test.afterAll(async () => {
+  unlinkSync(CHEMIN_SESSION_DIRECTION);
   if (utilisateurDirectionId === "") return;
   const client = admin();
   try {
@@ -110,10 +135,6 @@ test.afterAll(async () => {
     await client.$disconnect();
   }
 });
-
-async function ouvrirSessionDirection(page: Page): Promise<void> {
-  await ouvrirLaSessionSensible(page, EMAIL_DIRECTION);
-}
 
 async function capturer(
   page: Page,
@@ -130,7 +151,6 @@ async function capturer(
 test("D199 — la direction ouvre Équipe sans refus, et le volet « Ajouter une personne » propose le formulaire technicien", async ({
   page,
 }) => {
-  await ouvrirSessionDirection(page);
   await page.goto("/parametres/equipe");
   await expect(page.getByText(fr["auth.refus_droit"])).not.toBeVisible();
   await expect(
@@ -146,7 +166,6 @@ test("D199 — la direction ouvre Équipe sans refus, et le volet « Ajouter une
 test("D199 — la direction ouvre les agences, et « Nouvel établissement » est présent", async ({
   page,
 }) => {
-  await ouvrirSessionDirection(page);
   await page.goto("/parametres/agences");
   await expect(page.getByText(fr["auth.refus_droit"])).not.toBeVisible();
   await expect(
@@ -157,7 +176,6 @@ test("D199 — la direction ouvre les agences, et « Nouvel établissement » es
 test("D199 — la direction ouvre les taux horaires, et le formulaire d'écriture est présent", async ({
   page,
 }) => {
-  await ouvrirSessionDirection(page);
   await page.goto("/parametres/tarifs");
   await expect(page.getByText(fr["auth.refus_droit"])).not.toBeVisible();
   await expect(page.getByText(fr["taux_horaire.poser"])).toBeVisible();
@@ -181,7 +199,6 @@ for (const largeur of [1280, 375] as const) {
       page,
     }) => {
       await page.setViewportSize({ width: largeur, height: 1200 });
-      await ouvrirSessionDirection(page);
       await page.goto(ecran.chemin);
       await expect(page.locator("main")).toBeVisible();
       await capturer(page, `${ecran.slug}-direction`, largeur);

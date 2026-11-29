@@ -1,3 +1,8 @@
+import { randomUUID } from "node:crypto";
+import { unlinkSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
 import { expect, type Page, test } from "@playwright/test";
 
 import { fr } from "@/lib/i18n";
@@ -24,6 +29,44 @@ import { ouvrirLaSessionSensible, ouvrirUneSession } from "./setup/session";
 
 const VIEWPORT_375 = { width: 375, height: 812 };
 
+/**
+ * UNE SESSION CAPTURÉE PAR IDENTITÉ (9L79) — `beforeEach` rouvrait la
+ * session À CHAQUE TEST pour les deux identités ; ces tests éprouvent le
+ * débordement horizontal, pas la connexion (éprouvée ailleurs).
+ */
+const CHEMIN_SESSION_ADV = join(
+  tmpdir(),
+  `e2e-session-adv-${randomUUID()}.json`,
+);
+const CHEMIN_SESSION_ADMIN = join(
+  tmpdir(),
+  `e2e-session-admin-${randomUUID()}.json`,
+);
+
+test.beforeAll(async ({ browser }) => {
+  for (const [ouvrir, chemin] of [
+    [(page: Page) => ouvrirUneSession(page), CHEMIN_SESSION_ADV],
+    [
+      (page: Page) =>
+        ouvrirLaSessionSensible(page, COMPTE_ADMIN_SOCIETE_EPREUVE),
+      CHEMIN_SESSION_ADMIN,
+    ],
+  ] as const) {
+    const contexte = await browser.newContext({
+      storageState: { cookies: [], origins: [] },
+    });
+    const page = await contexte.newPage();
+    await ouvrir(page);
+    await contexte.storageState({ path: chemin });
+    await contexte.close();
+  }
+});
+
+test.afterAll(() => {
+  unlinkSync(CHEMIN_SESSION_ADV);
+  unlinkSync(CHEMIN_SESSION_ADMIN);
+});
+
 async function sansDefilementHorizontal(page: Page): Promise<void> {
   const { scrollWidth, innerWidth } = await page.evaluate(() => ({
     scrollWidth: document.documentElement.scrollWidth,
@@ -36,9 +79,10 @@ async function sansDefilementHorizontal(page: Page): Promise<void> {
 }
 
 test.describe("à 375 px, session ADV", () => {
+  test.use({ storageState: CHEMIN_SESSION_ADV });
+
   test.beforeEach(async ({ page }) => {
     await page.setViewportSize(VIEWPORT_375);
-    await ouvrirUneSession(page);
   });
 
   test("tableau de bord", async ({ page }) => {
@@ -126,9 +170,10 @@ test.describe("à 375 px, session ADV", () => {
 });
 
 test.describe("à 375 px, session administrateur de société", () => {
+  test.use({ storageState: CHEMIN_SESSION_ADMIN });
+
   test.beforeEach(async ({ page }) => {
     await page.setViewportSize(VIEWPORT_375);
-    await ouvrirLaSessionSensible(page, COMPTE_ADMIN_SOCIETE_EPREUVE);
   });
 
   test("paramètres — société", async ({ page }) => {

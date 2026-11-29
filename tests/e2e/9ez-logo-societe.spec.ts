@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, unlinkSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { deflateSync } from "node:zlib";
 
@@ -134,7 +135,19 @@ async function retirerLeLogo(): Promise<void> {
   }
 }
 
-test.beforeAll(async () => {
+/**
+ * UNE SEULE CONNEXION ADMIN_SOCIETE POUR TOUT LE FICHIER (9L79) —
+ * `ouvrirEnAdmin` rouvrait la session à chacun des neuf tests qui l'appellent.
+ * Capturée une fois ici, réutilisée via `test.use` ci-dessous ; le test (d),
+ * sur une AUTRE identité (ADV, refusée), garde son propre contexte vierge.
+ */
+const CHEMIN_SESSION_ADMIN = join(
+  tmpdir(),
+  `e2e-session-admin-${randomUUID()}.json`,
+);
+test.use({ storageState: CHEMIN_SESSION_ADMIN });
+
+test.beforeAll(async ({ browser }) => {
   // Fixture `zz9EZ-` (I9) : SA PROPRE intervention, jamais `SCENE.*`.
   const reperes = await reperesDeLaScene();
   const client = new PrismaClient({
@@ -192,9 +205,18 @@ test.beforeAll(async () => {
     await client.$disconnect();
   }
   await retirerLeLogo();
+
+  const contexte = await browser.newContext({
+    storageState: { cookies: [], origins: [] },
+  });
+  const page = await contexte.newPage();
+  await ouvrirLaSessionSensible(page, COMPTE_ADMIN_SOCIETE_EPREUVE);
+  await contexte.storageState({ path: CHEMIN_SESSION_ADMIN });
+  await contexte.close();
 });
 
 test.afterAll(async () => {
+  unlinkSync(CHEMIN_SESSION_ADMIN);
   await retirerLeLogo();
   const client = new PrismaClient({
     datasources: { db: { url: urlAdministration() } },
@@ -219,16 +241,11 @@ async function capturer(
   });
 }
 
-async function ouvrirEnAdmin(page: Page): Promise<void> {
-  await ouvrirLaSessionSensible(page, COMPTE_ADMIN_SOCIETE_EPREUVE);
-}
-
 for (const largeur of [375, 1280] as const) {
   test(`capture — écran Société, sans logo, à ${largeur}px`, async ({
     page,
   }) => {
     await page.setViewportSize({ width: largeur, height: 1000 });
-    await ouvrirEnAdmin(page);
     await page.goto("/parametres/societe");
     await expect(page.getByText(fr["societe.logo_absent"])).toBeVisible();
     await capturer(page, "societe-sans-logo", largeur);
@@ -238,7 +255,6 @@ for (const largeur of [375, 1280] as const) {
 test("(a) l'administrateur dépose un PNG — aperçu, barre, bon", async ({
   page,
 }) => {
-  await ouvrirEnAdmin(page);
   await page.goto("/parametres/societe");
 
   await page.locator('input[type="file"]').setInputFiles({
@@ -310,8 +326,6 @@ test("(e) le nom reste DANS la pastille — colonne à 1280, rail à 1024, bande
   page,
   browser,
 }) => {
-  await ouvrirEnAdmin(page);
-
   // LA COLONNE DÉPLOYÉE (1280) PUIS LE RAIL (1024, QE-4, D171 — automatique
   // entre 901 et 1199 px, sans préférence posée).
   for (const largeur of [1280, 1024] as const) {
@@ -331,6 +345,11 @@ test("(e) le nom reste DANS la pastille — colonne à 1280, rail à 1024, bande
   // vers l'écran du rôle plutôt que de rendre le formulaire.
   const contexteTerrain = await browser.newContext({
     viewport: { width: 375, height: 844 },
+    // Explicite (9L79) : sans lui, ce contexte hériterait du
+    // `test.use({ storageState: CHEMIN_SESSION_ADMIN })` du fichier, et
+    // `/connexion` redirigerait déjà vers `/parametres` au lieu de rendre
+    // le formulaire — voir le commentaire ci-dessus.
+    storageState: { cookies: [], origins: [] },
   });
   const pageTerrain = await contexteTerrain.newPage();
   try {
@@ -362,7 +381,6 @@ test("(e) le nom reste DANS la pastille — colonne à 1280, rail à 1024, bande
 test("(b) un SVG est refusé, en le nommant, le logo est inchangé", async ({
   page,
 }) => {
-  await ouvrirEnAdmin(page);
   await page.goto("/parametres/societe");
 
   await page.locator('input[type="file"]').setInputFiles({
@@ -383,7 +401,6 @@ test("(b) un SVG est refusé, en le nommant, le logo est inchangé", async ({
 });
 
 test("(b) un fichier de plus de 300 Ko est refusé", async ({ page }) => {
-  await ouvrirEnAdmin(page);
   await page.goto("/parametres/societe");
 
   const trop = Buffer.concat([PNG_MINIMAL, Buffer.alloc(300 * 1024)]);
@@ -403,7 +420,6 @@ test("(b) un fichier de plus de 300 Ko est refusé", async ({ page }) => {
 test("(b) un texte renommé .png est refusé — l'extension ne suffit pas", async ({
   page,
 }) => {
-  await ouvrirEnAdmin(page);
   await page.goto("/parametres/societe");
 
   await page.locator('input[type="file"]').setInputFiles({
@@ -420,7 +436,6 @@ test("(b) un texte renommé .png est refusé — l'extension ne suffit pas", asy
 });
 
 test("(a bis) un JPEG est accepté aussi", async ({ page }) => {
-  await ouvrirEnAdmin(page);
   await page.goto("/parametres/societe");
 
   await page.locator('input[type="file"]').setInputFiles({
@@ -441,7 +456,6 @@ test("(a bis) un JPEG est accepté aussi", async ({ page }) => {
 test("(c) retirer le logo — la barre et le bon reviennent au nom seul", async ({
   page,
 }) => {
-  await ouvrirEnAdmin(page);
   await page.goto("/parametres/societe");
   await expect(
     page.locator("#contenu").getByRole("img", { name: fr["societe.logo_alt"] }),
@@ -466,33 +480,39 @@ test("(c) retirer le logo — la barre et le bon reviennent au nom seul", async 
   ).toHaveCount(0);
 });
 
-test("(d) un compte ADV — page refusée, POST refusé, avec son motif", async ({
-  page,
-}) => {
-  await ouvrirLaSessionSensible(page, COMPTE_EPREUVE);
+test.describe("logo — compte ADV refusé", () => {
+  // Contexte vierge (9L79) : la session partagée du fichier est
+  // admin_societe ; ce test a besoin d'une AUTRE identité et se connecte
+  // lui-même, sans hériter des cookies admin.
+  test.use({ storageState: { cookies: [], origins: [] } });
 
-  await page.goto("/parametres/societe");
-  await expect(page.getByText(fr["auth.refus_droit"])).toBeVisible();
+  test("(d) un compte ADV — page refusée, POST refusé, avec son motif", async ({
+    page,
+  }) => {
+    await ouvrirLaSessionSensible(page, COMPTE_EPREUVE);
 
-  const reponse = await page.request.post("/api/parametres/societe/logo", {
-    multipart: {
-      logo: {
-        name: "zz9ez-adv.png",
-        mimeType: "image/png",
-        buffer: PNG_MINIMAL,
+    await page.goto("/parametres/societe");
+    await expect(page.getByText(fr["auth.refus_droit"])).toBeVisible();
+
+    const reponse = await page.request.post("/api/parametres/societe/logo", {
+      multipart: {
+        logo: {
+          name: "zz9ez-adv.png",
+          mimeType: "image/png",
+          buffer: PNG_MINIMAL,
+        },
       },
-    },
-    maxRedirects: 0,
+      maxRedirects: 0,
+    });
+    expect(reponse.status()).toBe(303);
+    expect(reponse.headers()["location"]).toContain("motif=auth.refus_droit");
   });
-  expect(reponse.status()).toBe(303);
-  expect(reponse.headers()["location"]).toContain("motif=auth.refus_droit");
 });
 
 for (const largeur of [375, 1280] as const) {
   test(`(f) à ${largeur}px, aucun débordement de la barre ou du bandeau`, async ({
     page,
   }) => {
-    await ouvrirEnAdmin(page);
     await page.goto("/parametres/societe");
     await page.locator('input[type="file"]').setInputFiles({
       name: "zz9ez-logo.png",

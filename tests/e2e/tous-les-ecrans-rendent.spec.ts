@@ -1,4 +1,6 @@
-import { readdirSync } from "node:fs";
+import { randomUUID } from "node:crypto";
+import { readdirSync, unlinkSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { PrismaClient } from "@prisma/client";
@@ -326,6 +328,23 @@ let prisma: PrismaClient;
 let societeId: string;
 
 /**
+ * UNE SEULE CONNEXION ADMIN_SOCIETE POUR TOUT LE FICHIER (9L79) — avant,
+ * chaque test rouvrait sa propre session via `ouvrirLaSessionSensible`
+ * (mot de passe + second facteur, deux navigations complètes). Mesuré :
+ * l'essentiel des 116 s de ce fichier venait de ces ~70 reconnexions, pas du
+ * rendu des écrans — ce que ce fichier éprouve. La connexion elle-même est
+ * déjà éprouvée ailleurs (`tests/e2e/9edz-connexion*.spec.ts`) ; ici, seule
+ * la SESSION compte, pas le CHEMIN pour l'obtenir — `storageState` la capture
+ * une fois, chaque test la réutilise (option lue PAR PLAYWRIGHT à la création
+ * de son contexte, donc après que `beforeAll` a écrit le fichier).
+ */
+const CHEMIN_SESSION_ADMIN = join(
+  tmpdir(),
+  `e2e-session-admin-${randomUUID()}.json`,
+);
+test.use({ storageState: CHEMIN_SESSION_ADMIN });
+
+/**
  * UNE INTERVENTION NUMÉROTÉE, GARANTIE PAR L'ÉPREUVE ELLE-MÊME
  * (9G9BC-EPREUVE-NUMERO-INTERVENTION).
  *
@@ -500,7 +519,7 @@ async function assurerUneSuiteAccordAttendu(
   }
 }
 
-test.beforeAll(async () => {
+test.beforeAll(async ({ browser }) => {
   prisma = new PrismaClient({
     datasources: { db: { url: urlAdministration() } },
   });
@@ -512,10 +531,23 @@ test.beforeAll(async () => {
   await assurerUneInterventionNumerotee(prisma, societeId);
   await assurerUneSuiteAReplanifier(prisma, societeId);
   await assurerUneSuiteAccordAttendu(prisma, societeId);
+
+  // `storageState: {...}` EXPLICITE — sans lui, le contexte hériterait du
+  // `test.use({ storageState: CHEMIN_SESSION_ADMIN })" ci-dessus (Playwright
+  // applique aux contextes NÉS ICI, pas seulement à la fixture `page`), et
+  // tenterait de LIRE le fichier avant que cette connexion ne l'ait ÉCRIT.
+  const contexte = await browser.newContext({
+    storageState: { cookies: [], origins: [] },
+  });
+  const page = await contexte.newPage();
+  await ouvrirLaSessionSensible(page, COMPTE_ADMIN_SOCIETE_EPREUVE);
+  await contexte.storageState({ path: CHEMIN_SESSION_ADMIN });
+  await contexte.close();
 });
 
 test.afterAll(async () => {
   await prisma.$disconnect();
+  unlinkSync(CHEMIN_SESSION_ADMIN);
 });
 
 const ROUTES = routesBackOffice();
@@ -561,7 +593,6 @@ for (const route of ROUTES) {
       chemin = route.replace(/\[[^\]]+\]/, idResolu);
     }
 
-    await ouvrirLaSessionSensible(page, COMPTE_ADMIN_SOCIETE_EPREUVE);
     const reponse = await page.goto(chemin);
     expect(reponse, `${chemin} n'a rendu aucune réponse`).not.toBeNull();
     expect(
@@ -639,7 +670,6 @@ for (const route of ROUTES) {
 test("un identifiant mal formé rend 404, jamais 500 (/parametres/agences/[agenceId])", async ({
   page,
 }) => {
-  await ouvrirLaSessionSensible(page, COMPTE_ADMIN_SOCIETE_EPREUVE);
   const reponse = await page.goto("/parametres/agences/pas-un-uuid");
   expect(reponse, "aucune réponse rendue").not.toBeNull();
   expect(
@@ -689,7 +719,6 @@ for (const route of ROUTES_AVEC_GARDE_IDENTIFIANT) {
     page,
   }) => {
     const chemin = route.replace(/\[[^\]]+\]/, "abc");
-    await ouvrirLaSessionSensible(page, COMPTE_ADMIN_SOCIETE_EPREUVE);
     const reponse = await page.goto(chemin);
     expect(reponse, `${chemin} n'a rendu aucune réponse`).not.toBeNull();
     expect(
@@ -714,25 +743,36 @@ for (const route of ROUTES_AVEC_GARDE_IDENTIFIANT) {
  * boucle générique ne peut donc jamais atteindre la garde `estUuid` avec ce
  * compte. Seul un compte TECHNICIEN (accès restreint) l'atteint, en lecture
  * seule — ce scénario n'écrit rien.
+ *
+ * `test.use` LOCAL à ce `describe` (9L79) : la session partagée du fichier
+ * (`CHEMIN_SESSION_ADMIN`) est admin_societe, et ce scénario a justement
+ * besoin d'une AUTRE identité — un contexte vierge, pour se connecter lui-même
+ * comme un technicien le ferait, sans hériter des cookies admin du fichier.
  */
-test("/terrain/[id] — un identifiant mal formé rend 404, jamais 500 (compte technicien)", async ({
-  page,
-}) => {
-  await page.goto("/connexion");
-  await page.getByLabel(t("connexion.email")).fill(COMPTE_TECHNICIEN_EPREUVE);
-  await page.getByLabel(t("connexion.mot_de_passe")).fill(MOT_DE_PASSE_EPREUVE);
-  await page.getByRole("button", { name: t("connexion.valider") }).click();
-  await expect(page).toHaveURL(/\/terrain$/);
+test.describe("identifiant malformé — compte technicien", () => {
+  test.use({ storageState: { cookies: [], origins: [] } });
 
-  const reponse = await page.goto("/terrain/abc");
-  expect(reponse, "/terrain/abc n'a rendu aucune réponse").not.toBeNull();
-  expect(
-    reponse!.status(),
-    `/terrain/abc a répondu ${reponse!.status()} au lieu de 404`,
-  ).toBe(404);
-  await expect(
-    page.getByRole("heading", { name: t("etat.introuvable.titre") }),
-  ).toBeVisible();
+  test("/terrain/[id] — un identifiant mal formé rend 404, jamais 500 (compte technicien)", async ({
+    page,
+  }) => {
+    await page.goto("/connexion");
+    await page.getByLabel(t("connexion.email")).fill(COMPTE_TECHNICIEN_EPREUVE);
+    await page
+      .getByLabel(t("connexion.mot_de_passe"))
+      .fill(MOT_DE_PASSE_EPREUVE);
+    await page.getByRole("button", { name: t("connexion.valider") }).click();
+    await expect(page).toHaveURL(/\/terrain$/);
+
+    const reponse = await page.goto("/terrain/abc");
+    expect(reponse, "/terrain/abc n'a rendu aucune réponse").not.toBeNull();
+    expect(
+      reponse!.status(),
+      `/terrain/abc a répondu ${reponse!.status()} au lieu de 404`,
+    ).toBe(404);
+    await expect(
+      page.getByRole("heading", { name: t("etat.introuvable.titre") }),
+    ).toBeVisible();
+  });
 });
 
 /**
@@ -752,7 +792,6 @@ test("/terrain/[id] — un identifiant mal formé rend 404, jamais 500 (compte t
 test("/interventions/a-facturer rend 200 avec un refus nommé, jamais 404 ni 500", async ({
   page,
 }) => {
-  await ouvrirLaSessionSensible(page, COMPTE_ADMIN_SOCIETE_EPREUVE);
   const reponse = await page.goto("/interventions/a-facturer");
   expect(reponse, "aucune réponse rendue").not.toBeNull();
   expect(
@@ -772,7 +811,6 @@ test("/interventions/a-facturer rend 200 avec un refus nommé, jamais 404 ni 500
 test("/parametres/forfaits/[id] — une fiche réelle de la scène s'ouvre (200)", async ({
   page,
 }) => {
-  await ouvrirLaSessionSensible(page, COMPTE_ADMIN_SOCIETE_EPREUVE);
   const reponse = await page.goto(
     `/parametres/forfaits/${FORFAITS_SCENE[0].id}`,
   );
