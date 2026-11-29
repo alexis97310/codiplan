@@ -6,7 +6,7 @@ import { createPortal } from "react-dom";
 
 import { t } from "@/lib/i18n/fr";
 
-import { HAUTEUR_BARRE_BASSE_PX } from "./barre-basse";
+import { HAUTEUR_BARRE_BASSE_PX } from "./barre-basse-hauteur";
 
 const ConteneurBarreAction = createContext<HTMLDivElement | null>(null);
 

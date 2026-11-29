@@ -65,5 +65,6 @@ export function BarreBasseDuTerrain() {
   );
 }
 
-/** La hauteur réservée par `app/(mobile)/layout.tsx` — une seule écriture (§9, 01/09). */
-export const HAUTEUR_BARRE_BASSE_PX = 60;
+// La hauteur réservée par `app/(mobile)/layout.tsx` vit dans
+// `./barre-basse-hauteur` (9L77-TERRAIN-POIDS-PREMIER-AFFICHAGE) — voir son
+// docblock.
