@@ -20,6 +20,23 @@ import type { NextConfig } from "next";
  * `/planning/{id}` ou `/planning/nouvelle`.
  */
 const nextConfig: NextConfig = {
+  // `pnpm build` vérifie les types par son PROPRE programme TypeScript,
+  // construit sur `include` du tsconfig visé — jamais seulement les fichiers
+  // du graphe de build (9L72-BUILD-MEMOIRE-MARGE, mesuré dans
+  // `node_modules/next/dist/lib/typescript/runTypeCheck.js`). Avec
+  // `tsconfig.json`, ce programme charge `tests/` et `scripts/` en entier —
+  // alors que leurs diagnostics sont de toute façon FILTRÉS avant tout rapport
+  // d'erreur (le même fichier ignore `**/*.test.*`/`**/*.spec.*`), et que
+  // `pnpm verify`/`verify:full` exécutent `pnpm typecheck` (tsconfig.json
+  // complet, sans ce filtre) AVANT `pnpm build` dans le MÊME job : aucune
+  // erreur de `tests/` ou `scripts/` n'atteint jamais `build` sans être déjà
+  // bloquée en amont. `tsconfig.build.json` (même options, `tests`/`scripts`
+  // exclus) retire ce travail redondant du programme de `build` seul — zéro
+  // changement de portée pour `pnpm typecheck`, zéro fichier applicatif
+  // importé depuis `tests/` ou `scripts/` (vérifié par grep avant ce lot).
+  typescript: {
+    tsconfigPath: "tsconfig.build.json",
+  },
   // `next/image` n'est utilisé nulle part dans le dépôt (vérifié — aucune
   // occurrence dans app/, components/, lib/) : l'optimiseur d'images intégré
   // ne sert à rien ici, mais Next.js trace quand même `sharp`/`libvips` dans
