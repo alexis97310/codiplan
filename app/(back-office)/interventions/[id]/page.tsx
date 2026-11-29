@@ -1706,60 +1706,64 @@ export default async function PageIntervention({
                         {t("intervention.pret.aucun_disponible")}
                       </p>
                     ) : (
-                      <form
-                        action={`/api/interventions/${ligne.id}/preter`}
-                        method="post"
-                        className="flex flex-col gap-3"
-                      >
-                        <label className="flex flex-col gap-1.5 text-sm font-medium">
-                          {t("intervention.pret.champ_appareil")}
-                          <select
-                            name="appareil_id"
-                            required
-                            className="border-input bg-background w-full min-w-0 rounded-md border px-3 py-2 font-normal"
-                          >
-                            {appareilsPretDisponibles.map((appareil) => (
-                              <option key={appareil.id} value={appareil.id}>
-                                {appareil.designation}
-                              </option>
-                            ))}
-                          </select>
-                        </label>
-                        <label className="flex flex-col gap-1.5 text-sm font-medium">
-                          {t("intervention.pret.champ_date_sortie")}
-                          <input
-                            type="date"
-                            name="date_sortie"
-                            required
-                            className="border-input bg-background w-full min-w-0 rounded-md border px-3 py-2 font-normal"
-                          />
-                        </label>
-                        <label className="flex flex-col gap-1.5 text-sm font-medium">
-                          {t("intervention.pret.champ_retour_prevu")}
-                          <input
-                            type="date"
-                            name="date_retour_prevue"
-                            required
-                            className="border-input bg-background w-full min-w-0 rounded-md border px-3 py-2 font-normal"
-                          />
-                        </label>
-                        <label className="flex flex-col gap-1.5 text-sm font-medium">
-                          {t("intervention.pret.champ_etat_depart")}
-                          <input
-                            type="text"
-                            name="etat_depart"
-                            required
-                            className="border-input bg-background w-full min-w-0 rounded-md border px-3 py-2 font-normal"
-                          />
-                        </label>
-                        <label className="flex flex-col gap-1.5 text-sm font-medium">
-                          {t("intervention.pret.champ_observations")}
-                          <textarea
-                            name="observations"
-                            className="border-input bg-background w-full min-w-0 rounded-md border px-3 py-2 font-normal"
-                          />
-                        </label>
-                        {/*
+                      <>
+                        <p className="text-app-encre-faible text-[12px] font-bold">
+                          {t("intervention.pret.aucun")}
+                        </p>
+                        <form
+                          action={`/api/interventions/${ligne.id}/preter`}
+                          method="post"
+                          className="flex flex-col gap-3"
+                        >
+                          <label className="flex flex-col gap-1.5 text-sm font-medium">
+                            {t("intervention.pret.champ_appareil")}
+                            <select
+                              name="appareil_id"
+                              required
+                              className="border-input bg-background w-full min-w-0 rounded-md border px-3 py-2 font-normal"
+                            >
+                              {appareilsPretDisponibles.map((appareil) => (
+                                <option key={appareil.id} value={appareil.id}>
+                                  {appareil.designation}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+                          <label className="flex flex-col gap-1.5 text-sm font-medium">
+                            {t("intervention.pret.champ_date_sortie")}
+                            <input
+                              type="date"
+                              name="date_sortie"
+                              required
+                              className="border-input bg-background w-full min-w-0 rounded-md border px-3 py-2 font-normal"
+                            />
+                          </label>
+                          <label className="flex flex-col gap-1.5 text-sm font-medium">
+                            {t("intervention.pret.champ_retour_prevu")}
+                            <input
+                              type="date"
+                              name="date_retour_prevue"
+                              required
+                              className="border-input bg-background w-full min-w-0 rounded-md border px-3 py-2 font-normal"
+                            />
+                          </label>
+                          <label className="flex flex-col gap-1.5 text-sm font-medium">
+                            {t("intervention.pret.champ_etat_depart")}
+                            <input
+                              type="text"
+                              name="etat_depart"
+                              required
+                              className="border-input bg-background w-full min-w-0 rounded-md border px-3 py-2 font-normal"
+                            />
+                          </label>
+                          <label className="flex flex-col gap-1.5 text-sm font-medium">
+                            {t("intervention.pret.champ_observations")}
+                            <textarea
+                              name="observations"
+                              className="border-input bg-background w-full min-w-0 rounded-md border px-3 py-2 font-normal"
+                            />
+                          </label>
+                          {/*
                           LA REMISE AU CLIENT (9L62-PRET-3-BON-SIGNE,
                           décision d'Alexis du 27/11/2026, point 3) — DANS LA
                           MÊME SAISIE que la sortie : le bureau ne prête
@@ -1770,46 +1774,49 @@ export default async function PageIntervention({
                           JavaScript doit pouvoir soumettre ce formulaire
                           quand même et recevoir le refus nommé.
                         */}
-                        <p className="text-app-encre-faible text-[12px] font-bold uppercase tracking-[0.6px]">
-                          {t("intervention.pret.titre_remise")}
-                        </p>
-                        <label className="flex flex-col gap-1.5 text-sm font-medium">
-                          {t("intervention.pret.champ_signataire_nom")}
-                          <input
-                            type="text"
-                            name="signataire_nom"
-                            defaultValue={fiche.contact ?? ""}
-                            className="border-input bg-background w-full min-w-0 rounded-md border px-3 py-2 font-normal"
+                          <p className="text-app-encre-faible text-[12px] font-bold uppercase tracking-[0.6px]">
+                            {t("intervention.pret.titre_remise")}
+                          </p>
+                          <label className="flex flex-col gap-1.5 text-sm font-medium">
+                            {t("intervention.pret.champ_signataire_nom")}
+                            <input
+                              type="text"
+                              name="signataire_nom"
+                              defaultValue={fiche.contact ?? ""}
+                              className="border-input bg-background w-full min-w-0 rounded-md border px-3 py-2 font-normal"
+                            />
+                          </label>
+                          <label className="flex flex-col gap-1.5 text-sm font-medium">
+                            {t("intervention.pret.champ_signataire_qualite")}
+                            <input
+                              type="text"
+                              name="signataire_qualite"
+                              className="border-input bg-background w-full min-w-0 rounded-md border px-3 py-2 font-normal"
+                            />
+                          </label>
+                          <p className="text-sm font-medium">
+                            {t("intervention.pret.zone_signature")}
+                          </p>
+                          <ZoneSignature
+                            nomChamp="signature_donnees"
+                            libelleEffacer={t(
+                              "intervention.pret.signature_effacer_action",
+                            )}
                           />
-                        </label>
-                        <label className="flex flex-col gap-1.5 text-sm font-medium">
-                          {t("intervention.pret.champ_signataire_qualite")}
-                          <input
-                            type="text"
-                            name="signataire_qualite"
-                            className="border-input bg-background w-full min-w-0 rounded-md border px-3 py-2 font-normal"
-                          />
-                        </label>
-                        <p className="text-sm font-medium">
-                          {t("intervention.pret.zone_signature")}
-                        </p>
-                        <ZoneSignature
-                          nomChamp="signature_donnees"
-                          libelleEffacer={t(
-                            "intervention.pret.signature_effacer_action",
-                          )}
-                        />
-                        <label className="flex flex-col gap-1.5 text-sm font-medium">
-                          {t("intervention.pret.champ_motif_absence_signature")}
-                          <textarea
-                            name="motif_absence_signature"
-                            className="border-input bg-background w-full min-w-0 rounded-md border px-3 py-2 font-normal"
-                          />
-                        </label>
-                        <Button type="submit" variant="outline" size="sm">
-                          {t("intervention.pret.preter_action")}
-                        </Button>
-                      </form>
+                          <label className="flex flex-col gap-1.5 text-sm font-medium">
+                            {t(
+                              "intervention.pret.champ_motif_absence_signature",
+                            )}
+                            <textarea
+                              name="motif_absence_signature"
+                              className="border-input bg-background w-full min-w-0 rounded-md border px-3 py-2 font-normal"
+                            />
+                          </label>
+                          <Button type="submit" variant="outline" size="sm">
+                            {t("intervention.pret.preter_action")}
+                          </Button>
+                        </form>
+                      </>
                     )
                   ) : (
                     <div className="flex flex-col gap-2">

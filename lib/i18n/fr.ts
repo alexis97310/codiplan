@@ -5337,6 +5337,7 @@ export const fr = {
 
   // ── LE PRÊT SUR LA FICHE INTERVENTION ────────────────────────────────────
   "intervention.pret.titre": "Prêt d’appareil",
+  "intervention.pret.aucun": "Aucun appareil prêté.",
   "intervention.pret.aucun_disponible":
     "Aucun appareil de prêt n’est disponible.",
   "intervention.pret.champ_appareil": "Appareil",
