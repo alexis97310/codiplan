@@ -653,6 +653,24 @@ describe("LE COÛT, MESURÉ et non affirmé (§9, 07/09)", () => {
     // et le §9 (07/09) dit ce qu'il vaut : le 06/09, la même phrase a été
     // démentie par un `EXPLAIN` qui rendait un *hash semi-join*. On mesure donc
     // plutôt que d'affirmer, et on rend la mesure avec ce qui l'a produite.
+    //
+    // CE QUE LE 30/11 A RÉVÉLÉ (9L77A) : cette mesure dépend des STATISTIQUES du
+    // planificateur sur `modele_materiel` et `machine`, pas seulement du SQL. Le
+    // premier passage de la nuit a rendu `bitmap heap scan … subplan 1 -> index
+    // scan using machine_societe_modele_serie_key on machine` — un sous-plan
+    // CORRÉLÉ, exécuté une fois par ligne lue, exactement ce que le §9 (07/09)
+    // dément. Reproduit : sur une table jamais `ANALYZE`e (`reltuples = -1`,
+    // l'état d'une table fraîche avant le premier passage d'autovacuum), le
+    // planificateur se fie à une estimation par défaut de la densité de
+    // `machine` — pas à son contenu réel — et peut alors juger une sonde par
+    // index moins chère qu'un hachage. Avec `ANALYZE`, sur ces mêmes fixtures (10
+    // lignes de `modele_materiel`, 16 de `machine`), le plan est stable : un
+    // `Index Scan` sur `modele_materiel` et un `hashed SubPlan` sur `machine`,
+    // vu aussi bien depuis `reltuples = -1` que depuis des statistiques déjà
+    // posées. La mesure pose donc elle-même les statistiques qu'elle lit, plutôt
+    // que de dépendre de l'instant où l'autovacuum du jetable serait passé.
+    await clientOwner().$executeRawUnsafe(`ANALYZE "modele_materiel"`);
+    await clientOwner().$executeRawUnsafe(`ANALYZE "machine"`);
     const plan = await avecPortail(PORTAIL_RESTREINT, async (tx) => {
       const lignes = await tx.$queryRawUnsafe<Array<Record<string, string>>>(
         `EXPLAIN SELECT "id" FROM "modele_materiel"`,
