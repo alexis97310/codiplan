@@ -177,4 +177,5 @@ export const MIGRATIONS_ATTENDUES: readonly string[] = [
   "20261125013000_historique_emplacements_societe_de_session_9l38a",
   "20261126003000_mot_de_passe_change_9l43",
   "20261128060000_pret_equipement_9l60",
+  "20261129070000_appareil_pret_forme_interne_9l73",
 ];

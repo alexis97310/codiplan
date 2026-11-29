@@ -212,6 +212,11 @@ describe("la liste close de la TREIZIÈME forme — « interne »", () => {
     // aussi** : le bureau seul gère les prêts (décision d'Alexis du
     // 27/11/2026), jamais le portail — même raisonnement que
     // `segment_travail`, fille elle aussi d'une table du parc.
+    //
+    // **`appareil_pret` s'y ajoute à D289 (9L73), PAS à sa naissance** : D287
+    // l'avait posée en forme « société », et D289 corrige — la base ne doit
+    // pas compter sur l'absence d'écran de portail pour fermer ce qu'un
+    // compte portail muni du contexte `app.client_id` pourrait sinon lire.
     expect([...TABLES_INTERNES]).toEqual([
       "document_recu",
       "absence",
@@ -221,6 +226,7 @@ describe("la liste close de la TREIZIÈME forme — « interne »", () => {
       "notification",
       "checklist_modele",
       "pret_equipement",
+      "appareil_pret",
     ]);
   });
 
@@ -234,6 +240,7 @@ describe("la liste close de la TREIZIÈME forme — « interne »", () => {
       "notification",
       "checklist_modele",
       "pret_equipement",
+      "appareil_pret",
       "taux_horaire",
     ]);
     expect(ecarts).toHaveLength(1);
@@ -242,7 +249,7 @@ describe("la liste close de la TREIZIÈME forme — « interne »", () => {
 
   it("le RETRAIT — le sens SILENCIEUX — est refusé lui aussi, et CHACUN dit ce qu'il rouvre", () => {
     const ecarts = ecartsListeInterne([]);
-    expect(ecarts).toHaveLength(8);
+    expect(ecarts).toHaveLength(9);
     expect(ecarts[0]).toMatch(/NOMS DE FICHIERS/);
     // Et celui de `segment_travail` ne parle ni de fichier ni de santé : il
     // parle de MINUTES. *Trois motifs distincts sur cinq entrées est ce qui

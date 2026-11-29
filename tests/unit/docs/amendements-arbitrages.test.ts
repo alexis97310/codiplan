@@ -216,6 +216,11 @@ const AMENDEMENTS_ATTENDUS: ReadonlyArray<readonly [string, string]> = [
   // la suite à donner d'un point non conforme devient obligatoire avant
   // « Terminer » ; le commentaire reste facultatif.
   ["D254", "D264"],
+  // D289 (29/11/2026, 9L73-PRET-PARC-FORME-INTERNE) amende D287 sur un seul
+  // point : `appareil_pret` passe de la forme « société » à la forme
+  // « interne » — la base ne doit pas compter sur l'absence d'écran de
+  // portail pour fermer ce qu'une clause RLS peut fermer elle-même.
+  ["D287", "D289"],
 ];
 
 describe("câblage bidirectionnel entre décisions", () => {

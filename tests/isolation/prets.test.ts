@@ -32,16 +32,15 @@ import {
 
 /**
  * LE PRÊT D'ÉQUIPEMENT EST CLOISONNÉ ET FERMÉ AU PORTAIL
- * (9L60-PRET-1-MODELE, D287).
+ * (9L60-PRET-1-MODELE, D287 ; 9L73-PRET-PARC-FORME-INTERNE, D289).
  *
- * `appareil_pret` est de forme « société » (le cas ordinaire) ;
- * `pret_equipement` de forme « interne » — comme `notification` (D229), la
- * fermeture est tenue par la BASE, pas seulement par l'absence d'écran. Ce
- * fichier traverse le chemin de PRODUCTION (`lib/prets/depot.ts`, donc
- * `avecContexteApplicatif`) pour les deux témoins RLS, et des écritures
- * DIRECTES (sous le rôle applicatif, hors dépôt) pour les deux gardes de
- * base — une garantie qui ne vit que dans la couche applicative n'en est
- * pas une (I1).
+ * `appareil_pret` ET `pret_equipement` sont les DEUX de forme « interne »
+ * depuis D289 — comme `notification` (D229), la fermeture est tenue par la
+ * BASE, pas seulement par l'absence d'écran. Ce fichier traverse le chemin de
+ * PRODUCTION (`lib/prets/depot.ts`, donc `avecContexteApplicatif`) pour les
+ * témoins RLS, et des écritures DIRECTES (sous le rôle applicatif, hors
+ * dépôt) pour les deux gardes de base — une garantie qui ne vit que dans la
+ * couche applicative n'en est pas une (I1).
  */
 
 /**
@@ -203,6 +202,28 @@ describe("le TÉMOIN PRÉALABLE — les politiques sont en vigueur et elles mord
       (tx) => tx.machine.findMany({ select: { id: true } }),
     );
     expect(machines.length).toBeGreaterThan(0);
+  });
+
+  it("un compte portail n'en lit RIEN à `appareil_pret` non plus — même forme « interne » (9L73, D289)", async () => {
+    const appareilId = await creerUnAppareilPourA();
+
+    const vusParLePortail = await avecPortail(
+      {
+        societeId: SOCIETE_A,
+        clientId: CLIENT_A1,
+        perimetreSites: [SITE_A1_S1],
+      },
+      (tx) => tx.appareilPret.findMany({ select: { id: true } }),
+    );
+    expect(vusParLePortail.map((a) => a.id)).not.toContain(appareilId);
+
+    // Inchangé sous le BUREAU : le témoin préalable ci-dessus le prouve déjà,
+    // répété ici pour que ce test seul suffise à montrer que seul le PORTAIL
+    // est fermé, pas la table elle-même.
+    const appareilsVusParA = await sousSociete(SOCIETE_A, (tx) =>
+      tx.appareilPret.findMany({ select: { id: true } }),
+    );
+    expect(appareilsVusParA.map((a) => a.id)).toContain(appareilId);
   });
 
   it("listerPretsEnCours — un compte portail n'en lit AUCUN, même chemin que listerNotifications", async () => {

@@ -2216,6 +2216,15 @@ export const TABLES_INTERNES = [
   // (D119) : la forme « interne » ferme davantage que la filiation qu'elle
   // aurait sinon réclamée.
   "pret_equipement",
+  // D289 (9L73-PRET-PARC-FORME-INTERNE, 29/11/2026) — LE PARC DE PRÊT
+  // LUI-MÊME. D287 l'avait posé en forme « société », au motif qu'aucune
+  // colonne `client_id` n'y existe et qu'aucun écran de portail n'y a de
+  // chemin. Mais `pret_equipement` porte `app.client_id` par son propre
+  // cloisonnement, et un compte portail qui l'obtient resterait capable de
+  // lire `appareil_pret` sous la forme « société » seule : la base ne doit
+  // pas compter sur l'absence d'écran pour fermer ce que la clause peut
+  // fermer elle-même (même principe que D94, D229).
+  "appareil_pret",
 ] as const;
 
 /** Les entrées que l'arbitrage D94 autorise. Recopiées : c'est la doctrine. */
@@ -2292,6 +2301,14 @@ const INTERNES_ARBITREES: ReadonlyArray<{
       "pendant une panne — une donnée sur le FONCTIONNEMENT DU BUREAU, pas " +
       "sur son parc, et contraire à la décision d'Alexis du 27/11/2026 : le " +
       "bureau seul gère les prêts",
+  },
+  {
+    table: "appareil_pret",
+    ceQueLeRetraitRouvre:
+      "un compte portail qui obtient le contexte « société posée, client " +
+      "posé » lirait le PARC DE PRÊT entier de la société, par la seule " +
+      "forme « société » — ce que D289 ferme précisément parce que la base " +
+      "ne doit pas compter sur l'absence d'écran",
   },
 ];
 

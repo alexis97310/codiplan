@@ -9676,6 +9676,8 @@ Portée : `next.config.ts`, `tests/unit/entetes-http.test.ts` (nouveau), `tests/
 
 ## D287 — L'ÉQUIPEMENT DE PRÊT : TABLE SÉPARÉE DE `machine`, FORME « INTERNE » SUR LE PRÊT (9L60-PRET-1-MODELE)
 
+**Amendé par D289.**
+
 ### CE QUI A ÉTÉ MESURÉ
 
 Décision d'Alexis, 27/11/2026 ~09h30 NC : « Je prête un équipement lorsqu'il y a une panne et un délai avant la réappro d'une pièce. » Rien n'existait : ni table, ni notion d'appareil appartenant à la société elle-même. `lib/feuille-de-route/contenu.ts` portait l'entrée « Équipement de prêt » au statut `a_ecrire`, « besoin à cadrer avec Alexis » — ce cadrage, posé le même jour : (1) le BUREAU SEUL enregistre la sortie et le retour, jamais le technicien, jamais le portail ; (2) le prêt est GRATUIT, aucun montant nulle part ; (3) un bon de prêt signé par le client à la remise (lot 3).
@@ -9739,3 +9741,27 @@ Elle ne réouvre aucune des listes closes de I1. Elle n'ajoute aucun montant (le
 > Si l'exploitation demande un jour une numérotation séquentielle du bon de prêt (une obligation comptable, par exemple), `numeroBonAffiche` (`lib/prets/bon.ts`) se remplace par une vraie séquence posée en base — jamais une dérivation de l'identifiant. Si une quatrième issue de remise apparaît (au-delà de signée/motivée), ou si le motif doit devenir interrogeable séparément de `observations`, cette page se rouvre pour poser les colonnes qu'elle a sciemment évitées plutôt que d'étendre la concaténation.
 
 Portée : `prisma/schema.prisma` (aucun changement, colonnes déjà posées), `lib/prets/bon.ts`, `lib/prets/bon-pdf.tsx`, `lib/prets/depot.ts`, `lib/prets/saisie.ts`, `lib/theme/pdf.ts`, `components/prets/zone-signature.tsx`, `app/api/interventions/[id]/preter/route.ts`, `app/api/prets/[id]/bon/route.ts`, `app/(back-office)/interventions/[id]/page.tsx`, `app/(back-office)/clients/[id]/page.tsx`, `lib/i18n/fr.ts`, `scripts/lib/surface-decran.ts`, `package.json` (`@react-pdf/renderer`), `tests/unit/prets/bon.test.ts`, `tests/isolation/prets.test.ts`, `tests/e2e/9l62-pret-bon-signe.spec.ts`, `tests/e2e/9l61-prets-ecrans-bureau.spec.ts` (remise ajoutée à son scénario de sortie).
+
+## D289 — `appareil_pret` PASSE EN FORME « INTERNE » ; AMENDE D287 SUR CE SEUL POINT (9L73-PRET-PARC-FORME-INTERNE)
+
+**Décisions amendées :** D287
+
+### CE QUI A ÉTÉ MESURÉ
+
+Réserve du pilote laissée sur 9L60 (solde 769) : D287 posait `appareil_pret` en forme « société », au seul motif qu'« aucune colonne `client_id` n'existe sur cette table, et aucun écran de portail n'y a de chemin » (commentaire de table de la migration `20261128060000_pret_equipement_9l60`). Mais `pret_equipement` — créée dans la MÊME migration — porte, elle, le discriminant `app.client_id` par sa propre forme « interne » : un compte portail qui obtient un jour ce contexte (société posée, client posé, par exemple via un rattachement déjà existant ailleurs dans l'application) resterait, sous la forme « société » seule d'`appareil_pret`, capable de LIRE le parc de prêt entier de la société. Aucun écran du portail n'y mène aujourd'hui, mais I1 (et avant elle D94, D229) tient que la base ne doit pas compter sur l'absence d'écran pour fermer ce qu'une clause RLS peut fermer elle-même.
+
+### LA DÉCISION
+
+**`appareil_pret` reçoit la forme « interne » (D94) : société ET `app.client_id` ABSENT.** Clause reprise mot pour mot de `pret_equipement.cloisonnement_interne` (`prisma/migrations/20261129070000_appareil_pret_forme_interne_9l73/migration.sql`) : `DROP POLICY "cloisonnement_societe"` puis `CREATE POLICY "cloisonnement_interne"` avec la même paire USING/WITH CHECK. Les trois verrous d'écriture portail (9K16, D237, `verrou_ecriture_portail_insertion/modification/suppression`) ne changent pas : ils ne lisent que `app.client_id` et sont déjà indépendants de la forme — rien à toucher là.
+
+`appareil_pret` rejoint `TABLES_INTERNES` et `INTERNES_ARBITREES` (`scripts/lib/politiques-rls.ts`), avec son propre motif de retrait : un compte portail au contexte complet lirait le parc de prêt entier par la seule forme « société ».
+
+### CE QUE CETTE DÉCISION N'EST PAS
+
+Elle n'ajoute aucun écran, aucune route, aucune capture : aucun chemin du portail ne mène à `appareil_pret` aujourd'hui, avant comme après ce lot — seule la garantie EN BASE change, pas la surface observable. Elle ne touche à aucune colonne ni à aucune garde (`appareil_pret_societe_id_id_key`, l'index statut) : seule la politique RLS de lecture/écriture change de forme.
+
+### CONDITION DE RÉOUVERTURE, vérifiable
+
+> Si un écran ou une route de portail doit un jour lire `appareil_pret` (un client qui verrait le parc de prêt disponible, par exemple), la forme « interne » SE RETIRE — elle ne s'assouplit pas — et la question se repose depuis zéro, comme le prévoit déjà la condition de réouverture de D287 pour `pret_equipement`.
+
+Portée : `prisma/migrations/20261129070000_appareil_pret_forme_interne_9l73/`, `lib/db/migrations-attendues.ts`, `scripts/lib/politiques-rls.ts` (`TABLES_INTERNES`, `INTERNES_ARBITREES`), `tests/unit/db/formes-du-lot-8.test.ts`, `tests/isolation/prets.test.ts`.
