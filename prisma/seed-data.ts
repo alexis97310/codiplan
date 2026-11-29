@@ -18,6 +18,7 @@ import type {
   CriticiteMachine,
   OrigineInformationVgp,
   PrioriteIntervention,
+  StatutAppareilPret,
   StatutIntervention,
   StatutMachine,
   TypeForfait,
@@ -2520,6 +2521,164 @@ export const VERIFICATIONS_VGP_DEMONSTRATION: readonly VerificationVgpSeed[] = [
 ];
 
 /**
+ * LE PARC DE PRÊT DE DÉMONSTRATION (9L74-SEMIS-DEMO-PRET).
+ *
+ * Le module de prêt (9L60-9L62, D287/D288) était publié sans qu'aucun
+ * appareil ni prêt n'existe dans la démonstration : les écrans dédiés — la
+ * carte « Prêts en retard » du tableau de bord, le parc de prêt — se
+ * montraient tous vides, l'exact défaut que la note de tête de
+ * `INTERVENTIONS_DEMONSTRATION` nomme pour le planning (« un écran vide ne
+ * vend rien »).
+ *
+ * Désignations génériques, aucune marque associée à un numéro de série réel
+ * ni aucun nom de client réel (I9) : seule une marque PLAUSIBLE accompagne un
+ * numéro de série fabriqué (`PRET-DEMO-000x`).
+ */
+export type AppareilPretDemoSeed = {
+  readonly rang: number;
+  readonly designation: string;
+  readonly marque: string | null;
+  readonly modele: string | null;
+  readonly numeroSerie: string | null;
+  readonly statut: StatutAppareilPret;
+};
+
+export const APPAREILS_PRET_DEMONSTRATION: readonly AppareilPretDemoSeed[] = [
+  {
+    rang: 1,
+    designation: "Compresseur d'air portatif",
+    marque: "Mobilair",
+    modele: "M13",
+    numeroSerie: "PRET-DEMO-0001",
+    // Disponible et jamais sorti : le cas le plus fréquent du parc, celui
+    // qui ne doit pas disparaître derrière les trois prêts ci-dessous.
+    statut: "disponible",
+  },
+  {
+    rang: 2,
+    designation: "Cric rouleur",
+    marque: null,
+    modele: null,
+    numeroSerie: "PRET-DEMO-0002",
+    // « En révision » — la remise en état entre deux prêts (D287) : un
+    // appareil qui n'est ni disponible ni prêté, et qui doit se lire comme
+    // tel sur la liste du parc, sans qu'aucun prêt ne l'explique.
+    statut: "en_revision",
+  },
+  {
+    rang: 3,
+    designation: "Chargeur de batterie",
+    marque: "CTEK",
+    modele: "MXS 25",
+    numeroSerie: "PRET-DEMO-0003",
+    // Sorti par le prêt EN COURS de `PRETS_DEMONSTRATION` — `prete` n'est
+    // JAMAIS écrit indépendamment du prêt qui le pose (lib/prets/depot.ts) ;
+    // cette ligne et celle du prêt doivent rester cohérentes entre elles.
+    statut: "prete",
+  },
+  {
+    rang: 4,
+    designation: "Station de recharge climatisation",
+    marque: null,
+    modele: null,
+    numeroSerie: "PRET-DEMO-0004",
+    // Sorti par le prêt EN RETARD — même remarque que ci-dessus.
+    statut: "prete",
+  },
+  {
+    rang: 5,
+    designation: "Groupe électrogène",
+    marque: "SDMO",
+    modele: "Perform 6500",
+    numeroSerie: "PRET-DEMO-0005",
+    // Revenu du prêt RENDU de `PRETS_DEMONSTRATION`, en bon état : de
+    // nouveau `disponible`, jamais `en_revision` (l'état de retour ne le
+    // justifie pas) — même remarque de cohérence que ci-dessus.
+    statut: "disponible",
+  },
+];
+
+/**
+ * LES TROIS PRÊTS DE DÉMONSTRATION — un en cours, un en retard, un rendu.
+ *
+ * Chaque prêt désigne son intervention par un RANG de
+ * `INTERVENTIONS_DEMONSTRATION`, jamais par un identifiant en dur : le
+ * nombre de sites diffère entre CODIMA-NC et CODIMA-EU (même raison que
+ * `clientIdParInterventionRang` dans `seed.ts`), et `client_id`/`site_id`
+ * sont RECOPIÉS de l'intervention désignée — jamais redéduits — exactement
+ * comme le fait `sortirPretDans` (D287).
+ *
+ * Les trois dates (`sortie`, `retour prévu`, `retour réel`) sont des ÉCARTS
+ * EN JOURS depuis aujourd'hui, jamais des dates écrites en dur : la même
+ * raison que `LUNDI_DEMONSTRATION` — une date absolue se périme, un écart
+ * relatif reste frais à chaque semis. Un écart négatif est dans le passé.
+ *
+ * Aucun bon signé n'accompagne ces trois prêts (ni signature, ni motif de
+ * remise, ni document PDF) : produire le PDF du bon (`lib/prets/bon-pdf.tsx`)
+ * à chaque semis serait lourd pour un jeu de démonstration, et `bon_document_
+ * id` n'est contraint NULL NOT NULL par aucune migration (discipline
+ * applicative de D288, pas une contrainte de base) — ce n'est donc pas un
+ * chemin que l'application peut produire, mais une insertion directe
+ * assumée comme telle, au même titre que les autres lignes de ce fichier.
+ */
+export type PretDemoSeed = {
+  readonly rang: number;
+  readonly appareilRang: number;
+  readonly interventionRang: number;
+  readonly joursSortie: number;
+  readonly joursRetourPrevu: number;
+  /** `null` : le prêt est EN COURS — c'est ce champ, et lui seul, qui le dit. */
+  readonly joursRetourReel: number | null;
+  readonly etatDepart: string;
+  readonly etatRetour: string | null;
+};
+
+export const PRETS_DEMONSTRATION: readonly PretDemoSeed[] = [
+  // EN COURS, PAS EN RETARD — rattaché à l'intervention curative en cours
+  // (rang 9) : le retour est encore à trois jours, `pretEnRetard` doit
+  // répondre `false`.
+  {
+    rang: 1,
+    appareilRang: 3,
+    interventionRang: 9,
+    joursSortie: -4,
+    joursRetourPrevu: 3,
+    joursRetourReel: null,
+    etatDepart: "Bon état, housse de protection fournie",
+    etatRetour: null,
+  },
+  // EN RETARD — rattaché à l'intervention SUSPENDUE « attente de pièce
+  // fournisseur » (rang 11, L2-10) : le cas le plus parlant pour le prêt,
+  // l'appareil comble l'attente d'une pièce qui n'arrive toujours pas. Le
+  // retour prévu est dans le passé, `pretEnRetard` doit répondre `true` —
+  // c'est la ligne attendue par la carte « Prêts en retard » du tableau de
+  // bord.
+  {
+    rang: 2,
+    appareilRang: 4,
+    interventionRang: 11,
+    joursSortie: -10,
+    joursRetourPrevu: -3,
+    joursRetourReel: null,
+    etatDepart: "Bon état",
+    etatRetour: null,
+  },
+  // RENDU — rattaché à l'intervention curative TERMINÉE (rang 4) : le prêt
+  // qui a fait son office et n'apparaît plus ni « en cours » ni « en
+  // retard », pour montrer que l'écran sait aussi afficher un historique.
+  {
+    rang: 3,
+    appareilRang: 5,
+    interventionRang: 4,
+    joursSortie: -15,
+    joursRetourPrevu: -8,
+    joursRetourReel: -8,
+    etatDepart: "Bon état",
+    etatRetour: "Bon état, RAS",
+  },
+];
+
+/**
  * L'identifiant d'une ligne de parc, DÉRIVÉ comme celui des interventions.
  *
  * Le rang de la société ouvre à chacune une plage de cent identifiants : *la
@@ -2535,6 +2694,8 @@ export const VERIFICATIONS_VGP_DEMONSTRATION: readonly VerificationVgpSeed[] = [
  * `f300` s'y ajoute au ticket 9K30A-CHECKLIST-GABARITS-VALIDES pour les
  * lignes de `checklist_modele_type_intervention` des modèles nés des
  * gabarits de départ sur les sous-types de démonstration.
+ * `f400` (appareils de prêt) et `f500` (prêts) s'y ajoutent au ticket
+ * 9L74-SEMIS-DEMO-PRET pour le parc de prêt de démonstration.
  */
 export function identifiantParc(
   famille:
@@ -2549,7 +2710,9 @@ export function identifiantParc(
     | "checklist_modele"
     | "checklist_version"
     | "checklist_point"
-    | "checklist_modele_type",
+    | "checklist_modele_type"
+    | "appareil_pret"
+    | "pret_equipement",
   rangSociete: number,
   rang: number,
 ): string {
@@ -2566,6 +2729,8 @@ export function identifiantParc(
     checklist_version: "f100",
     checklist_point: "f200",
     checklist_modele_type: "f300",
+    appareil_pret: "f400",
+    pret_equipement: "f500",
   } as const;
   const suffixe = String((rangSociete - 1) * 100 + rang).padStart(12, "0");
   return `0192f0a0-${segments[famille]}-7000-8000-${suffixe}`;

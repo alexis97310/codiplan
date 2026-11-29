@@ -1,12 +1,14 @@
 import type { DelaisTransaction } from "../lib/db/rls";
 
 import {
+  APPAREILS_PRET_DEMONSTRATION,
   FAMILLES_MATERIEL_DEMONSTRATION,
   HABILITATIONS_AMORCAGE,
   INTERVENTIONS_AVEC_MACHINES_DEMONSTRATION,
   INTERVENTIONS_DEMONSTRATION,
   MACHINES_DEMONSTRATION,
   MODELES_MATERIEL_DEMONSTRATION,
+  PRETS_DEMONSTRATION,
   SOUS_TYPES_MATERIEL_DEMONSTRATION,
   VERIFICATIONS_VGP_DEMONSTRATION,
   type SocieteSeed,
@@ -168,6 +170,13 @@ export function allersRetoursTransaction(societe: SocieteSeed): number {
       (total, rattachement) => total + rattachement.nombreMachines,
       0,
     ) +
+    // LE PARC DE PRÊT DE DÉMONSTRATION (9L74) : un `upsert` par appareil, et
+    // un `upsert` par prêt — même transaction, même raison que le reste du
+    // parc ci-dessus. Les prêts ne se lisent pas d'abord : aucun verrou de
+    // cycle de vie ne les protège (à la différence des interventions), un
+    // simple `upsert` par identifiant dérivé suffit.
+    APPAREILS_PRET_DEMONSTRATION.length +
+    PRETS_DEMONSTRATION.length +
     societe.calendriers.length +
     plages +
     societe.agences.length +

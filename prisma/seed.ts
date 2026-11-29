@@ -25,6 +25,7 @@ import {
   allersRetoursTransaction,
 } from "./seed-delais";
 import {
+  APPAREILS_PRET_DEMONSTRATION,
   COMPTES_PORTAIL,
   DEVISES,
   FAMILLES_MATERIEL_DEMONSTRATION,
@@ -36,6 +37,7 @@ import {
   LUNDI_DEMONSTRATION,
   MACHINES_DEMONSTRATION,
   MODELES_MATERIEL_DEMONSTRATION,
+  PRETS_DEMONSTRATION,
   SOUS_TYPES_MATERIEL_DEMONSTRATION,
   VERIFICATIONS_VGP_DEMONSTRATION,
   identifiantParc,
@@ -691,12 +693,18 @@ async function seed(): Promise<void> {
         // entre CODIMA-NC (4 sites) et CODIMA-EU (3 sites). Une valeur fixée
         // à la main pour l'une serait fausse pour l'autre (§9, 01/09).
         const clientIdParInterventionRang = new Map<number, string>();
+        // LE SITE DE CHAQUE RANG — même raison, pour le parc de prêt
+        // (9L74) : `pret_equipement.site_id` est RECOPIÉ de l'intervention à
+        // la sortie (D287), jamais redéduit, et le site diffère lui aussi
+        // entre les deux sociétés.
+        const siteIdParInterventionRang = new Map<number, string>();
         for (const intervention of interventions) {
           const lieu = intervention.lieu;
           if (lieu === undefined || lieu.agenceId === undefined) {
             continue;
           }
           clientIdParInterventionRang.set(intervention.rang, lieu.clientId);
+          siteIdParInterventionRang.set(intervention.rang, lieu.siteId);
           // **PAS D'`upsert` ICI, ET LA RAISON EST UN VERROU DE LA BASE.**
           // Deux lignes de démonstration sont `cloturee` et `annulee`, et
           // `intervention_cycle_de_vie` refuse toute modification de l'une
@@ -1448,6 +1456,125 @@ async function seed(): Promise<void> {
               origine: recue.origine,
             },
           });
+        }
+
+        // ── 7. LE PARC DE PRÊT DE DÉMONSTRATION (9L74) ──────────────────────
+        //
+        // Les appareils d'abord, un prêt ne pouvant désigner un appareil qui
+        // n'existe pas encore. `appareil_pret` est de forme « interne »
+        // (D289) : comme `intervention` ou `machine` ci-dessus, cette
+        // écriture se fait sous `avecSociete` seul, sans contexte
+        // applicatif — le propriétaire n'a qu'`app.societe_id` à poser.
+        etape(
+          `${societe.code} — appareils de prêt de démonstration : ` +
+            `${APPAREILS_PRET_DEMONSTRATION.length}`,
+        );
+        const identifiantsAppareilsPret = new Map<number, string>();
+        for (const appareil of APPAREILS_PRET_DEMONSTRATION) {
+          const appareilId = identifiantParc(
+            "appareil_pret",
+            rangSociete,
+            appareil.rang,
+          );
+          identifiantsAppareilsPret.set(appareil.rang, appareilId);
+          await tx.appareilPret.upsert({
+            where: { id: appareilId },
+            update: {
+              designation: appareil.designation,
+              marque: appareil.marque,
+              modele: appareil.modele,
+              numero_serie: appareil.numeroSerie,
+              statut: appareil.statut,
+            },
+            create: {
+              id: appareilId,
+              societe_id: id,
+              designation: appareil.designation,
+              marque: appareil.marque,
+              modele: appareil.modele,
+              numero_serie: appareil.numeroSerie,
+              statut: appareil.statut,
+            },
+          });
+        }
+
+        // LES TROIS PRÊTS — leurs dates sont des ÉCARTS relatifs au jour
+        // civil d'AUJOURD'HUI dans le fuseau de la société (I7, même raison
+        // que `LUNDI_DEMONSTRATION`) : une date écrite en dur se périmerait,
+        // et un prêt « en retard » cesserait de l'être au premier semis
+        // manqué, exactement le défaut que SEMIS-2 a corrigé pour le planning.
+        const aujourdHuiLocalPret = maintenant(societe.fuseau_horaire).local;
+        etape(
+          `${societe.code} — prêts de démonstration : ` +
+            `${PRETS_DEMONSTRATION.length}`,
+        );
+        let pretsEcrits = 0;
+        for (const pret of PRETS_DEMONSTRATION) {
+          const appareilId = identifiantsAppareilsPret.get(pret.appareilRang);
+          const clientId = clientIdParInterventionRang.get(
+            pret.interventionRang,
+          );
+          const siteId = siteIdParInterventionRang.get(pret.interventionRang);
+          // Même abstention que le rattachement machine/intervention
+          // ci-dessus : la société peut ne pas porter ce rang d'intervention.
+          if (
+            appareilId === undefined ||
+            clientId === undefined ||
+            siteId === undefined
+          ) {
+            continue;
+          }
+          const pretId = identifiantParc(
+            "pret_equipement",
+            rangSociete,
+            pret.rang,
+          );
+          const dateSortie = jourEnDate(
+            jourSuivant(aujourdHuiLocalPret, pret.joursSortie),
+          ) as Date;
+          const dateRetourPrevue = jourEnDate(
+            jourSuivant(aujourdHuiLocalPret, pret.joursRetourPrevu),
+          ) as Date;
+          const dateRetourReelle =
+            pret.joursRetourReel === null
+              ? null
+              : (jourEnDate(
+                  jourSuivant(aujourdHuiLocalPret, pret.joursRetourReel),
+                ) as Date);
+          await tx.pretEquipement.upsert({
+            where: { id: pretId },
+            update: {
+              date_sortie: dateSortie,
+              date_retour_prevue: dateRetourPrevue,
+              date_retour_reelle: dateRetourReelle,
+              etat_depart: pret.etatDepart,
+              etat_retour: pret.etatRetour,
+            },
+            create: {
+              id: pretId,
+              societe_id: id,
+              appareil_id: appareilId,
+              intervention_id: identifiantIntervention(
+                rangSociete,
+                pret.interventionRang,
+              ),
+              client_id: clientId,
+              site_id: siteId,
+              date_sortie: dateSortie,
+              date_retour_prevue: dateRetourPrevue,
+              date_retour_reelle: dateRetourReelle,
+              etat_depart: pret.etatDepart,
+              etat_retour: pret.etatRetour,
+            },
+          });
+          pretsEcrits += 1;
+        }
+        if (pretsEcrits !== PRETS_DEMONSTRATION.length) {
+          etape(
+            `${societe.code} — prêts de démonstration : ${pretsEcrits} ` +
+              `écrit(s) sur ${PRETS_DEMONSTRATION.length} prévu(s) — rang ` +
+              "d'intervention absent pour cette société.",
+          );
         }
       },
       DELAIS_SEED,
