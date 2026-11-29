@@ -30,11 +30,19 @@ import { fichiersSource, sansCommentaires } from "../outils/fichiers-source";
  * `agence.fuseau_horaire`, c'est-à-dire l'endroit désigné par le ticket pour
  * que ces identifiants existent. `tests/` est hors périmètre — un scénario doit
  * pouvoir poser un appareil à Tokyo.
+ *
+ * `scripts/lib/fuseaux.ts` est exempté au même titre, pour une raison
+ * symétrique (9L76) : c'est l'endroit désigné par CE ticket pour que des
+ * identifiants réels existent — il éprouve la suite unitaire SOUS ces
+ * fuseaux (`TZ` du processus), il ne lit jamais le fuseau d'une agence.
+ * Nommer `Pacific/Noumea` y est l'inverse de la faute décrite plus haut :
+ * ce fichier ne décide pas que la plateforme est calédonienne, il vérifie
+ * qu'elle ne l'est pas.
  */
 const REPERTOIRES = ["app", "components", "lib", "prisma", "scripts"];
 
-/** Le seed des colonnes de fuseau — le seul endroit où un IANA est une donnée. */
-const EXEMPTS_FICHIERS = ["prisma/seed-data.ts"];
+/** Le seed des colonnes de fuseau, et le harnais qui éprouve sous plusieurs fuseaux. */
+const EXEMPTS_FICHIERS = ["prisma/seed-data.ts", "scripts/lib/fuseaux.ts"];
 
 /**
  * Zones de la base IANA. La liste est celle des préfixes de la base, pas celle

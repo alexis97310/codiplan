@@ -17,6 +17,7 @@
     "format:check": "prettier --check .",
     "test": "vitest run --project unit",
     "test:isolation": "vitest run --project isolation",
+    "test:fuseaux": "tsx scripts/test-fuseaux.mts",
     "test:e2e": "tsx scripts/e2e-tranches.mts",
     "audit:visuel": "playwright test --config=playwright.audit.config.ts",
     "audit:fonctionnel": "playwright test --config=playwright.audit-fonctionnel.config.ts",
@@ -42,7 +43,7 @@
     "partitions:etendre": "tsx scripts/etendre-partitions.mts",
     "sommaires:regenerer": "tsx scripts/regenerer-sommaires.mts",
     "verify": "pnpm format:check && pnpm typecheck && pnpm lint && pnpm test && pnpm test:isolation && pnpm build",
-    "verify:full": "pnpm verify && pnpm feries:horizon && pnpm audit:partitions && pnpm test:e2e"
+    "verify:full": "pnpm verify && pnpm feries:horizon && pnpm audit:partitions && pnpm test:fuseaux && pnpm test:e2e"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",

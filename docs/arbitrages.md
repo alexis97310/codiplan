@@ -9765,3 +9765,29 @@ Elle n'ajoute aucun écran, aucune route, aucune capture : aucun chemin du porta
 > Si un écran ou une route de portail doit un jour lire `appareil_pret` (un client qui verrait le parc de prêt disponible, par exemple), la forme « interne » SE RETIRE — elle ne s'assouplit pas — et la question se repose depuis zéro, comme le prévoit déjà la condition de réouverture de D287 pour `pret_equipement`.
 
 Portée : `prisma/migrations/20261129070000_appareil_pret_forme_interne_9l73/`, `lib/db/migrations-attendues.ts`, `scripts/lib/politiques-rls.ts` (`TABLES_INTERNES`, `INTERNES_ARBITREES`), `tests/unit/db/formes-du-lot-8.test.ts`, `tests/isolation/prets.test.ts`.
+
+## D290 — `pnpm test:fuseaux` GARDE LES DATES INDÉPENDANTES DU FUSEAU DU PROCESSUS ; RESTE HORS DE `verify`, DANS `verify:full` (9L76-GARDIEN-FUSEAUX-HORAIRES)
+
+### CE QUI A ÉTÉ MESURÉ
+
+`pnpm test` sous `TZ=UTC`, `TZ=Pacific/Noumea` et `TZ=America/New_York` (le troisième, seul, traverse une heure d'été) rend les mêmes 550 fichiers et 6179 épreuves vertes dans les trois cas — aucune épreuve ne change de résultat selon le fuseau du processus. Ce n'est pas une surprise : deux gardiens statiques déjà en place, `tests/unit/calendar/sans-date-courante-implicite.test.ts` et `tests/unit/calendar/sans-fuseau-en-dur.test.ts` (ticket L0-08), interdisent déjà `new Date()`/`Date.now()`/les accesseurs locaux et tout identifiant IANA en dur sur `app/`, `components/`, `lib/`, `prisma/`, `scripts/` — `lib/calendar/` ne lit l'horloge que par `maintenant(fuseau)`, `fuseau` venant toujours de `agence.fuseau_horaire ?? societe.fuseau_horaire`, jamais du processus. Le point que ces deux gardiens ne couvrent PAS : ce qu'une ÉPREUVE elle-même suppose sur le fuseau du processus qui la joue (`tests/` est hors de leur périmètre, à dessein — un scénario doit pouvoir poser un appareil à Tokyo). Seule une exécution réelle sous un autre fuseau révèle cette classe de défaut ; c'est elle que `pnpm test:fuseaux` (`scripts/test-fuseaux.mts`, `scripts/lib/fuseaux.ts`) rejoue désormais, dans un processus neuf par fuseau.
+
+Durée mesurée : `pnpm test:fuseaux` (3 passages complets) ≈ 1 min 40 s de temps réel, contre ≈ 33 s pour `pnpm test` seul (déjà dans `verify`) — soit ≈ +100 s nets si on l'ajoutait à `verify`.
+
+### LA DÉCISION
+
+**`pnpm test:fuseaux` n'entre pas dans `verify`.** `verify` est la porte de CHAQUE ticket (CLAUDE.md §4) : jouée des dizaines de fois par jour, elle doit rester l'épreuve la plus rapide qui prouve la règle, jamais la plus large qui pourrait. Le risque résiduel que `test:fuseaux` couvre est déjà étroit — une épreuve de test, pas du code applicatif, qui suppose un fuseau — et +100 s (≈ trois fois le coût de `pnpm test` pour un gain marginal) n'est pas raisonnable à payer sur CHAQUE ticket. C'est la même distinction que celle déjà posée pour `feries:horizon` et `audit:partitions` : des contrôles PÉRIODIQUES, pas des règles qui changent à chaque ticket, vivent dans `verify:full`.
+
+**`pnpm test:fuseaux` entre dans `verify:full`**, juste avant `test:e2e` (déjà ≥ 30 min, `verify-full-e2e-duree` en mémoire de session) : +100 s y est négligeable, et `verify:full` est déjà la porte nocturne/de lot où les contrôles d'observation s'accumulent.
+
+`scripts/lib/fuseaux.ts` est exempté nommément du gardien `sans-fuseau-en-dur` (aux côtés de `prisma/seed-data.ts`) : c'est l'endroit désigné par CE ticket pour que des identifiants IANA réels existent, au service inverse de la faute que le gardien surveille — il éprouve que la plateforme n'est PAS calédonienne, il ne décide jamais qu'elle l'est.
+
+### CE QUE CETTE DÉCISION N'EST PAS
+
+Elle ne change aucune règle métier, aucun calcul de date : les trois passages étaient déjà verts avant ce lot. Elle n'assouplit aucun invariant.
+
+### CONDITION DE RÉOUVERTURE, vérifiable
+
+> Si une future exécution de `pnpm test:fuseaux` échoue (une épreuve qui suppose le fuseau du processus), corriger l'épreuve ou le code selon lequel des deux a fait l'hypothèse fautive — jamais assouplir l'épreuve. Si `pnpm test` dépasse un jour ≈ 2 min, remesurer le coût de `test:fuseaux` dans `verify` : la décision ci-dessus est fondée sur un rapport de coût (≈ 3×), pas sur une durée absolue, et elle se rouvre si ce rapport change.
+
+Portée : `scripts/test-fuseaux.mts`, `scripts/lib/fuseaux.ts`, `tests/unit/fuseaux.test.ts`, `tests/unit/calendar/sans-fuseau-en-dur.test.ts` (exemption), `package.json` (`test:fuseaux`, `verify:full`), `CLAUDE.md` §4.

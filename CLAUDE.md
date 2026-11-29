@@ -133,6 +133,14 @@ pnpm typecheck        # tsc --noEmit — zéro erreur exigé
 pnpm lint             # eslint — zéro avertissement exigé
 pnpm test             # vitest
 pnpm test:isolation   # cloisonnement multi-société (bloquant)
+pnpm test:fuseaux     # rejoue `pnpm test` sous UTC, Pacific/Noumea et
+                      # America/New_York (9L76) — un gardien statique
+                      # (lib/, app/…) ne voit pas ce qu'une ÉPREUVE
+                      # elle-même suppose sur le fuseau du PROCESSUS ;
+                      # seule une exécution réelle sous un autre fuseau le
+                      # révèle. Hors de `verify` (porte de CHAQUE ticket,
+                      # ~100 s de plus pour un risque déjà étroit) ; dans
+                      # `verify:full` (porte de CHAQUE lot, déjà nocturne)
 pnpm test:e2e         # playwright, dont le gardien hors-ligne
 pnpm db:migrate       # prisma migrate dev
 pnpm db:deploy        # prisma migrate deploy — LA commande de mise en ligne :
@@ -243,8 +251,9 @@ pnpm verify           # format:check + typecheck + lint + test + test:isolation
                       # vert et sincère pouvait être rouge en CI. La porte du
                       # ticket et la porte de la CI gardent la MÊME chose, et
                       # un gardien l'exige (tests/unit/chaine-verification).
-pnpm verify:full      # verify + feries:horizon + audit:partitions + test:e2e
-                      # → porte de sortie de CHAQUE LOT, et exécution nocturne en CI
+pnpm verify:full      # verify + feries:horizon + audit:partitions + test:fuseaux
+                      # + test:e2e → porte de sortie de CHAQUE LOT, et
+                      # exécution nocturne en CI
 ```
 
 ---
