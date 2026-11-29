@@ -2,6 +2,17 @@ import { z } from "zod";
 
 import { STATUTS_MACHINE_FORMULAIRE } from "@/lib/machines/saisie";
 
+import {
+  MODES_VALORISATION,
+  PRIORITES,
+  STATUTS_INTERVENTION,
+  TYPES_INTERVENTION,
+  VALEURS_SUIVI,
+  VUES_REGISTRE,
+} from "./constantes";
+
+export * from "./constantes";
+
 /**
  * LA SAISIE D'UN ORDRE D'INTERVENTION (lot 2, D84).
  *
@@ -55,155 +66,13 @@ import { STATUTS_MACHINE_FORMULAIRE } from "@/lib/machines/saisie";
  * (`peutPlanifier`, `lib/interventions/cycle-de-vie.ts`). Une création ne
  * porte donc plus jamais de créneau, et `creerIntervention` ne calcule plus
  * aucun statut : il est TOUJOURS `a_planifier`.
- */
-
-/** Les neuf natures du chapitre 11.2. */
-export const TYPES_INTERVENTION = [
-  "preventif_contrat",
-  "preventif_hors_contrat",
-  "curatif",
-  "installation",
-  "garantie",
-  "controle_reglementaire",
-  "expertise",
-  "reprise",
-  "recensement",
-] as const;
-export type TypeIntervention = (typeof TYPES_INTERVENTION)[number];
-
-/**
- * LES TROIS TYPES CONCERNÉS PAR LA SAISIE LIBRE DE PIÈCES REMPLACÉES (ticket
- * 9I7B, décision d'Alexis du 29/10/2026, verbatim « choix libre ») — pour les
- * six autres types, la section n'apparaît pas à l'écran. Vit ICI, module pur
- * sans Prisma, plutôt que dans `depot-rapport-terrain.ts` : la coquille
- * hors réseau (`components/terrain/consultation-hors-reseau.tsx`) en a
- * besoin côté CLIENT, où un import du dépôt rejoindrait le paquet client
- * avec lui (§9, jamais une seconde règle qui diverge en silence).
- */
-export const TYPES_AVEC_PIECES_REMPLACEES: ReadonlySet<TypeIntervention> =
-  new Set(["curatif", "garantie", "reprise"]);
-
-export function aSectionPiecesRemplacees(type: TypeIntervention): boolean {
-  return TYPES_AVEC_PIECES_REMPLACEES.has(type);
-}
-
-/** Les quatre niveaux d'urgence. */
-export const PRIORITES = ["p1", "p2", "p3", "p4"] as const;
-export type Priorite = (typeof PRIORITES)[number];
-
-/** Le cycle de vie, dans l'ordre de l'annexe D. */
-export const STATUTS_INTERVENTION = [
-  "a_planifier",
-  "planifiee",
-  "affectee",
-  "en_cours",
-  "suspendue",
-  "terminee",
-  "cloturee",
-  "annulee",
-] as const;
-export type StatutIntervention = (typeof STATUTS_INTERVENTION)[number];
-
-/**
- * LES TROIS ISSUES DE LA SIGNATURE, AU « TERMINER » (9DE-TP-CY1, décision du
- * 03/10/2026 point 11 ; D-S5) — fermée comme `STATUTS_INTERVENTION`.
  *
- * `signee` porte l'image et le nom du signataire, jamais de motif.
- * `client_absent` et `refus_signature` portent un motif obligatoire et aucune
- * image : voir la contrainte `intervention_signature_issue_coherente`, qui
- * tient la même règle en base.
+ * Les constantes, types et fonctions pures (`TYPES_INTERVENTION`,
+ * `STATUTS_INTERVENTION`, `aSectionPiecesRemplacees`…) vivent dans
+ * `./constantes` et sont réexportées ci-dessus — voir son docblock pour la
+ * raison (9L77-TERRAIN-POIDS-PREMIER-AFFICHAGE). Ce module ne garde que ce
+ * qui a vraiment besoin de Zod.
  */
-export const ISSUES_SIGNATURE = [
-  "signee",
-  "client_absent",
-  "refus_signature",
-] as const;
-export type IssueSignature = (typeof ISSUES_SIGNATURE)[number];
-
-/**
- * LES HUIT VUES DU REGISTRE (52-REGISTRE-1, SAV-07 ; `en_retard` et
- * `a_venir` ajoutées par PG-C1c-EN-RETARD-REGISTRE, bug 8 de l'audit
- * d'ergonomie du 27/09/2026).
- *
- * Sans elles, voir « ce qui est bloqué » ou « ce qui est terminé et reste à
- * contrôler » demande de connaître le nom technique du statut. Chaque vue est
- * un ONGLET au-dessus du tableau, jamais un cinquième filtre du formulaire :
- * `a_planifier`, `en_cours`, `bloquees` et `a_controler` sont chacune UN
- * statut (`STATUTS_INTERVENTION` ci-dessus) ; `historique` en regroupe deux —
- * `cloturee` et `annulee`, les deux fins de cycle ; `aujourdhui` seule ne
- * porte sur aucun statut, mais sur `date_planifiee`, dans le jour civil
- * courant de la société (L0-08).
- *
- * **`en_retard` et `a_venir` portent le MÊME critère que `enRetard`**
- * (`lib/interventions/retard.ts`, traduit en requête par `criteresVue`,
- * `lib/interventions/depot.ts`) : `planifiee` ou `affectee`, comparées au
- * jour civil. `en_retard` y ajoute l'absence de tout segment de travail —
- * une reprise (L2-10) qui retombe `planifiee` après du travail réel n'y
- * entre pas.
- */
-export const VUES_REGISTRE = [
-  "a_planifier",
-  "en_retard",
-  "aujourdhui",
-  "a_venir",
-  "en_cours",
-  "bloquees",
-  "a_controler",
-  "historique",
-] as const;
-export type VueRegistre = (typeof VUES_REGISTRE)[number];
-
-/**
- * LE FILTRE « SUIVI » DU REGISTRE (TP-UX3-1-REGISTRE-1, QE-8) — « Aucun » par
- * défaut, ou une liste fermée de populations à surveiller. `sans_duree_a_venir`
- * est le MÊME critère que le paramètre `sans_duree_a_venir`
- * (AFFICHAGE-MATERIEL-1) — deux chemins vers un même filtre, jamais deux
- * critères qui pourraient diverger (§9, 01/09).
- *
- * `garantie_ouvertes` (TP-UX3-1-REGISTRE-2, choix du pilote C1 du 07/10/2026)
- * — type `garantie`, hors `STATUTS_INTERVENTION_FERMES`
- * (`lib/interventions/depot.ts`, exportée pour ce filtre).
- *
- * **« Retours sous 30 jours » (RG-INT-10) N'EST PAS ICI** — choix du pilote
- * C1 : le critère compare la ligne à une AUTRE ligne (une intervention
- * `curatif` antérieure, sur la même machine, clôturée dans les 30 jours
- * précédant sa propre création) — une comparaison entre deux lignes, que le
- * filtre Prisma d'une seule requête ne sait pas exprimer sans corréler sur la
- * valeur `cree_le` de CETTE ligne (pas une valeur littérale), ce qu'aucun
- * filtre déclaratif Prisma ne porte. L'écrire demanderait du SQL brut, que le
- * stack imposé interdit hors migrations et politiques RLS (CLAUDE.md §2).
- * L'option reste donc ABSENTE de `VALEURS_SUIVI`, pas silencieusement
- * oubliée.
- */
-export const VALEURS_SUIVI = [
-  "sans_duree_a_venir",
-  "garantie_ouvertes",
-] as const;
-
-/**
- * L'ÉTAT LU AVANT UNE ÉCRITURE QUI PEUT PLANIFIER OU DÉPLACER
- * (AVERTISSEMENTS-1, 24/09/2026).
- *
- * `deplacerIntervention` et `affecterTechnicien` le portent dans leur
- * `Resultat` accepté : c'est en le comparant à l'état ACTUEL, relu après coup,
- * que `avertirApresPlanification` (`lib/avertissements/planification.ts`)
- * décide qui prévenir. Défini ici, et non dans `depot.ts` ni dans le module
- * d'avertissement, pour que ni l'un ni l'autre n'ait à importer le second —
- * les deux lisent déjà ce fichier.
- */
-export type EtatAvantPlanification = {
-  readonly statut: StatutIntervention;
-  readonly technicienId: string | null;
-  readonly datePlanifiee: Date | null;
-  readonly creneauDebut: Date | null;
-};
-
-/** Les trois modes de RG-TAR-05. */
-export const MODES_VALORISATION = [
-  "forfait",
-  "temps_passe",
-  "forfait_plus_heures",
-] as const;
 
 const uuid = z.string().uuid();
 
@@ -502,9 +371,6 @@ export type NoteInterne = z.infer<typeof schemaNoteInterne>;
  * `z.preprocess` la ramène à `null` avant que l'énumération ne la juge, pour
  * que « tous les types » soit un choix normal et non un refus de validation.
  */
-/** La taille d'une PAGE du registre (AT-07) — même valeur que les trois autres écrans qui paginent. */
-export const LIMITE_RECHERCHE_PAR_DEFAUT = 50;
-
 const filtreOuVide = <T extends readonly [string, ...string[]]>(valeurs: T) =>
   z.preprocess(
     (valeur) => (valeur === "" ? null : valeur),

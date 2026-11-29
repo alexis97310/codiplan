@@ -16,11 +16,15 @@ import {
 } from "@/components/terrain/checklist-terrain";
 import { estCleTraduction, t } from "@/lib/i18n/fr";
 import { mot } from "@/lib/i18n/vocabulaire";
+// `./constantes`, PAS `@/lib/interventions/saisie` (9L77-TERRAIN-POIDS-
+// PREMIER-AFFICHAGE) — voir le docblock de `./constantes` : `saisie.ts`
+// construit aussi tous les schémas Zod serveur, qui suivraient `Zod` lui-même
+// dans le paquet de cette coquille hors réseau.
 import {
   aSectionPiecesRemplacees,
   type StatutIntervention,
   type TypeIntervention,
-} from "@/lib/interventions/saisie";
+} from "@/lib/interventions/constantes";
 import { prestationsPourFamille } from "@/lib/prestations/regle-famille";
 import { prestationsProposees } from "@/lib/prestations/regle-type";
 import { lireCopie } from "@/lib/terrain/copie-locale";

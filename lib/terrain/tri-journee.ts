@@ -1,4 +1,8 @@
-import { PRIORITES } from "@/lib/interventions/saisie";
+// `./constantes`, PAS `@/lib/interventions/saisie` (9L77-TERRAIN-POIDS-
+// PREMIER-AFFICHAGE) — ce module est utilisé par `liste-journee.tsx`, un
+// composant CLIENT ; `saisie.ts` construit aussi tous les schémas Zod
+// serveur, qui suivraient Zod lui-même dans le paquet du navigateur.
+import { PRIORITES } from "@/lib/interventions/constantes";
 
 /**
  * LE TRI DE « MA JOURNÉE » (9L41-MA-JOURNEE-TRI-A-FAIRE, M8) — priorité,

@@ -1,10 +1,19 @@
 import type { PointObligatoireManquant } from "@/lib/checklists/completude";
 
+/**
+ * `./constantes`, PAS `./saisie` (9L77-TERRAIN-POIDS-PREMIER-AFFICHAGE) — ce
+ * module explique un refus À L'ÉCRAN (voir plus bas), donc appelé depuis des
+ * composants CLIENT du terrain (`rapport-automatique.tsx`,
+ * `checklist-terrain.tsx`). `./saisie` construit aussi tous les schémas Zod
+ * de la validation serveur des interventions : un module ES se charge ENTIER
+ * dès qu'une seule de ses valeurs est importée, et ces schémas (plus Zod
+ * lui-même) auraient rejoint le paquet du navigateur avec `STATUTS_INTERVENTION`.
+ */
 import {
   STATUTS_INTERVENTION,
   type IssueSignature,
   type StatutIntervention,
-} from "./saisie";
+} from "./constantes";
 
 /**
  * LE CYCLE DE VIE D'UNE INTERVENTION — ce qui est permis, et ce qui est REFUSÉ
