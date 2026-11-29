@@ -18,8 +18,10 @@ import { ouvrirUneSession } from "./setup/session";
  * Quatre écrans : `/parametres/prets` (créé — l'avant est une 404, l'écran
  * n'existait pas), la fiche intervention (bloc « Prêt d'appareil »), la
  * fiche client (bloc « Prêts d'appareils ») et le tableau de bord (carte
- * « Prêts en retard », state vide ici — aucun prêt en retard pour cette
- * société de démonstration).
+ * « Prêts en retard »). **Depuis 9L74-SEMIS-DEMO-PRET, cette carte n'est
+ * plus vide** : le semis de démonstration pose un prêt en retard (rattaché
+ * à l'intervention suspendue de rang 11), si bien que cette capture montre
+ * désormais une ligne — ce que l'état vide ne montrait pas.
  */
 const DOSSIER_CAPTURES = join(
   process.cwd(),
