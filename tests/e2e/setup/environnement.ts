@@ -19,5 +19,3 @@ if (process.env[VARIABLE_BASE_E2E] !== undefined) {
   process.env.DATABASE_URL = urlApplicative();
   process.env.BETTER_AUTH_SECRET ??= randomBytes(32).toString("hex");
 }
-
-export const ENVIRONNEMENT_POSE = true;

@@ -8,12 +8,9 @@
  * (01/09) — deux lectures d'un même critère, qui divergent en silence.
  */
 export {
-  FICHIER_SCHEMA,
   champsDuModele,
   corpsDuModele,
-  declarationsDuModele,
   lireSchema,
   modelesDuSchema,
   observeesDuSchema,
-  type ModelePrisma,
 } from "../../../scripts/lib/schema-prisma";

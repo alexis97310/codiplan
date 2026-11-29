@@ -11,23 +11,11 @@ export {
   schemaCreationClient,
   schemaModificationClient,
   schemaRechercheClient,
-  type CreationClient,
-  type ModificationClient,
-  type RechercheClient,
 } from "./saisie";
 export {
-  compterClients,
-  compterSansCodeExterne,
-  creerClient,
   libelleCodeExterneDeLaSociete,
   lireClient,
-  modifierClient,
-  rechercherClients,
-  sitesParClient,
-  supprimerClient,
   type FicheClient,
   type SitesDUnClient,
-  type MotifRefusClient,
-  type ResultatEcriture,
 } from "./depot";
 export { libelleCodeExterne } from "./code-externe";

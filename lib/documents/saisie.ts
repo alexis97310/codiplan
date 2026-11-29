@@ -54,7 +54,6 @@ export type ClasseDocument = (typeof CLASSES_DOCUMENT)[number];
 
 /** Les trois états d'un fichier du bac (L8-07). */
 export const STATUTS_DOCUMENT_RECU = ["a_traiter", "classe", "ecarte"] as const;
-export type StatutDocumentRecu = (typeof STATUTS_DOCUMENT_RECU)[number];
 
 /**
  * L'empreinte SHA-256, en hexadécimal MINUSCULE.

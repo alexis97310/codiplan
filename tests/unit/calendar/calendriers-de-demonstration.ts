@@ -1,5 +1,4 @@
 import {
-  SOCIETES,
   anneeDeDepartFeries,
   anneesFeries,
   ecartsDeLAgence,
@@ -92,11 +91,6 @@ export function agenceDeDemonstration(
   }
   return agence;
 }
-
-/** Les codes des sociétés du jeu, pour les scénarios qui les parcourent. */
-export const SOCIETES_DE_DEMONSTRATION = SOCIETES.map(
-  (societe) => societe.code,
-);
 
 /**
  * La première année de l'horizon glissant d'une société — celle dont les

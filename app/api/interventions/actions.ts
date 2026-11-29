@@ -1,8 +1,3 @@
-import { headers } from "next/headers";
-
-import { obtenirSession } from "@/lib/auth/session";
-import type { ContexteSession } from "@/lib/auth/contexte";
-
 /**
  * LE SOCLE COMMUN DES ROUTES D'INTERVENTION (lot 2, D84).
  *
@@ -62,20 +57,6 @@ export function versLePlanning(cle?: string): Response {
     status: 303,
     headers: { Location: `/planning${suffixe}` },
   });
-}
-
-/**
- * Le contexte de la session, ou `null` s'il n'y en a pas d'exploitable.
- *
- * Une session sans société active n'est pas une erreur : c'est un compte qui
- * n'a pas encore basculé, et il repart de l'arrivée.
- */
-export async function contexteCourant(): Promise<ContexteSession | null> {
-  const session = await obtenirSession(await headers());
-  if (session === null || session.contexte.societeId === null) {
-    return null;
-  }
-  return session.contexte;
 }
 
 /** Un champ de formulaire, en chaîne, ou `null` s'il est vide. */

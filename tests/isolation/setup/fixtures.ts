@@ -51,14 +51,7 @@ export const ROLE_REPORTING = "codiplan_reporting";
  * (ticket R0-a, écart É14). Ils sont réexportés ici pour que les scénarios
  * n'aient pas à savoir lequel des deux fichiers les porte.
  */
-export {
-  VAR_SOCIETE,
-  VAR_ROLE,
-  VAR_CLIENT,
-  VAR_PERIMETRE,
-  politiqueCloisonnementSql,
-  politiqueParcSql,
-} from "./contrat";
+export { VAR_SOCIETE, VAR_ROLE, VAR_CLIENT, VAR_PERIMETRE } from "./contrat";
 
 /** Sociétés A et B — cloisonnées l'une de l'autre. UUID v7 bien formés. */
 export const SOCIETE_A = "aaaaaaaa-0000-7000-8000-000000000001";

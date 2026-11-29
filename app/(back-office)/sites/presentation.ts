@@ -36,22 +36,6 @@ export function libelleRattachement(): string {
 }
 
 /**
- * LA SECONDE LIGNE DE LA CARTE — l'agence CODIMA, labellisée (D123).
- *
- * **`null` plutôt qu'un tiret** : un site sans agence n'existe pas en base
- * (`agence_id` n'est pas nullable), mais son LIBELLÉ peut manquer si la
- * politique de cloisonnement refuse la lecture — le même cas que `client` sur
- * la ligne au-dessus, et la même réponse : la ligne s'omet plutôt que
- * d'afficher un tiret sous un mot imposé.
- */
-export function agenceDuSite(agence: string | null): string | null {
-  if (agence === null) {
-    return null;
-  }
-  return `${mot("agence")}${t("ponctuation.separateur")}${agence}`;
-}
-
-/**
  * LE COMPTEUR DE TRAJET DE LA CARTE (LISTES-1) — la valeur mesurée sur le
  * site fait foi ; sinon, le défaut par zone s'affiche, mais ÉTIQUETÉ comme
  * une estimation (D56 : un nombre dont l'origine change de sens ne voyage
@@ -280,11 +264,6 @@ export function texteAgencePropagee(parametres: {
     );
   }
   return phrases.join(" ");
-}
-
-/** « Aucun interlocuteur n'est enregistré pour ce site. » */
-export function videContactsSite(): string {
-  return `${t("sites.fiche.contacts_vide_prefixe")} ${motDansUnePhrase("site")}.`;
 }
 
 /** « Aucune machine n'est enregistrée pour ce site. » */

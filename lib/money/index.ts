@@ -11,14 +11,7 @@
  * depuis `@/lib/money/consolide`, et seul `lib/reporting` a le droit de la
  * nommer.
  */
-export {
-  lireDevise,
-  schemaDevise,
-  suffixeDevise,
-  uniteParDevise,
-  type CodeDevise,
-  type Devise,
-} from "./devise";
+export { lireDevise, uniteParDevise, type Devise } from "./devise";
 export { arrondirAuPlusProche } from "./arrondi";
 export {
   additionner,
@@ -34,6 +27,5 @@ export {
   ErreurMontantNonEntier,
   type Montant,
 } from "./montant";
-export { agreger, type MontantAgrege } from "./agregat";
-export type { MontantConsolide } from "./consolide";
+export { agreger } from "./agregat";
 export { formatMoney, formatMoneyConsolide } from "./format";

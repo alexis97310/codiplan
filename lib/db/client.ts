@@ -3,11 +3,7 @@ import { PrismaClient, type Prisma } from "@prisma/client";
 import { exigerContexteActif, type ContexteSession } from "@/lib/auth/contexte";
 
 import { verifierRoleApplicatif } from "./garde-role";
-import {
-  avecContexteRls,
-  avecSocieteEtRole,
-  type DelaisTransaction,
-} from "./rls";
+import { avecContexteRls, type DelaisTransaction } from "./rls";
 
 /**
  * Client Prisma applicatif (CLAUDE.md §6 — `lib/db`).
@@ -114,19 +110,4 @@ export async function avecContexteApplicatif<T>(
     travail,
     delais,
   );
-}
-
-/**
- * Accès cloisonné sans session, pour les chemins serveur qui n'en ont pas
- * (tâches planifiées, traitements par société). Le contexte se réduit alors à
- * la société : aucun rôle n'est posé, donc aucun référentiel de plateforme
- * n'est modifiable. Tout chemin issu d'une requête utilisateur passe par
- * `avecContexteApplicatif`.
- */
-export async function avecSocieteApplicative<T>(
-  societeId: string,
-  travail: (tx: Prisma.TransactionClient) => Promise<T>,
-): Promise<T> {
-  await garantirRoleApplicatif();
-  return avecSocieteEtRole(prisma, societeId, null, travail);
 }

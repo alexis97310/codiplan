@@ -470,28 +470,6 @@ export function feriesDuTerritoire(
 }
 
 /**
- * Toutes les lignes de `jour_ferie` du jeu de démonstration, sur l'horizon
- * glissant qui part de `anneeDeDepart`.
- *
- * Ce n'est **pas une constante** : une constante figerait l'horizon au jour où
- * le module a été chargé pour la première fois, ce qui est exactement le défaut
- * que le complément 3 de D46 prévient.
- */
-export function joursFeries(anneeDeDepart: number): JourFerieSeed[] {
-  return Object.keys(FERIES_FIXES)
-    .flatMap((territoire) =>
-      anneesFeries(anneeDeDepart).flatMap((annee) =>
-        feriesDuTerritoire(territoire, annee),
-      ),
-    )
-    .sort(
-      (a, b) =>
-        a.territoire.localeCompare(b.territoire) ||
-        a.date.localeCompare(b.date),
-    );
-}
-
-/**
  * L'horizon des fériés d'une société, calculé dans SON fuseau.
  *
  * « L'année en cours » est une lecture locale : le 1ᵉʳ janvier n'arrive pas au

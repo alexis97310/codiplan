@@ -287,7 +287,6 @@ export const FILTRES_STATUT_PARC = [
   "en_panne",
   "arretee",
 ] as const;
-export type FiltreStatutParc = (typeof FILTRES_STATUT_PARC)[number];
 
 /**
  * LES QUATRE VUES DU PARC, PLUS LEUR DÉFAUT NON FILTRANT (9EB-TP-UX3-2-

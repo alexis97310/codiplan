@@ -1,4 +1,4 @@
-import { jourDe, versLocal, type JourLocal } from "./fuseau";
+import type { JourLocal } from "./fuseau";
 import type { Calendrier } from "./calendrier";
 import {
   echeanceEnMinutesOuvrees,
@@ -228,9 +228,4 @@ export function minutesOuvreesAgence(
   fin: Date,
 ): number {
   return minutesOuvrees(agence, debut, fin);
-}
-
-/** Le jour local d'un instant, lu dans le fuseau du calendrier. */
-export function jourLocalDe(calendrier: Calendrier, instant: Date): JourLocal {
-  return jourDe(versLocal(instant, calendrier.fuseau));
 }

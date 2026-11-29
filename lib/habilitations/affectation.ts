@@ -49,9 +49,6 @@ export type HabilitationDetenue = {
   readonly date_expiration: Date | null;
 };
 
-/** Pourquoi une exigence n'est pas satisfaite. */
-export type MotifManquant = "absente" | "expiree";
-
 /**
  * Une exigence non satisfaite, et ce qui lui manque.
  *

@@ -47,8 +47,6 @@ export const schemaDemandeConnexion = z.object({
   motDePasse: z.string().min(1),
 });
 
-export type DemandeConnexion = z.infer<typeof schemaDemandeConnexion>;
-
 /**
  * Issue d'une tentative de connexion.
  *

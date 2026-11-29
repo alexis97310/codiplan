@@ -26,8 +26,6 @@ export const VARIABLES = [
   "--societe-accent-lisible",
 ] as const;
 
-export type NomVariable = (typeof VARIABLES)[number];
-
 function triplet(
   prefixe: "primaire" | "accent",
   couleur: CouleurDeTheme,

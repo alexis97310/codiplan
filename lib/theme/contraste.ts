@@ -1,5 +1,4 @@
 import {
-  luminanceRelative,
   rapportDeContraste,
   versHex,
   versSrgb,
@@ -247,5 +246,4 @@ export function ajusterPourContraste(
   };
 }
 
-/** Luminance relative — réexportée ici, la lisibilité étant son seul usage. */
-export { luminanceRelative, rapportDeContraste };
+export { rapportDeContraste };

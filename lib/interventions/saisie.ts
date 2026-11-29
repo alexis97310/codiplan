@@ -179,7 +179,6 @@ export const VALEURS_SUIVI = [
   "sans_duree_a_venir",
   "garantie_ouvertes",
 ] as const;
-export type ValeurSuivi = (typeof VALEURS_SUIVI)[number];
 
 /**
  * L'ÉTAT LU AVANT UNE ÉCRITURE QUI PEUT PLANIFIER OU DÉPLACER
@@ -205,7 +204,6 @@ export const MODES_VALORISATION = [
   "temps_passe",
   "forfait_plus_heures",
 ] as const;
-export type ModeValorisation = (typeof MODES_VALORISATION)[number];
 
 const uuid = z.string().uuid();
 

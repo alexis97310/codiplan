@@ -38,7 +38,6 @@ export const SOURCES_DEMANDE = [
   "seuil_compteur",
   "detection_technicien",
 ] as const;
-export type SourceDemande = (typeof SOURCES_DEMANDE)[number];
 
 /** Les quatre statuts du ticket L2-06. */
 export const STATUTS_DEMANDE = [
@@ -61,11 +60,9 @@ export const MOTIFS_CLOTURE = [
   "refus_client",
   "doublon",
 ] as const;
-export type MotifCloture = (typeof MOTIFS_CLOTURE)[number];
 
 /** Les quatre niveaux d'urgence — les mêmes que ceux de l'intervention. */
 export const URGENCES = ["p1", "p2", "p3", "p4"] as const;
-export type Urgence = (typeof URGENCES)[number];
 
 /**
  * LA TAILLE D'UNE PAGE DE LA FILE « TRAITÉES » (TP-DEM, IN-40, D164) — même

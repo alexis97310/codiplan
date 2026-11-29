@@ -1,5 +1,3 @@
-import { z } from "zod";
-
 /**
  * Couleurs sRGB — lecture, écriture, luminance (ticket L0-09).
  *
@@ -27,10 +25,6 @@ export type CouleurSrgb = {
  * pâle, c'est une donnée cassée. Le contraste, lui, se calcule (D51).
  */
 export const MOTIF_HEX = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
-
-export const schemaCouleurHex = z
-  .string()
-  .regex(MOTIF_HEX, "Couleur attendue au format #rgb ou #rrggbb.");
 
 /** Vrai si la chaîne est une couleur sRGB écrite en hexadécimal. */
 export function estCouleurHex(valeur: string | null | undefined): boolean {

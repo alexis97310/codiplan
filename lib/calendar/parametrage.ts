@@ -65,28 +65,6 @@ export const schemaPasCreneau = z
   .min(PAS_MINIMUM)
   .max(PAS_MAXIMUM);
 
-/**
- * Le calendrier qui gouverne un technicien : le SIEN s'il en a un, celui de son
- * agence sinon.
- *
- * *L'exception l'emporte sur la règle, et c'est tout ce qu'une exception veut
- * dire.* Elle est un RATTACHEMENT à un autre calendrier de la même société,
- * jamais une copie de plages — recopier aurait fait deux lectures d'un même
- * critère, et la seconde aurait cessé d'être vraie au premier changement
- * d'horaires.
- */
-export async function calendrierDuTechnicien(
-  tx: Prisma.TransactionClient,
-  utilisateurId: string,
-  calendrierAgenceId: string | null,
-): Promise<string | null> {
-  const exception = await tx.technicienCalendrier.findFirst({
-    where: { utilisateur_id: utilisateurId },
-    select: { calendrier_id: true },
-  });
-  return exception?.calendrier_id ?? calendrierAgenceId;
-}
-
 /** Le paramétrage complet d'un calendrier. `null` s'il est hors périmètre. */
 export async function lireParametrage(
   tx: Prisma.TransactionClient,

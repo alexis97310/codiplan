@@ -5,18 +5,13 @@ export {
   configurationCourriel,
   VARIABLE_CLE,
   VARIABLE_EXPEDITEUR,
-  type Configuration,
 } from "./configuration";
 export {
   estAdressable,
   type Courriel,
   type CourrielMetier,
   type Envoi,
-  type Expediteur,
-  type ImageEnLigne,
-  type MiseEnPage,
 } from "./message";
-export { NOM_RESEND } from "./resend";
 
 /**
  * ENVOYER — le seul appel que le reste du produit connaît.

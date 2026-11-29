@@ -18,14 +18,12 @@
  * lire.
  */
 export {
-  aMinutes,
   anneeCourante,
   bornesCalendairesDuMois,
   bornesDuMois,
   cleJour,
   comparerJours,
   decalageMinutes,
-  estFuseauConnu,
   fuseauxConnus,
   instantAMinutes,
   jourDe,
@@ -33,25 +31,17 @@ export {
   lireCleJour,
   lireFuseau,
   maintenant,
-  minuit,
-  minutesDepuisMinuit,
   moisDecale,
   schemaFuseau,
   versInstant,
   versLocal,
-  MINUTES_PAR_JOUR,
-  type DateLocale,
-  type Fuseau,
   type JourLocal,
-  type MoisLocal,
 } from "./fuseau";
 export {
   ecartEnJours,
-  estJourSemaineIso,
   joursDeLaSemaine,
   jourSemaineIso,
   lundiDeLaSemaine,
-  memeJour,
   semaineIso,
   DIMANCHE,
   LUNDI,
@@ -60,29 +50,15 @@ export {
 export {
   deroulerOccurrences,
   lireRecurrence,
-  lireRegleHebdomadaire,
-  occurrenceDuJour,
-  schemaRegleHebdomadaire,
-  type Creneau,
   type Recurrence,
-  type RegleHebdomadaire,
 } from "./recurrence";
 export {
   appliquerEcarts,
   estChome,
-  jourParticulier,
-  lireCalendrier,
-  plagesDuJourSemaine,
-  schemaCalendrier,
   schemaTerritoire,
   type Calendrier,
-  type EcartAgence,
-  type FaitPublic,
-  type JourParticulier,
-  type PlageOuverture,
 } from "./calendrier";
 export {
-  creneauxDuJour,
   echeanceEnMinutesOuvrees,
   estJourOuvre,
   estOuvert,
@@ -97,20 +73,13 @@ export {
   chargerCalendrierAgence,
   fuseauDeLAgence,
   territoiresConnus,
-  type AgenceFuseau,
-  type CacheCalendrierAgence,
-  type FenetreJours,
 } from "./agence";
 export {
   avertissementSiteFerme,
   conflitPose,
   departCompteurAccuse,
   echeanceSla,
-  jourLocalDe,
   joursOuvresAgence,
-  minutesOuvreesAgence,
-  type AvertissementSiteFerme,
-  type ConflitCalendrier,
 } from "./usages";
 export {
   ecartsHorizon,

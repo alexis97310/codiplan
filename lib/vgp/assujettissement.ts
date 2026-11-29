@@ -119,8 +119,6 @@ export const schemaPrecisionModele = z
     }
   });
 
-export type SaisiePrecisionModele = z.output<typeof schemaPrecisionModele>;
-
 /**
  * L'EXCEPTION D'UN EXEMPLAIRE (L9-06) — et jamais sans sa raison.
  *
@@ -150,8 +148,6 @@ export const schemaExceptionMachine = z
       });
     }
   });
-
-export type SaisieExceptionMachine = z.output<typeof schemaExceptionMachine>;
 
 /** Ce qu'une machine hérite, et d'où cela vient. */
 export type AssujettissementResolu = {
