@@ -176,8 +176,8 @@ function LigneIdentite({
 }: Readonly<{ libelle: string; valeur: string }>) {
   return (
     <div className="flex items-center justify-between gap-2">
-      <dt className="text-app-encre-faible">{libelle}</dt>
-      <dd>{valeur}</dd>
+      <dt className="text-app-encre-faible shrink-0">{libelle}</dt>
+      <dd className="min-w-0 text-right break-words">{valeur}</dd>
     </div>
   );
 }
