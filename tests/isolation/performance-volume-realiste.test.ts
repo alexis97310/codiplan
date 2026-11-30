@@ -7,6 +7,7 @@ import {
   comptesVueClients,
   libelleCodeExterneDeLaSociete,
   rechercherClients,
+  rechercherClientsEtTotal,
   resumeDesCartesClients,
   sitesParClient,
 } from "@/lib/clients/depot";
@@ -37,6 +38,10 @@ import { engendrerJetonQr } from "@/lib/machines/qr";
 import { creerTechnicien } from "@/lib/techniciens/depot";
 import { listerLesTechniciens } from "@/lib/techniciens/depot";
 import { dernieresIssuesSignature } from "@/lib/interventions/depot-rapport-terrain";
+import {
+  compterHabilitationsExpirees,
+  techniciensAccesAOuvrir,
+} from "@/lib/tableau-de-bord/lectures";
 
 import { instrumenter } from "../performance/instrument";
 import { clientApp, clientOwner, fermerClients } from "./setup/db";
@@ -313,6 +318,91 @@ describe("MESURE — six pages du bureau sous volume réaliste (300 clients, 200
     expect(compteur.requetes).toBeLessThanOrEqual(25);
   });
 
+  /**
+   * 9L85-REQUETES-RELUES-MEME-RENDU — LA BANDE D'ADMINISTRATION DU TABLEAU DE
+   * BORD (`techniciensAccesAOuvrir` + `compterHabilitationsExpirees`), nommée
+   * sans être traitée par la passation de 9L69 : chacune relisait
+   * `listerLesTechniciens` pour son propre compte, et `compterHabilitationsExpirees`
+   * relisait aussi `habilitationsDesTechniciens`, déjà lue à part par la bande
+   * « à renouveler (60 j) » de `app/(back-office)/tableau-de-bord/page.tsx`.
+   * AVANT/APRÈS mesurés dans le MÊME test, sur le MÊME semis.
+   */
+  it("/tableau-de-bord — bande d'administration : listerLesTechniciens et habilitationsDesTechniciens lus une seule fois", async () => {
+    const jour = { annee: 2026, mois: 11, jour: 2 } as const;
+
+    // AVANT — reproduit EXACTEMENT l'ancien `page.tsx` : `techniciensTous` est
+    // déjà lu ailleurs sur la page (mesuré à part, `/tableau-de-bord`
+    // ci-dessus) ; `techniciensAccesAOuvrir` et `compterHabilitationsExpirees`
+    // relisaient chacun `listerLesTechniciens`, et la bande « à renouveler
+    // (60 j) » relisait `habilitationsDesTechniciens` séparément de
+    // `compterHabilitationsExpirees`.
+    const avant = instrumenter(clientApp());
+    const techniciensTousAvant = await listerLesTechniciens(
+      SESSION,
+      avant.client,
+    );
+    await Promise.all([
+      techniciensAccesAOuvrir(SESSION, avant.client),
+      (async () => {
+        await compterHabilitationsExpirees(SESSION, jour, avant.client);
+        const techniciensActifsAvant = techniciensTousAvant.filter(
+          (technicien) => technicien.actif,
+        );
+        await habilitationsDesTechniciens(
+          SESSION,
+          techniciensActifsAvant.map((technicien) => technicien.utilisateurId),
+          avant.client,
+        );
+      })(),
+    ]);
+    // eslint-disable-next-line no-console -- mesure (9L85, avant correctif).
+    console.log(
+      `[9L85 tableau-de-bord avant] ${JSON.stringify(avant.compteur)}`,
+    );
+
+    const apres = instrumenter(clientApp());
+    const techniciensTous = await listerLesTechniciens(SESSION, apres.client);
+    const techniciensActifs = techniciensTous.filter(
+      (technicien) => technicien.actif,
+    );
+    const habilitationsParTechnicien = await habilitationsDesTechniciens(
+      SESSION,
+      techniciensActifs.map((technicien) => technicien.utilisateurId),
+      apres.client,
+    );
+    await Promise.all([
+      techniciensAccesAOuvrir(SESSION, apres.client, techniciensTous),
+      compterHabilitationsExpirees(
+        SESSION,
+        jour,
+        apres.client,
+        techniciensActifs,
+        habilitationsParTechnicien,
+      ),
+    ]);
+    // eslint-disable-next-line no-console -- mesure (9L85, après correctif).
+    console.log(
+      `[9L85 tableau-de-bord après] ${JSON.stringify(apres.compteur)}`,
+    );
+
+    // La mutualisation ne change AUCUN jugement (`estExpiree`) : seule la
+    // lecture est partagée.
+    //
+    // PAS DE PLAFOND ABSOLU ICI (contrairement aux scénarios ci-dessus) :
+    // `techniciensAccesAOuvrir` lit `JournalAcces`/`Compte`, deux tables que
+    // la suite `test:isolation` entière fait grossir au fil des fichiers
+    // (jamais réinitialisées entre eux) — un seuil absolu rougirait selon
+    // l'ORDRE des fichiers, pas selon une régression. Seule l'ÉCONOMIE
+    // compte : mesurée isolément à 86→76 (`Technicien` 4→2, `Utilisateur`
+    // 3→1, `UtilisateurSociete` 4→2, `TechnicienHabilitation` 2→1 — 10
+    // requêtes, le reste identique des deux côtés), et à 158→148 dans la
+    // suite complète (même écart de 10, sous un bruit `JournalAcces` commun
+    // aux deux mesures).
+    expect(
+      avant.compteur.requetes - apres.compteur.requetes,
+    ).toBeGreaterThanOrEqual(7);
+  });
+
   it("/clients — liste", async () => {
     const criteres = schemaRechercheClient.parse({});
     const { client, compteur } = instrumenter(clientApp());
@@ -330,6 +420,40 @@ describe("MESURE — six pages du bureau sous volume réaliste (300 clients, 200
     console.log(`[9L69 clients] ${JSON.stringify(compteur)}`);
     // Mesuré à 20 ; plafond à 30.
     expect(compteur.requetes).toBeLessThanOrEqual(30);
+  });
+
+  /**
+   * 9L85-REQUETES-RELUES-MEME-RENDU — `rechercherClients` et `compterClients`
+   * (nommés par 9L69 comme relus « trois à quatre fois » via
+   * `clientsFiltresParTexte`) appelaient chacun la même lecture des candidats
+   * avec les MÊMES `criteres`, sur `/clients` ET `/api/recherche/clients`.
+   * AVANT/APRÈS mesurés dans le MÊME test.
+   */
+  it("/clients — résultats et total mutualisés (rechercherClientsEtTotal)", async () => {
+    const criteres = schemaRechercheClient.parse({});
+
+    const avant = instrumenter(clientApp());
+    await Promise.all([
+      rechercherClients(SESSION, criteres, avant.client),
+      compterClients(SESSION, criteres, avant.client),
+    ]);
+    // eslint-disable-next-line no-console -- mesure (9L85, avant correctif).
+    console.log(`[9L85 clients avant] ${JSON.stringify(avant.compteur)}`);
+
+    const apres = instrumenter(clientApp());
+    const { clients, total } = await rechercherClientsEtTotal(
+      SESSION,
+      criteres,
+      apres.client,
+    );
+    expect(clients.length).toBeLessThanOrEqual(total);
+    // eslint-disable-next-line no-console -- mesure (9L85, après correctif).
+    console.log(`[9L85 clients après] ${JSON.stringify(apres.compteur)}`);
+
+    expect(apres.compteur.requetes).toBeLessThan(avant.compteur.requetes);
+    // Mesuré avant à 6, après à 4 (`Client` 3→2 : une seule lecture des
+    // candidats, au lieu de deux identiques) ; plafond à 6.
+    expect(apres.compteur.requetes).toBeLessThanOrEqual(6);
   });
 
   it("/parc — liste", async () => {
