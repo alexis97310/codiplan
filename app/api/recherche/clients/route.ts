@@ -2,11 +2,7 @@ import { libelleOptionClient } from "@/app/(back-office)/presentation";
 import { dansUnEchangeAuth } from "@/lib/auth/echange";
 import { exigerContexteActif } from "@/lib/auth/contexte";
 import { obtenirSession } from "@/lib/auth/session";
-import {
-  compterClients,
-  rechercherClients,
-  sitesParClient,
-} from "@/lib/clients/depot";
+import { rechercherClientsEtTotal, sitesParClient } from "@/lib/clients/depot";
 import { schemaRechercheClient } from "@/lib/clients/saisie";
 import { avecContexteApplicatif } from "@/lib/db/client";
 import { perimetreClientDuTechnicien } from "@/lib/interventions/perimetre-technicien";
@@ -50,10 +46,15 @@ async function traiter(requete: Request): Promise<Response> {
     perimetreClientDuTechnicien(tx, exigerContexteActif(session.contexte)),
   );
 
-  const [resultats, total] = await Promise.all([
-    rechercherClients(session.contexte, criteres, undefined, restriction),
-    compterClients(session.contexte, criteres, undefined, restriction),
-  ]);
+  // `rechercherClientsEtTotal` (9L85) — une seule lecture des candidats,
+  // partagée entre les résultats et le total ; les deux appelaient
+  // auparavant `clientsFiltresParTexte` avec les MÊMES `criteres`.
+  const { clients: resultats, total } = await rechercherClientsEtTotal(
+    session.contexte,
+    criteres,
+    undefined,
+    restriction,
+  );
   // CS40 — « raison sociale · code · commune » : deux clients homonymes ne se
   // distinguaient que par leur raison sociale, identique aux deux.
   const sites = await sitesParClient(session.contexte, resultats);

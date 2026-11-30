@@ -20,7 +20,7 @@ import {
   comptesVueClients,
   compterClients,
   libelleCodeExterneDeLaSociete,
-  rechercherClients,
+  rechercherClientsEtTotal,
   resumeDesCartesClients,
   sitesParClient,
 } from "@/lib/clients/depot";
@@ -123,14 +123,14 @@ export default async function PageClients({
     page: typeof params.page === "string" ? params.page : undefined,
   });
 
-  const [clients, totalFiltre, comptesVue, libelleSociete, societe] =
+  // `rechercherClientsEtTotal` PARTAGE UNE SEULE LECTURE DES CANDIDATS ENTRE
+  // LA PAGE ET SON TOTAL (9L85) — `rechercherClients` et `compterClients`
+  // appelaient chacun `clientsFiltresParTexte` avec les MÊMES `criteres`.
+  const [{ clients, total: totalFiltre }, comptesVue, libelleSociete, societe] =
     await Promise.all([
       criteres.success
-        ? rechercherClients(session.contexte, criteres.data)
-        : Promise.resolve([]),
-      criteres.success
-        ? compterClients(session.contexte, criteres.data)
-        : Promise.resolve(0),
+        ? rechercherClientsEtTotal(session.contexte, criteres.data)
+        : Promise.resolve({ clients: [], total: 0 }),
       criteres.success
         ? comptesVueClients(session.contexte, criteres.data)
         : Promise.resolve({ actifs: 0, inactifs: 0, sansCode: 0, tous: 0 }),

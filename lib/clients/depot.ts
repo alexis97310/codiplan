@@ -612,6 +612,21 @@ export async function rechercherClients(
     criteres.tri,
     client,
   );
+  return fichesDeLaPage(contexte, ordonnees, criteres, client);
+}
+
+/**
+ * LA PAGE, EN FICHES COMPLÈTES, DANS L'ORDRE DÉJÀ POSÉ — factorisé entre
+ * `rechercherClients` et `rechercherClientsEtTotal` ci-dessous (9L85), qui
+ * partagent la même borne (`page`/`limite`) et la même relecture par
+ * `CHAMPS_FICHE`.
+ */
+async function fichesDeLaPage(
+  contexte: ContexteSession,
+  ordonnees: readonly CandidatClient[],
+  criteres: RechercheClient,
+  client: PrismaClient | undefined,
+): Promise<FicheClient[]> {
   const debut = (criteres.page - 1) * criteres.limite;
   const idsDeLaPage = ordonnees
     .slice(debut, debut + criteres.limite)
@@ -632,6 +647,38 @@ export async function rechercherClients(
   return idsDeLaPage
     .map((id) => parId.get(id))
     .filter((fiche): fiche is FicheClient => fiche !== undefined);
+}
+
+/**
+ * `rechercherClients` ET `compterClients` EN UNE SEULE LECTURE DES CANDIDATS
+ * (9L85-REQUETES-RELUES-MEME-RENDU) — `/clients` et `/api/recherche/clients`
+ * appelaient déjà les deux ensemble, avec les MÊMES `criteres` et la MÊME
+ * `restriction` : deux lectures de `clientsFiltresParTexte` strictement
+ * identiques dans le même rendu. Le total reste `.length` de la MÊME liste
+ * que la page pagine (CS2, voir `compterClients` ci-dessus) — cette fonction
+ * ne change aucun calcul, elle ne fait que partager la lecture entre les
+ * deux appelants qui les demandaient déjà ensemble.
+ */
+export async function rechercherClientsEtTotal(
+  contexte: ContexteSession,
+  criteres: RechercheClient,
+  client?: PrismaClient,
+  restriction?: Prisma.ClientWhereInput,
+): Promise<{ readonly clients: FicheClient[]; readonly total: number }> {
+  const lignes = await clientsFiltresParTexte(
+    contexte,
+    criteres,
+    client,
+    restriction,
+  );
+  const ordonnees = await ordonnerClients(
+    contexte,
+    lignes,
+    criteres.tri,
+    client,
+  );
+  const clients = await fichesDeLaPage(contexte, ordonnees, criteres, client);
+  return { clients, total: lignes.length };
 }
 
 /**
