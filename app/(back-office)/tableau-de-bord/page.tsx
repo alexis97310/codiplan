@@ -404,9 +404,13 @@ export default async function PageTableauDeBord({
         ])
       : Promise.resolve([0, 0, []]);
 
+  // `techniciensTous` EST DÉJÀ LU CI-DESSUS (9L85) — le passer évite à
+  // `techniciensAccesAOuvrir` de relire `listerLesTechniciens` à l'identique.
   const lectureAccesAOuvrir: Promise<
     Awaited<ReturnType<typeof techniciensAccesAOuvrir>>
-  > = administre ? techniciensAccesAOuvrir(contexte) : Promise.resolve([]);
+  > = administre
+    ? techniciensAccesAOuvrir(contexte, undefined, techniciensTous)
+    : Promise.resolve([]);
 
   const lecturePointsADC: Promise<
     Awaited<ReturnType<typeof pointsDonneesACompleter>>
@@ -445,24 +449,33 @@ export default async function PageTableauDeBord({
   // 9EWD-PARAMETRES-HUB-MAQUETTE avec la porte « Habilitations » du hub de
   // paramétrage : jamais une seconde écriture du même jugement (§9, 01/09).
   // À RENOUVELER (60 j) reste propre à cette bande — `estARenouveler60Jours`
-  // n'a pas d'autre appelant. ───────────────────────────────────────────────
+  // n'a pas d'autre appelant. `techniciensActifs` et
+  // `habilitationsParTechnicien` sont lus UNE FOIS (9L85) et passés à
+  // `compterHabilitationsExpirees`, plutôt que relus par elle : les deux
+  // jugements portent sur la même lecture, jamais sur deux. ────────────────
   const lectureHabilitations: Promise<readonly [number, number]> = administre
-    ? Promise.all([
-        compterHabilitationsExpirees(contexte, jour),
-        (async () => {
-          const techniciensActifs = techniciensTous.filter(
-            (technicien) => technicien.actif,
-          );
-          const habilitationsParTechnicien = await habilitationsDesTechniciens(
-            contexte,
-            techniciensActifs.map((technicien) => technicien.utilisateurId),
-          );
-          return [...habilitationsParTechnicien.values()]
-            .flat()
-            .filter((attribution) => estARenouveler60Jours(attribution, jour))
-            .length;
-        })(),
-      ])
+    ? (async () => {
+        const techniciensActifs = techniciensTous.filter(
+          (technicien) => technicien.actif,
+        );
+        const habilitationsParTechnicien = await habilitationsDesTechniciens(
+          contexte,
+          techniciensActifs.map((technicien) => technicien.utilisateurId),
+        );
+        const aRenouveler = [...habilitationsParTechnicien.values()]
+          .flat()
+          .filter((attribution) =>
+            estARenouveler60Jours(attribution, jour),
+          ).length;
+        const expirees = await compterHabilitationsExpirees(
+          contexte,
+          jour,
+          undefined,
+          techniciensActifs,
+          habilitationsParTechnicien,
+        );
+        return [expirees, aRenouveler] as const;
+      })()
     : Promise.resolve([0, 0]);
 
   const [

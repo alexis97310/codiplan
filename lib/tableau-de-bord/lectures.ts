@@ -10,12 +10,18 @@ import type { JourLocal } from "@/lib/calendar/fuseau";
 import { compterClients } from "@/lib/clients/depot";
 import { schemaRechercheClient } from "@/lib/clients/saisie";
 import { avecContexteApplicatif } from "@/lib/db/client";
-import { habilitationsDesTechniciens } from "@/lib/habilitations/depot";
+import {
+  habilitationsDesTechniciens,
+  type LigneAttribution,
+} from "@/lib/habilitations/depot";
 import type { CleTraduction } from "@/lib/i18n/fr";
 import { compterInterventionsSansDuree } from "@/lib/interventions/depot";
 import { compterLeParc } from "@/lib/machines/depot";
 import { schemaRechercheParc } from "@/lib/machines/saisie";
-import { listerLesTechniciens } from "@/lib/techniciens/depot";
+import {
+  listerLesTechniciens,
+  type LigneTechnicien,
+} from "@/lib/techniciens/depot";
 import { famillesADeterminer } from "@/lib/vgp/registre";
 
 import { estExpiree } from "@/app/(back-office)/parametres/equipe/presentation";
@@ -39,10 +45,18 @@ export type LigneAccesAOuvrir = {
  * equipe` (`etatsAccesDesTechniciens`), restreinte aux lignes dont l'état
  * n'est pas `actif`. C'est la population de la tuile « Accès à ouvrir » ET du
  * bloc qui en porte le détail : jamais deux lectures.
+ *
+ * `techniciensPreCalcules` (9L85-REQUETES-RELUES-MEME-RENDU) ÉVITE UN SECOND
+ * (OU TROISIÈME) APPEL DE `listerLesTechniciens` — le tableau de bord de
+ * l'administrateur a déjà lu la liste pour sa propre tuile « Techniciens »
+ * avant d'appeler cette fonction ; la lui passer évite de la relire à
+ * l'identique, même discipline que `accesAOuvrirPreCalcule` de
+ * `faitsMiseEnRoute` (`lib/tableau-de-bord/mise-en-route.ts`).
  */
 export async function techniciensAccesAOuvrir(
   contexte: ContexteSession,
   client?: PrismaClient,
+  techniciensPreCalcules?: readonly LigneTechnicien[],
 ): Promise<readonly LigneAccesAOuvrir[]> {
   // `accesInterneActif` (9L04K-REACTIVER-ACCES-INTERNE, mesuré par 9L03C) —
   // un technicien dont l'accès a été RETIRÉ n'a pas besoin qu'on lui « ouvre »
@@ -50,9 +64,9 @@ export async function techniciensAccesAOuvrir(
   // que cette tuile annonce. Sans ce filtre, une personne retirée avant
   // d'avoir jamais reçu de lien (`etat.etat === "aucun"`) grossissait cette
   // tuile comme n'importe quel technicien simplement pas encore ouvert.
-  const techniciens = (await listerLesTechniciens(contexte, client)).filter(
-    (technicien) => technicien.actif && technicien.accesInterneActif,
-  );
+  const techniciens = (
+    techniciensPreCalcules ?? (await listerLesTechniciens(contexte, client))
+  ).filter((technicien) => technicien.actif && technicien.accesInterneActif);
   if (techniciens.length === 0) {
     return [];
   }
@@ -142,23 +156,36 @@ export async function pointsDonneesACompleter(
  * porte « Habilitations » du hub de paramétrage : UN SEUL jugement
  * (`estExpiree`), jamais une seconde écriture qui pourrait diverger (§9,
  * 01/09).
+ *
+ * `techniciensPreCalcules` et `habilitationsPreCalculees`
+ * (9L85-REQUETES-RELUES-MEME-RENDU) évitent de relire `listerLesTechniciens`
+ * et `habilitationsDesTechniciens` quand l'appelant les a déjà lus pour un
+ * autre besoin de la MÊME réponse — la bande « À renouveler (60 j) » du
+ * tableau de bord, par exemple, lit les mêmes habilitations pour un jugement
+ * distinct (`estARenouveler60Jours`) ; même discipline que
+ * `accesAOuvrirPreCalcule` de `faitsMiseEnRoute`. Le jugement `estExpiree`
+ * lui-même n'est jamais recalculé ailleurs (toujours vrai).
  */
 export async function compterHabilitationsExpirees(
   contexte: ContexteSession,
   aujourdHui: JourLocal,
   client?: PrismaClient,
+  techniciensPreCalcules?: readonly LigneTechnicien[],
+  habilitationsPreCalculees?: ReadonlyMap<string, readonly LigneAttribution[]>,
 ): Promise<number> {
   const techniciensActifs = (
-    await listerLesTechniciens(contexte, client)
+    techniciensPreCalcules ?? (await listerLesTechniciens(contexte, client))
   ).filter((technicien) => technicien.actif);
   if (techniciensActifs.length === 0) {
     return 0;
   }
-  const habilitationsParTechnicien = await habilitationsDesTechniciens(
-    contexte,
-    techniciensActifs.map((technicien) => technicien.utilisateurId),
-    client,
-  );
+  const habilitationsParTechnicien =
+    habilitationsPreCalculees ??
+    (await habilitationsDesTechniciens(
+      contexte,
+      techniciensActifs.map((technicien) => technicien.utilisateurId),
+      client,
+    ));
   const toutes = [...habilitationsParTechnicien.values()].flat();
   return toutes.filter((attribution) => estExpiree(attribution, aujourdHui))
     .length;
