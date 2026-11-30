@@ -94,7 +94,7 @@ async function creerScene(client: PrismaClient): Promise<Scene> {
       societe_id: reperes.societeId,
       client_id: clientId,
       agence_id: agence.id,
-      libelle: "zz9L80 site portail 375",
+      libelle: "zz9L80SiteDeLEpreuveAvecUnLibelleTresTresLongEtSansEspace375",
       adresse: { rue: "1 rue de l'épreuve" },
       commune: "Nouméa",
     },

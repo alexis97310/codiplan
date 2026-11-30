@@ -220,7 +220,7 @@ export default async function PageFicheInterventionPortail({
         />
       </dl>
 
-      <p className="text-13 font-bold">
+      <p className="text-13 font-bold break-words">
         {siteDeLIntervention(fiche.siteId, siteParId)}
       </p>
 

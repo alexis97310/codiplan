@@ -182,7 +182,9 @@ export default async function PagePortail() {
               "linear-gradient(120deg, var(--app-marque), var(--app-bleu-encre))",
           }}
         >
-          <p className="text-18 font-extrabold">{parc.raisonSociale}</p>
+          <p className="text-18 font-extrabold break-words">
+            {parc.raisonSociale}
+          </p>
           <p className="text-[13px] font-bold opacity-85">
             {t("portail.bandeau.espace")}
           </p>
@@ -291,7 +293,9 @@ export default async function PagePortail() {
                 key={site.id}
                 className="bg-app-surface border-app-bord rounded-lg border px-4 py-2.5 text-[13px] font-bold"
               >
-                <span className="font-bold">{libelleDuSite(site)}</span>
+                <span className="font-bold break-words">
+                  {libelleDuSite(site)}
+                </span>
               </li>
             ))}
           </ul>
