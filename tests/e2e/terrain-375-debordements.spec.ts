@@ -182,7 +182,11 @@ async function creerScene(
       priorite: "p3",
       statut: "affectee",
       date_planifiee: new Date(
-        Date.UTC(reperes.lundi.annee, reperes.lundi.mois - 1, reperes.lundi.jour),
+        Date.UTC(
+          reperes.lundi.annee,
+          reperes.lundi.mois - 1,
+          reperes.lundi.jour,
+        ),
       ),
       creneau_debut: new Date(
         Date.UTC(
@@ -223,7 +227,11 @@ async function creerScene(
       priorite: "p3",
       statut: "en_cours",
       date_planifiee: new Date(
-        Date.UTC(reperes.lundi.annee, reperes.lundi.mois - 1, reperes.lundi.jour),
+        Date.UTC(
+          reperes.lundi.annee,
+          reperes.lundi.mois - 1,
+          reperes.lundi.jour,
+        ),
       ),
       creneau_debut: new Date(
         Date.UTC(
@@ -274,7 +282,8 @@ async function creerScene(
       societe_id: reperes.societeId,
       intervention_id: interventionEnCoursId,
       utilisateur_id: reperes.technicienDucos,
-      nom_technicien_affiche: "zz9L83TechnicienAvecUnNomAfficheTresLongSansEspace",
+      nom_technicien_affiche:
+        "zz9L83TechnicienAvecUnNomAfficheTresLongSansEspace",
       debut: new Date(Date.now() - 2 * 60 * 60_000),
       fin: new Date(),
     },
@@ -353,7 +362,10 @@ async function creerScene(
   };
 }
 
-async function nettoyerScene(client: PrismaClient, scene: Scene): Promise<void> {
+async function nettoyerScene(
+  client: PrismaClient,
+  scene: Scene,
+): Promise<void> {
   await client.document.deleteMany({ where: { id: scene.documentId } });
   await client.checklistReponse.deleteMany({
     where: { intervention_id: scene.interventionEnCoursId },
@@ -362,11 +374,15 @@ async function nettoyerScene(client: PrismaClient, scene: Scene): Promise<void> 
     `UPDATE "intervention" SET "checklist_version_id" = NULL WHERE "id" = $1::uuid`,
     scene.interventionEnCoursId,
   );
-  await client.checklistPoint.deleteMany({ where: { id: scene.checklistPointId } });
+  await client.checklistPoint.deleteMany({
+    where: { id: scene.checklistPointId },
+  });
   await client.checklistVersion.deleteMany({
     where: { id: scene.checklistVersionId },
   });
-  await client.checklistModele.deleteMany({ where: { id: scene.checklistModeleId } });
+  await client.checklistModele.deleteMany({
+    where: { id: scene.checklistModeleId },
+  });
   await client.segmentTravail.deleteMany({ where: { id: scene.segmentId } });
   await client.interventionPrestation.deleteMany({
     where: { intervention_id: scene.interventionEnCoursId },
@@ -454,9 +470,7 @@ test.describe("avec session", () => {
     // MÊME page (D161/D212) — sont visibles avant la mesure : sans cette
     // garde, un débordement propre à l'une d'elles pourrait n'être jamais
     // rendu, donc jamais mesuré.
-    await expect(
-      page.getByText(fr["9l83.e2e.point_libelle"]),
-    ).toBeVisible();
+    await expect(page.getByText(fr["9l83.e2e.point_libelle"])).toBeVisible();
     await expect(
       page
         .locator(`img[alt*="zz9L83"], img[src*="${scene.documentId}"]`)
