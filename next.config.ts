@@ -46,6 +46,46 @@ const nextConfig: NextConfig = {
   images: {
     unoptimized: true,
   },
+  /**
+   * `pdfkit` (sous `@react-pdf/renderer`, `lib/prets/bon-pdf.tsx`, 9L62/D288)
+   * charge ses polices standard par un `require` RELATIF à son propre
+   * répertoire (`./standard-fonts/Helvetica.cjs`, …) — un chemin que le
+   * regroupeur de Next.js (webpack) ne peut pas suivre puisqu'il réécrit le
+   * module dans un fichier différent. `pdfkit` détecte cette réécriture
+   * (l'échec du `require` devient `MODULE_NOT_FOUND`) et refuse, avec un
+   * message qui NOMME la rustine : le marquer externe.
+   *
+   * MESURÉ EN PRODUCTION (9L85A-URGENT-BON-PRET-POLICES-PRODUCTION, 01/12) :
+   * « Prêter un appareil » échouait sur Vercel avec exactement ce message.
+   * Reproduit localement en retirant `pdfkit/js/standard-fonts/` du
+   * disque — `next start` seul ne le voit pas, puisqu'il lit le vrai
+   * `node_modules` local ; seul le paquet TRACÉ (les `.nft.json` sous
+   * `.next/server/`, ce que Vercel déploie réellement) en manquait déjà
+   * avant ce correctif.
+   *
+   * `serverExternalPackages` retire `@react-pdf/renderer` (qui réexporte
+   * `pdfkit`) du regroupage webpack : le module est chargé par `require`
+   * Node natif depuis `node_modules`, ses chemins relatifs restent valides.
+   *
+   * INSUFFISANT SEUL — MESURÉ : le traceur de fichiers de Next.js
+   * (`@vercel/nft`) analyse le code SOURCE à la recherche d'appels
+   * `require(…)` littéraux pour décider quoi embarquer ; le fichier compilé
+   * de `pdfkit` (`js/pdfkit.node.mjs`) appelle ses polices par une variable
+   * renommée (`require$1(...)`, issue de `createRequire`), invisible à cette
+   * analyse statique — vérifié : `pdfkit/js/standard-fonts/*.cjs` est ABSENT
+   * du `.nft.json` des deux routes même après `serverExternalPackages` seul.
+   * `outputFileTracingIncludes` les ajoute donc à la main, par un glob qui ne
+   * fige pas le numéro de version pnpm de `pdfkit` dans le chemin.
+   */
+  serverExternalPackages: ["@react-pdf/renderer", "pdfkit"],
+  outputFileTracingIncludes: {
+    "/api/interventions/[id]/preter": [
+      "./node_modules/.pnpm/pdfkit@*/node_modules/pdfkit/js/standard-fonts/*.cjs",
+    ],
+    "/api/prets/[id]/bon": [
+      "./node_modules/.pnpm/pdfkit@*/node_modules/pdfkit/js/standard-fonts/*.cjs",
+    ],
+  },
   // `images.unoptimized` seul ne suffit pas : Next.js trace `sharp`/`libvips`
   // dans le paquet serveur indépendamment de ce réglage (mesuré — 16,3 Mo
   // inchangés après le seul `unoptimized`). Exclusion explicite, vérifiée par
