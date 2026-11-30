@@ -18,7 +18,6 @@ import { urlAdministration, urlApplicative } from "./setup/base";
 import { reperesDeLaScene } from "./setup/reperes";
 import {
   COMPTE_ADMIN_SOCIETE_EPREUVE,
-  COMPTE_EPREUVE,
   COMPTE_TECHNICIEN_EPREUVE,
 } from "./setup/scene";
 import { ouvrirLaSessionSensible, ouvrirUneSession } from "./setup/session";
