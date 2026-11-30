@@ -770,7 +770,9 @@ export default async function PageInterventionTerrain({
             <h2 className="text-app-encre-faible text-[12px] font-bold tracking-[0.6px] uppercase">
               {t("intervention.panne_signalee")}
             </h2>
-            <p className="text-16 font-medium">{ligne.description}</p>
+            <p className="min-w-0 text-16 font-medium wrap-anywhere">
+              {ligne.description}
+            </p>
           </section>
         )}
 
@@ -782,7 +784,9 @@ export default async function PageInterventionTerrain({
             <ul className="flex flex-col gap-2 text-16 font-medium">
               {machinesAffichees.map((machine) => (
                 <li key={machine.libelle} className="flex flex-col gap-0.5">
-                  <span>{machine.libelle}</span>
+                  <span className="min-w-0 wrap-anywhere">
+                    {machine.libelle}
+                  </span>
                   {machine.anneeFabrication === null ? null : (
                     <span className="text-app-encre-faible text-16 font-medium">
                       {t("machine.champ.annee_fabrication")}
@@ -806,7 +810,9 @@ export default async function PageInterventionTerrain({
             <h2 className="text-app-encre-faible text-[12px] font-bold tracking-[0.6px] uppercase">
               {t("intervention.contact_sur_place")}
             </h2>
-            <p className="text-16 font-medium">{contact.nom}</p>
+            <p className="min-w-0 text-16 font-medium wrap-anywhere">
+              {contact.nom}
+            </p>
             {contact.numeros.length === 0 ? (
               <p className="text-app-encre-faible text-16 font-medium">
                 {t("terrain.contact_sans_numero")}
@@ -943,7 +949,9 @@ function Ligne({
   return (
     <>
       <dt className="text-app-encre-faible">{libelle}</dt>
-      <dd className="font-medium">{valeur ?? t("terrain.inconnu")}</dd>
+      <dd className="min-w-0 font-medium wrap-anywhere">
+        {valeur ?? t("terrain.inconnu")}
+      </dd>
     </>
   );
 }

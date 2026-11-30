@@ -288,7 +288,9 @@ function CarteApercu({
           {estCleTraduction(cleStatut) ? t(cleStatut) : ligne.statut}
         </span>
       </div>
-      <p className="text-16 font-semibold">{ligne.client.raison_sociale}</p>
+      <p className="min-w-0 text-16 font-semibold wrap-anywhere">
+        {ligne.client.raison_sociale}
+      </p>
     </Link>
   );
 }
@@ -311,7 +313,7 @@ function Carte({
 }) {
   const cleStatut = `statut.${ligne.statut}`;
   return (
-    <li>
+    <li className="min-w-0">
       {/* LA CARTE EST NEUTRE, PAS UN LIEN BLEU SOULIGNÉ (point 3,
           9G5-TERRAIN-ERGONOMIE) — l'habillage de lien du dictionnaire des
           classes donnait à toute la carte la couleur et le soulignement
@@ -322,7 +324,7 @@ function Carte({
           de cette classe. */}
       <Link
         href={`/terrain/${ligne.id}`}
-        className="flex flex-col gap-1.5 px-4 py-3"
+        className="flex min-w-0 flex-col gap-1.5 px-4 py-3"
       >
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
           <span className="flex min-w-0 flex-wrap items-center gap-1.5">
@@ -349,7 +351,9 @@ function Carte({
             </span>
           </span>
         </div>
-        <p className="text-16 font-semibold">{ligne.client.raison_sociale}</p>
+        <p className="min-w-0 text-16 font-semibold wrap-anywhere">
+          {ligne.client.raison_sociale}
+        </p>
         {/* L'HEURE DE FIN (9L53-TERRAIN-TERMINEE-ETAT-HEURE) — seulement
           quand il y a quelque chose à dire : une terminée ou une clôturée
           sans aucun segment fermé (temps saisi autrement) ne porte pas
@@ -362,7 +366,7 @@ function Carte({
             {enHeureLocale(ligne.finDuDernierSegmentFerme, fuseau)}
           </p>
         ) : null}
-        <p className="text-app-encre-faible text-16 font-medium">
+        <p className="text-app-encre-faible min-w-0 text-16 font-medium wrap-anywhere">
           {lieuDit(ligne.site.libelle)}
         </p>
         {/* LE TYPE, parce qu'une carte qui dit OÙ sans dire QUOI envoie
@@ -373,12 +377,14 @@ function Carte({
           {typeLu(ligne.type)}
         </p>
         {ligne.machinesLibelle === null ? null : (
-          <p className="text-app-encre-faible truncate text-16 font-medium">
+          <p className="text-app-encre-faible min-w-0 truncate text-16 font-medium">
             {ligne.machinesLibelle}
           </p>
         )}
         {ligne.panneResume === null ? null : (
-          <p className="truncate text-16 font-medium">{ligne.panneResume}</p>
+          <p className="min-w-0 truncate text-16 font-medium">
+            {ligne.panneResume}
+          </p>
         )}
         {/* LA CARTE « EN RETARD » PORTE SA PROPRE DATE (9F2-TERRAIN-JOURS-
           MAQUETTE, D210) — elle n'est jamais dans la section « Aujourd'hui »

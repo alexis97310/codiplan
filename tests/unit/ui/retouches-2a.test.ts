@@ -140,7 +140,7 @@ describe("retouches typographiques du 30/09/2026 (D143)", () => {
       ],
       [
         "components/terrain/checklist-terrain.tsx",
-        '<span className="text-app-terrain-encre-secondaire text-13 font-medium tracking-[0.6px] uppercase">',
+        '<span className="text-app-terrain-encre-secondaire min-w-0 text-13 font-medium tracking-[0.6px] uppercase wrap-anywhere">',
       ],
       [
         "components/terrain/checklist-terrain.tsx",

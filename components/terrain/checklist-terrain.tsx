@@ -885,8 +885,8 @@ function PointLigne({
           : "border-app-terrain-filet flex min-h-16 flex-wrap items-center justify-between gap-3 border-b py-3 last:border-b-0"
       }
     >
-      <div className="flex flex-col gap-1">
-        <span className="text-app-terrain-encre text-16 font-medium">
+      <div className="flex min-w-0 flex-col gap-1">
+        <span className="text-app-terrain-encre min-w-0 text-16 font-medium wrap-anywhere">
           {point.libelle}
         </span>
         {point.dernierReleve === null ? null : (
@@ -957,10 +957,10 @@ function Rubrique({
         onClick={() => onBasculer(section, !ouverte)}
         className="flex h-14 w-full items-center justify-between gap-2 text-left"
       >
-        <span className="text-app-terrain-encre-secondaire text-13 font-medium tracking-[0.6px] uppercase">
+        <span className="text-app-terrain-encre-secondaire min-w-0 text-13 font-medium tracking-[0.6px] uppercase wrap-anywhere">
           {section}
         </span>
-        <span className="flex items-center gap-2">
+        <span className="flex shrink-0 items-center gap-2">
           {completude.obligatoiresManquants.length === 0 ? null : (
             <span className="text-app-marque text-13">
               {libelleObligatoireManquant(

@@ -84,7 +84,9 @@ export function CaseACocher({
         aria-label={libelleVisible ? undefined : libelle}
         className={caseTerrain26px ? CLASSE_CASE_TERRAIN_26PX : undefined}
       />
-      {libelleVisible ? libelle : null}
+      {libelleVisible ? (
+        <span className="min-w-0 wrap-anywhere">{libelle}</span>
+      ) : null}
     </label>
   );
 }

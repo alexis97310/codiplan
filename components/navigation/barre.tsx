@@ -452,7 +452,7 @@ function BarreHorizontaleVide({
       <MarqueClaire accueil={accueil} />
       <nav aria-label={t("nav.libelle")} className="ml-2 min-w-0 flex-1"></nav>
       <div className="ml-auto flex shrink-0 items-center gap-3">
-        <BandeauSociete theme={theme} />
+        <BandeauSociete theme={theme} etroit />
         {initiales === null ? null : (
           <>
             <DeconnexionClaire />

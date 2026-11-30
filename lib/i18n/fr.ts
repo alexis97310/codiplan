@@ -8494,6 +8494,14 @@ export const fr = {
   "9l04h.e2e.point_libelle": "zz9L04H Niveau liquide",
   "9l04h.e2e.contact_nom": "zz9L04H Jean Dupont",
 
+  // ── FIXTURE DE 9L83-TERRAIN-375-DEBORDEMENTS
+  // (tests/e2e/terrain-375-debordements.spec.ts) — SA PROPRE scène, écrite
+  // en base ; libellé long et SANS AUCUN ESPACE, pour que le défaut mesuré
+  // (un mot qui ne se coupe jamais) se déclenche réellement (même leçon que
+  // 9L70A et 9L80 : un libellé court, à espaces, laisse passer le défaut).
+  "9l83.e2e.point_libelle":
+    "zz9L83APointDeChecklistAvecUnLibelleTresTresLongEtSansEspace375",
+
   // ── FIXTURE DE L'ÉPREUVE DE CAPTURES (9L17-BON-INTERNE-VALORISATION-
   // FIGEE, tests/e2e/captures-9l17-bon-valorisation-figee.spec.ts) — sa
   // PROPRE scène, préfixée `9L17-CAP-`, créée et supprimée par l'épreuve.

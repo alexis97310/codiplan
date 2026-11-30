@@ -90,14 +90,24 @@ import type { ThemeSociete } from "@/lib/theme/theme";
 export function BandeauSociete({
   theme,
   repliee = false,
+  etroit = false,
 }: {
   readonly theme: ThemeSociete;
   readonly repliee?: boolean;
+  /** LE BANDEAU DU TERRAIN, À 320 PX (9L83) — partage sa ligne avec la
+   * déconnexion et l'avatar, eux-mêmes `shrink-0` : `40vw` (mesuré pour
+   * 375 px) ne laisse plus assez de place aux trois ensemble sous 345 px.
+   * Un plafond plus bas, réservé à ce seul appel (`BarreHorizontaleVide`) —
+   * le nom reste de toute façon tronqué par le même `truncate`, jamais
+   * coupé hors de sa boîte. */
+  readonly etroit?: boolean;
 }) {
   return (
     <div
       data-origine-theme={theme.origine}
-      className="bg-societe-primaire text-societe-primaire-encre flex max-w-[40vw] min-w-0 items-center gap-2 rounded-md px-3 py-1.5 min-[901px]:max-w-none"
+      className={`bg-societe-primaire text-societe-primaire-encre flex min-w-0 items-center gap-2 rounded-md px-3 py-1.5 min-[901px]:max-w-none ${
+        etroit ? "max-w-[22vw]" : "max-w-[40vw]"
+      }`}
     >
       {theme.logoEmpreinte === null || repliee ? null : (
         // eslint-disable-next-line @next/next/no-img-element -- octets servis par une route applicative, pas un fichier statique optimisable
