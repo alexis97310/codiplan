@@ -1,0 +1,58 @@
+[
+  {
+    "ecran": "Parc de prêt (liste) (1280px)",
+    "violations": []
+  },
+  {
+    "ecran": "Parc de prêt (formulaire d'ajout) (1280px)",
+    "violations": []
+  },
+  {
+    "ecran": "bloc « Prêt » (sans prêt en cours) (1280px)",
+    "violations": []
+  },
+  {
+    "ecran": "bloc « Prêt » (prêt en cours, en retard) (1280px)",
+    "violations": []
+  },
+  {
+    "ecran": "Tableau de bord — carte « Prêts en retard » (1280px)",
+    "violations": []
+  },
+  {
+    "ecran": "page introuvable — bureau (1280px)",
+    "violations": []
+  },
+  {
+    "ecran": "Parc de prêt (liste) (375px)",
+    "violations": []
+  },
+  {
+    "ecran": "Parc de prêt (formulaire d'ajout) (375px)",
+    "violations": []
+  },
+  {
+    "ecran": "bloc « Prêt » (sans prêt en cours) (375px)",
+    "violations": []
+  },
+  {
+    "ecran": "bloc « Prêt » (prêt en cours, en retard) (375px)",
+    "violations": []
+  },
+  {
+    "ecran": "Tableau de bord — carte « Prêts en retard » (375px)",
+    "violations": []
+  },
+  {
+    "ecran": "page introuvable — bureau (375px)",
+    "violations": []
+  },
+  {
+    "ecran": "page introuvable — terrain (375px)",
+    "violations": []
+  },
+  {
+    "ecran": "page introuvable — portail (375px)",
+    "violations": []
+  }
+]
