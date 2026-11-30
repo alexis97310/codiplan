@@ -82,7 +82,8 @@ async function creerScene(client: PrismaClient): Promise<Scene> {
     data: {
       id: clientId,
       societe_id: reperes.societeId,
-      raison_sociale: "zz9L80ClientPortailAvecUneRaisonSocialeTresTresLongue375",
+      raison_sociale:
+        "zz9L80ClientPortailAvecUneRaisonSocialeTresTresLongue375",
       actif: true,
     },
   });
@@ -264,7 +265,10 @@ async function inviterLeCompteDuPortail(scene: Scene): Promise<void> {
 
 /** N'efface QUE les interventions/le document — même convention que
  * `9l67-accessibilite-portail.spec.ts` (`nettoyerScene`). */
-async function nettoyerScene(client: PrismaClient, scene: Scene): Promise<void> {
+async function nettoyerScene(
+  client: PrismaClient,
+  scene: Scene,
+): Promise<void> {
   await client.segmentTravail.delete({ where: { id: scene.segmentId } });
   await client.$transaction([
     client.$executeRawUnsafe(
