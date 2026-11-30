@@ -64,7 +64,7 @@ export function BlocATraiter({
                   CLASSES_PASTILLE[ligne.ton],
                 )}
               />
-              <span className="min-w-0 flex-1">
+              <span className="min-w-0 flex-1 wrap-anywhere">
                 <Link
                   href={ligne.href}
                   className={cn(CLASSES_LIEN, "after:absolute after:inset-0")}

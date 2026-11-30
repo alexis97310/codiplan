@@ -3,10 +3,15 @@ import { unlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
+import { PrismaClient } from "@prisma/client";
 import { expect, type Page, test } from "@playwright/test";
 
+import { instantAMinutes } from "@/lib/calendar/fuseau";
+import { uuidv7 } from "@/lib/db/uuid";
 import { fr } from "@/lib/i18n";
 
+import { urlAdministration } from "./setup/base";
+import { reperesDeLaScene } from "./setup/reperes";
 import { COMPTE_ADMIN_SOCIETE_EPREUVE, SCENE } from "./setup/scene";
 import { ouvrirLaSessionSensible, ouvrirUneSession } from "./setup/session";
 
@@ -192,5 +197,345 @@ test.describe("à 375 px, session administrateur de société", () => {
     await page.goto("/parametres/prestations");
     await expect(page.locator("main")).toBeVisible();
     await sansDefilementHorizontal(page);
+  });
+});
+
+/**
+ * 9L70A-BUREAU-375-LIBELLES-LONGS — LA SCÈNE DE DÉMONSTRATION N'A JAMAIS DE
+ * LIBELLÉ LONG SANS ESPACE, ET C'EST POURQUOI 9L70 N'AVAIT RIEN TROUVÉ.
+ *
+ * Même leçon que 9L80 (le portail) : une donnée réaliste à mots courts, à
+ * espaces, laisse passer le défaut sans jamais le déclencher. Cette scène,
+ * PROPRE à ce fichier et jetable, pose un client, un site, un contact, une
+ * machine (via sa propre famille/modèle, jamais ceux du semis) et un
+ * appareil de prêt dont les libellés sont longs et SANS AUCUN ESPACE — et
+ * une intervention affectée au technicien de Ducos, posée le lundi de la
+ * semaine courante pour apparaître dans le planning par défaut.
+ */
+const RAISON_SOCIALE_LONGUE =
+  "zz9L70AClientBureauAvecUneRaisonSocialeTresTresLongueEtSansEspace375";
+const LIBELLE_SITE_LONG =
+  "zz9L70ASiteBureauAvecUnLibelleTresTresLongEtSansEspace375";
+const RUE_SITE_LONGUE =
+  "zz9L70ARueDuSiteBureauAvecUneAdresseTresTresLongueEtSansEspace375";
+const NOM_CONTACT_LONG =
+  "Zz9L70AContactBureauAvecUnNomTresTresLongEtSansEspace375";
+const MARQUE_MODELE_LONGUE =
+  "Zz9L70AModeleBureauAvecUneDesignationTresTresLongueEtSansEspace375";
+const REFERENCE_MODELE_LONGUE = "Zz9L70AReferenceModeleSansEspace375";
+const NUMERO_SERIE_LONG =
+  "Zz9L70ANumeroDeSerieDeLaMachineTresTresLongEtSansEspace375";
+const DESIGNATION_PRET_LONGUE =
+  "Zz9L70AAppareilDePretAvecUneDesignationTresTresLongueEtSansEspace375";
+const DESCRIPTION_INTERVENTION_LONGUE =
+  "zz9L70ABureauInterventionAvecUneDescriptionTresTresLongueEtSansEspace375";
+
+type SceneLibellesLongs = {
+  readonly clientId: string;
+  readonly siteId: string;
+  readonly machineId: string;
+  readonly interventionId: string;
+  readonly contactId: string;
+  readonly familleId: string;
+  readonly modeleId: string;
+  readonly appareilPretId: string;
+};
+
+function admin(): PrismaClient {
+  return new PrismaClient({
+    datasources: { db: { url: urlAdministration() } },
+  });
+}
+
+async function creerSceneLibellesLongs(
+  client: PrismaClient,
+  workerIndex: number,
+): Promise<SceneLibellesLongs> {
+  const reperes = await reperesDeLaScene();
+  // Huit créneaux distincts, de 08:00 à 16:00 — largement assez pour les
+  // workers de ce fichier ; voir la note du `beforeAll` appelant.
+  const heureDebut = 8 + (((workerIndex % 8) + 8) % 8) * 2;
+  const agence = await client.agence.findFirstOrThrow({
+    where: { societe_id: reperes.societeId, code: "DUCOS" },
+    select: { id: true },
+  });
+
+  const clientId = uuidv7();
+  await client.client.create({
+    data: {
+      id: clientId,
+      societe_id: reperes.societeId,
+      raison_sociale: RAISON_SOCIALE_LONGUE,
+      actif: true,
+    },
+  });
+
+  const siteId = uuidv7();
+  await client.site.create({
+    data: {
+      id: siteId,
+      societe_id: reperes.societeId,
+      client_id: clientId,
+      agence_id: agence.id,
+      libelle: LIBELLE_SITE_LONG,
+      adresse: { rue: RUE_SITE_LONGUE },
+      commune: "Nouméa",
+    },
+  });
+
+  const contactId = uuidv7();
+  await client.contact.create({
+    data: {
+      id: contactId,
+      societe_id: reperes.societeId,
+      client_id: clientId,
+      site_id: null,
+      nom: NOM_CONTACT_LONG,
+      roles: ["donneur_ordre"],
+      email: "zz9l70a-contact-375@codima.test",
+    },
+  });
+
+  const familleId = uuidv7();
+  await client.familleMateriel.create({
+    data: {
+      id: familleId,
+      societe_id: reperes.societeId,
+      code: `ZZ9L70A${randomUUID().slice(0, 8)}`,
+      libelle: "zz9L70A famille de l'épreuve",
+    },
+  });
+
+  const modeleId = uuidv7();
+  await client.modeleMateriel.create({
+    data: {
+      id: modeleId,
+      societe_id: reperes.societeId,
+      famille_id: familleId,
+      marque: MARQUE_MODELE_LONGUE,
+      // `(societe_id, marque, reference)` est unique en base — `fullyParallel`
+      // peut lancer `beforeAll` dans plusieurs workers pour le même fichier
+      // (9K26A) ; un suffixe aléatoire évite la collision entre deux scènes
+      // créées en même temps, sans rien retirer au caractère « long, sans
+      // espace » de la valeur.
+      reference: `${REFERENCE_MODELE_LONGUE}${randomUUID().replaceAll("-", "")}`,
+    },
+  });
+
+  const machineId = uuidv7();
+  await client.machine.create({
+    data: {
+      id: machineId,
+      societe_id: reperes.societeId,
+      modele_id: modeleId,
+      client_id: clientId,
+      site_id: siteId,
+      qr_token: `zz9L70AQR${randomUUID().slice(0, 20)}`,
+      numero_serie: NUMERO_SERIE_LONG,
+    },
+  });
+
+  const appareilPretId = uuidv7();
+  await client.appareilPret.create({
+    data: {
+      id: appareilPretId,
+      societe_id: reperes.societeId,
+      designation: DESIGNATION_PRET_LONGUE,
+    },
+  });
+
+  const interventionId = uuidv7();
+  await client.intervention.create({
+    data: {
+      id: interventionId,
+      societe_id: reperes.societeId,
+      agence_id: agence.id,
+      client_id: clientId,
+      site_id: siteId,
+      technicien_id: reperes.technicienDucos,
+      type: "curatif",
+      priorite: "p3",
+      statut: "planifiee",
+      date_planifiee: new Date(
+        Date.UTC(
+          reperes.lundi.annee,
+          reperes.lundi.mois - 1,
+          reperes.lundi.jour,
+        ),
+      ),
+      creneau_debut: instantAMinutes(
+        reperes.lundi,
+        heureDebut * 60,
+        reperes.fuseau,
+      ),
+      creneau_fin: instantAMinutes(
+        reperes.lundi,
+        (heureDebut + 2) * 60,
+        reperes.fuseau,
+      ),
+      duree_estimee_min: 120,
+      mode_valorisation: "temps_passe",
+      devise_code: "XPF",
+      description: DESCRIPTION_INTERVENTION_LONGUE,
+    },
+  });
+
+  return {
+    clientId,
+    siteId,
+    machineId,
+    interventionId,
+    contactId,
+    familleId,
+    modeleId,
+    appareilPretId,
+  };
+}
+
+async function nettoyerSceneLibellesLongs(
+  client: PrismaClient,
+  scene: SceneLibellesLongs,
+): Promise<void> {
+  await client.intervention.deleteMany({ where: { id: scene.interventionId } });
+  await client.machine.deleteMany({ where: { id: scene.machineId } });
+  await client.modeleMateriel.deleteMany({ where: { id: scene.modeleId } });
+  await client.familleMateriel.deleteMany({ where: { id: scene.familleId } });
+  await client.contact.deleteMany({ where: { id: scene.contactId } });
+  await client.appareilPret.deleteMany({ where: { id: scene.appareilPretId } });
+  await client.site.deleteMany({ where: { id: scene.siteId } });
+  await client.client.deleteMany({ where: { id: scene.clientId } });
+}
+
+let sceneLongue: SceneLibellesLongs;
+
+test.describe("à 375 px, libellés longs sans espace", () => {
+  test.beforeAll(async ({}, workerInfo) => {
+    const client = admin();
+    try {
+      // `workerInfo.workerIndex` ÉCARTE LE CRÉNEAU D'UN WORKER À L'AUTRE —
+      // `fullyParallel` peut lancer ce `beforeAll` dans plusieurs processus
+      // pour le même fichier (9K26A), et `technicien_id` est partagé
+      // (`reperes.technicienDucos`) : deux scènes posées au même créneau
+      // heurteraient `intervention_sans_chevauchement_technicien`.
+      sceneLongue = await creerSceneLibellesLongs(
+        client,
+        workerInfo.workerIndex,
+      );
+    } finally {
+      await client.$disconnect();
+    }
+  });
+
+  test.afterAll(async () => {
+    const client = admin();
+    try {
+      await nettoyerSceneLibellesLongs(client, sceneLongue);
+    } finally {
+      await client.$disconnect();
+    }
+  });
+
+  test.describe("session ADV", () => {
+    test.use({ storageState: CHEMIN_SESSION_ADV });
+
+    test.beforeEach(async ({ page }) => {
+      await page.setViewportSize(VIEWPORT_375);
+    });
+
+    test("tableau de bord", async ({ page }) => {
+      await page.goto("/tableau-de-bord");
+      await expect(page.locator("main")).toBeVisible();
+      await sansDefilementHorizontal(page);
+    });
+
+    test("planning", async ({ page }) => {
+      await page.goto("/planning");
+      await expect(page.locator("main")).toBeVisible();
+      await sansDefilementHorizontal(page);
+    });
+
+    test("interventions — liste", async ({ page }) => {
+      await page.goto(
+        `/interventions?q=${encodeURIComponent(DESCRIPTION_INTERVENTION_LONGUE)}`,
+      );
+      await expect(page.locator("main")).toBeVisible();
+      await sansDefilementHorizontal(page);
+    });
+
+    test("interventions — fiche", async ({ page }) => {
+      await page.goto(`/interventions/${sceneLongue.interventionId}`);
+      await expect(page.locator("main")).toBeVisible();
+      await sansDefilementHorizontal(page);
+    });
+
+    test("nouvelle demande", async ({ page }) => {
+      await page.goto("/demandes?nouvelle=1");
+      await expect(page.locator("main")).toBeVisible();
+      await sansDefilementHorizontal(page);
+    });
+
+    test("clients — liste", async ({ page }) => {
+      await page.goto(
+        `/clients?q=${encodeURIComponent(RAISON_SOCIALE_LONGUE)}`,
+      );
+      await expect(page.locator("main")).toBeVisible();
+      await sansDefilementHorizontal(page);
+    });
+
+    test("clients — fiche", async ({ page }) => {
+      await page.goto(`/clients/${sceneLongue.clientId}`);
+      await expect(page.locator("main")).toBeVisible();
+      await sansDefilementHorizontal(page);
+    });
+
+    test("parc — liste", async ({ page }) => {
+      await page.goto(`/parc?client=${sceneLongue.clientId}`);
+      await expect(page.locator('[data-bloc="maitre-detail"]')).toBeVisible();
+      await sansDefilementHorizontal(page);
+    });
+
+    test("parc — fiche", async ({ page }) => {
+      await page.goto(`/parc/${sceneLongue.machineId}`);
+      await expect(page.locator("main")).toBeVisible();
+      await sansDefilementHorizontal(page);
+    });
+
+    test("parc de prêt", async ({ page }) => {
+      await page.goto("/parametres/prets");
+      await expect(page.locator("main")).toBeVisible();
+      await sansDefilementHorizontal(page);
+    });
+
+    test("mon compte", async ({ page }) => {
+      await page.goto("/mon-compte");
+      await expect(page.locator("main")).toBeVisible();
+      await sansDefilementHorizontal(page);
+    });
+  });
+
+  test.describe("session administrateur de société", () => {
+    test.use({ storageState: CHEMIN_SESSION_ADMIN });
+
+    test.beforeEach(async ({ page }) => {
+      await page.setViewportSize(VIEWPORT_375);
+    });
+
+    test("paramètres — société", async ({ page }) => {
+      await page.goto("/parametres/societe");
+      await expect(page.locator("main")).toBeVisible();
+      await sansDefilementHorizontal(page);
+    });
+
+    test("paramètres — matériel", async ({ page }) => {
+      await page.goto("/parametres/materiel");
+      await expect(page.locator("main")).toBeVisible();
+      await sansDefilementHorizontal(page);
+    });
+
+    test("paramètres — prestations", async ({ page }) => {
+      await page.goto("/parametres/prestations");
+      await expect(page.locator("main")).toBeVisible();
+      await sansDefilementHorizontal(page);
+    });
   });
 });

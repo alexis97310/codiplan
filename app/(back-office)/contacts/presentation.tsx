@@ -221,9 +221,9 @@ function LigneContact({
     >
       <div className="flex items-start gap-2">
         <Avatar identifiant={contact.id} nom={contact.nom} taille={32} />
-        <div className="min-w-0 flex-1 break-words text-13 font-bold">
+        <div className="min-w-0 flex-1 wrap-anywhere text-13 font-bold">
           <div className="flex flex-wrap items-center gap-2">
-            <span>{contact.nom}</span>
+            <span className="min-w-0 wrap-anywhere">{contact.nom}</span>
             {contact.roles.map((role) => (
               <Badge
                 key={role}

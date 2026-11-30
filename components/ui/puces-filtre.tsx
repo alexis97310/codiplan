@@ -100,7 +100,7 @@ export function PuceMenu({
     return null;
   }
   return (
-    <span className="border-app-bord bg-app-surface-creuse inline-flex items-center gap-1.5 rounded-full border py-1 pr-2 pl-3 text-[12px] font-bold">
+    <span className="border-app-bord bg-app-surface-creuse inline-flex max-w-full min-w-0 items-center gap-1.5 rounded-full border py-1 pr-2 pl-3 text-[12px] font-bold wrap-anywhere">
       {libelle}
       {t("ponctuation.deux_points")}
       {valeur}
@@ -132,7 +132,7 @@ export function ResumeListe({
   complement?: React.ReactNode;
 }>) {
   return (
-    <p className="text-13 font-bold">
+    <p className="text-13 font-bold wrap-anywhere">
       <b className="text-app-encre">{texte}</b>
       <span className="text-app-encre-faible">{complement}</span>
     </p>

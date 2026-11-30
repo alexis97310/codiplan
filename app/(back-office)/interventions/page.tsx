@@ -894,7 +894,7 @@ export default async function PageInterventions({
             <span
               key={puce.cle}
               data-puce={puce.cle}
-              className="border-app-bord bg-app-surface-creuse inline-flex items-center gap-1.5 rounded-full border py-1 pr-2 pl-3 text-[12px] font-bold"
+              className="border-app-bord bg-app-surface-creuse inline-flex max-w-full min-w-0 items-center gap-1.5 rounded-full border py-1 pr-2 pl-3 text-[12px] font-bold wrap-anywhere"
             >
               {puce.libelle}
               <Link
@@ -1503,14 +1503,14 @@ function CarteIntervention({
           {referenceAffichee(ligne)}
         </span>
       </div>
-      <div>
+      <div className="min-w-0 wrap-anywhere">
         {ligne.client.raison_sociale}
         <span className="text-app-encre-faible font-semibold">
           {t("ponctuation.point_median")}
           {ligne.site.libelle}
         </span>
       </div>
-      <div className="text-app-encre-faible text-12 font-bold">
+      <div className="text-app-encre-faible text-12 font-bold min-w-0 wrap-anywhere">
         {objetDuBloc(ligne)}
         {t("ponctuation.point_median")}
         {machinesAffichees(ligne, libellesMachines)}

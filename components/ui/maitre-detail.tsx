@@ -113,8 +113,10 @@ export function RangeeMaitreDetail({
           "bg-app-bleu-fond shadow-[inset_4px_0_0_0_var(--app-marque)]",
       )}
     >
-      <div>
-        <h3 className="mb-[4px] text-[14px] font-bold">{titre}</h3>
+      <div className="min-w-0">
+        <h3 className="mb-[4px] min-w-0 wrap-anywhere text-[14px] font-bold">
+          {titre}
+        </h3>
         {/* `text-app-encre` sur la ligne SÉLECTIONNÉE
             (9L63-ACCESSIBILITE-BUREAU, `color-contrast` sérieux mesuré par
             axe : 4,4:1 sur `bg-app-bleu-fond`, sous le seuil 4,5:1) — AUCUN
@@ -124,7 +126,7 @@ export function RangeeMaitreDetail({
             sélectionnée garde `text-app-encre-faible`, inchangée. */}
         <p
           className={cn(
-            "text-[12px] font-bold",
+            "min-w-0 wrap-anywhere text-[12px] font-bold",
             selectionnee ? "text-app-encre" : "text-app-encre-faible",
           )}
         >
@@ -175,7 +177,7 @@ export function DetailHero({
           <div className="text-app-encre-faible min-w-0 font-mono text-[12px] font-bold">
             {reference}
           </div>
-          <h2 className="mt-[3px] mb-[6px] min-w-0 text-[18px] font-extrabold">
+          <h2 className="mt-[3px] mb-[6px] min-w-0 wrap-anywhere text-[18px] font-extrabold">
             {titre}
           </h2>
           {badge}

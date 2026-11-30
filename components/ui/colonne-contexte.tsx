@@ -17,7 +17,7 @@ export function ColonneContexte({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <div className="flex flex-col gap-4 lg:sticky lg:top-[88px] lg:self-start">
+    <div className="min-w-0 flex flex-col gap-4 lg:sticky lg:top-[88px] lg:self-start">
       {children}
     </div>
   );

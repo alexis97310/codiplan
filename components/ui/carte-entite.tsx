@@ -130,7 +130,7 @@ export function CarteEntite({
   return (
     <article
       className={cn(
-        "bg-app-surface border-app-bord rounded-lg border p-[17px]",
+        "bg-app-surface border-app-bord min-w-0 rounded-lg border p-[17px]",
         href !== undefined &&
           "relative p-4 transition-colors has-[a:hover]:border-app-marque has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-app-marque has-[a:focus-visible]:outline-offset-2",
         className,
@@ -139,7 +139,7 @@ export function CarteEntite({
       <div className="flex items-start justify-between gap-3">
         <h3
           className={cn(
-            "m-0 mb-[4px] text-[15px] font-bold",
+            "m-0 mb-[4px] min-w-0 wrap-anywhere text-[15px] font-bold",
             href !== undefined && "text-[16px] font-extrabold",
           )}
         >
@@ -162,7 +162,7 @@ export function CarteEntite({
         // `LignePleine` accepte déjà pour son propre contenu statique.
         <p
           key={index}
-          className="text-app-encre-faible my-[3px] text-[12px] font-bold"
+          className="text-app-encre-faible my-[3px] wrap-anywhere text-[12px] font-bold"
         >
           {ligne}
         </p>

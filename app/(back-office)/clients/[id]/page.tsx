@@ -652,7 +652,7 @@ export default async function PageClient({
           recopié. VISIBLE quel que soit l'onglet, comme le motif ci-dessus. */}
       <p
         data-aide="destinataire-courriels"
-        className="text-app-encre-faible text-13 font-bold"
+        className="text-app-encre-faible text-13 font-bold wrap-anywhere"
       >
         {libelleDestinataireCourriels(destinataireCourriels)}
       </p>
