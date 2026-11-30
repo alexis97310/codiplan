@@ -94,19 +94,26 @@ export function BandeauSociete({
 }: {
   readonly theme: ThemeSociete;
   readonly repliee?: boolean;
-  /** LE BANDEAU DU TERRAIN, À 320 PX (9L83) — partage sa ligne avec la
-   * déconnexion et l'avatar, eux-mêmes `shrink-0` : `40vw` (mesuré pour
-   * 375 px) ne laisse plus assez de place aux trois ensemble sous 345 px.
-   * Un plafond plus bas, réservé à ce seul appel (`BarreHorizontaleVide`) —
-   * le nom reste de toute façon tronqué par le même `truncate`, jamais
-   * coupé hors de sa boîte. */
+  /** LE BANDEAU DU TERRAIN, À 320 PX (9L83), REPRISE À 375 PX (9L83A) —
+   * partage sa ligne avec la déconnexion et l'avatar, eux-mêmes `shrink-0` :
+   * `40vw` (mesuré pour 375 px, D95/9EZ) ne laisse plus assez de place aux
+   * trois ensemble sous 345 px, d'où le plafond plus bas posé par 9L83.
+   * **Mesuré, pas supposé (9L83A)** : avec un logo déposé (`shrink-0`,
+   * 64 px), `22vw` seul ne suffit même plus à LUI SEUL, dès 375 px — le
+   * logo plus le remplissage et l'écart dépassent déjà ce plafond, et le
+   * nom tombe à une largeur de zéro tout en débordant encore. `22vw` reste
+   * donc le plafond SOUS 345 px (ce que 9L83 a mesuré), et `40vw` redevient
+   * le plafond À PARTIR de 345 px (ce que 9EZ avait mesuré) — jamais les
+   * deux valeurs à la fois pour la même largeur d'écran. Le nom reste de
+   * toute façon tronqué par le même `truncate`, jamais coupé hors de sa
+   * boîte. */
   readonly etroit?: boolean;
 }) {
   return (
     <div
       data-origine-theme={theme.origine}
       className={`bg-societe-primaire text-societe-primaire-encre flex min-w-0 items-center gap-2 rounded-md px-3 py-1.5 min-[901px]:max-w-none ${
-        etroit ? "max-w-[22vw]" : "max-w-[40vw]"
+        etroit ? "max-w-[22vw] min-[345px]:max-w-[40vw]" : "max-w-[40vw]"
       }`}
     >
       {theme.logoEmpreinte === null || repliee ? null : (
