@@ -952,6 +952,65 @@ export default async function PagePlanning({
     chargeParTechnicien.set(charge.technicienId, deja);
   }
 
+  // ── LE CALENDRIER DE CHAQUE TECHNICIEN AFFICHÉ, EN UN SEUL LOT
+  // (PERF, 9L81) ───────────────────────────────────────────────────────────
+  //
+  // 9L69 lisait ce même ensemble en DEUX appels à
+  // `chargerCalendriersDesTechniciens`, chacun dans sa propre transaction et
+  // son propre `cacheAgence` : l'un restreint aux techniciens « sans charge »
+  // (PG-C4-CHARGE, plus bas), l'autre à TOUS les techniciens affichés, pour
+  // la barre de charge du jour de chaque case (9BJA-REPRISE-9BJ, point 4c).
+  // *Le second couvre strictement le premier* — `techniciensSansCharge` est
+  // un sous-ensemble de `cadre.techniciens` — et 9L69 l'avait nommé sans le
+  // faire (passation, « Point 2 »). Mesuré (scénario jetable, 20 techniciens
+  // d'une même agence) : 10 requêtes/2 transactions avant, 5/1 après — la
+  // moitié, parce que `chargerCalendrierAgence` d'une même agence était
+  // rechargé une seconde fois par le second bloc, son cache ne survivant pas
+  // au premier.
+  //
+  // Une seule lecture, pour le sur-ensemble, avant les deux usages : chacun y
+  // puise ensuite sans nouvelle requête.
+  const jourMinuitTechniciens = {
+    du: minuit(fenetreEnJours.du),
+    au: minuit(fenetreEnJours.au),
+  };
+  const calendrierDuTechnicien = new Map<string, Calendrier | null>();
+  if (contexte.societeId !== null) {
+    const societeId = contexte.societeId;
+    await avecContexteApplicatif(contexte, async (tx) => {
+      const cacheAgence: CacheCalendrierAgence = new Map();
+      // PAR LOT (PERF, 9L69) : les calendriers de TOUS les techniciens
+      // affichés sont lus en deux requêtes au total (technicien, exception),
+      // plutôt que deux par technicien — `cacheAgence` reste correct, pour la
+      // même raison qu'avant (9ID-PERFORMANCES, point 3) : le calendrier
+      // d'agence ne dépend que de l'agence et de la fenêtre, jamais du
+      // technicien qui le déclenche.
+      const calendriers = await chargerCalendriersDesTechniciens(
+        tx,
+        {
+          societeId,
+          utilisateurIds: cadre.techniciens.map((t) => t.utilisateur_id),
+          fenetre: jourMinuitTechniciens,
+        },
+        cacheAgence,
+      );
+      for (const technicien of cadre.techniciens) {
+        const calendrier =
+          calendriers.get(technicien.utilisateur_id) ??
+          (await chargerCalendrierAgence(
+            tx,
+            {
+              societeId,
+              agenceId: technicien.agence_id,
+              fenetre: jourMinuitTechniciens,
+            },
+            cacheAgence,
+          ));
+        calendrierDuTechnicien.set(technicien.utilisateur_id, calendrier);
+      }
+    });
+  }
+
   // ── LE TECHNICIEN ACTIF SANS AUCUNE INTERVENTION CETTE SEMAINE, 0 % COMPRIS
   // (PG-C4-CHARGE) ─────────────────────────────────────────────────────────
   //
@@ -967,145 +1026,66 @@ export default async function PagePlanning({
   // **CE BLOC N'EST PAS UNE SECONDE FORMULE** — territoire de ce ticket : ni
   // `lib/interventions/occupation.ts` ni `lib/interventions/statistiques.ts`.
   // Il appelle EXACTEMENT les fonctions que `occupationsDuPlanning` appelle
-  // pour calculer le dénominateur d'un groupe (`chargerCalendrierDuTechnicien`,
-  // son repli `chargerCalendrierAgence`, `minutesOuvrees`, `periodesBloquees`),
-  // puis compose le résultat avec `occupationTechnicien`, la même fonction
-  // pure — jamais une réécriture indépendante qui pourrait diverger en
-  // silence (§9, 01/09). `charges` et le panneau de charge (`<Statistiques>`
-  // plus bas) NE VOIENT PAS ces entrées : elles n'existent que dans CETTE
-  // carte, pour la colonne compacte — le panneau reste la mesure officielle,
-  // dérivée des seules interventions réelles.
+  // pour calculer le dénominateur d'un groupe (`minutesOuvrees`,
+  // `periodesBloquees`), sur le calendrier déjà chargé ci-dessus
+  // (`calendrierDuTechnicien`, 9L81 : plus aucune requête ici), puis compose
+  // le résultat avec `occupationTechnicien`, la même fonction pure — jamais
+  // une réécriture indépendante qui pourrait diverger en silence (§9, 01/09).
+  // `charges` et le panneau de charge (`<Statistiques>` plus bas) NE VOIENT
+  // PAS ces entrées : elles n'existent que dans CETTE carte, pour la colonne
+  // compacte — le panneau reste la mesure officielle, dérivée des seules
+  // interventions réelles.
   const techniciensSansCharge = cadre.techniciens.filter(
     (technicien) => !chargeParTechnicien.has(technicien.utilisateur_id),
   );
-  if (techniciensSansCharge.length > 0 && contexte.societeId !== null) {
-    const societeId = contexte.societeId;
-    const jourMinuit = {
-      du: minuit(fenetreEnJours.du),
-      au: minuit(fenetreEnJours.au),
-    };
+  if (techniciensSansCharge.length > 0) {
     const libelleAgence = new Map(
       cadre.detaillees.map(({ agence }) => [agence.id, agence.libelle]),
     );
-    await avecContexteApplicatif(contexte, async (tx) => {
-      const cacheAgence: CacheCalendrierAgence = new Map();
-      // PAR LOT (PERF, 9L69) : les calendriers de TOUS les techniciens sans
-      // charge sont lus en deux requêtes au total (technicien, exception),
-      // plutôt que deux par technicien — `cacheAgence` reste correct, pour la
-      // même raison qu'avant (9ID-PERFORMANCES, point 3) : le calendrier
-      // d'agence ne dépend que de l'agence et de la fenêtre, jamais du
-      // technicien qui le déclenche.
-      const calendriers = await chargerCalendriersDesTechniciens(
-        tx,
-        {
-          societeId,
-          utilisateurIds: techniciensSansCharge.map((t) => t.utilisateur_id),
-          fenetre: jourMinuit,
-        },
-        cacheAgence,
-      );
-      for (const technicien of techniciensSansCharge) {
-        const calendrier =
-          calendriers.get(technicien.utilisateur_id) ??
-          (await chargerCalendrierAgence(
-            tx,
-            {
-              societeId,
-              agenceId: technicien.agence_id,
-              fenetre: jourMinuit,
-            },
-            cacheAgence,
-          ));
-        const debut =
-          calendrier === null
-            ? null
-            : versInstant(jourMinuit.du, calendrier.fuseau);
-        const fin =
-          calendrier === null
-            ? null
-            : versInstant(jourMinuit.au, calendrier.fuseau);
-        const brut =
-          calendrier === null || debut === null || fin === null
-            ? 0
-            : minutesOuvrees(calendrier, debut, fin);
-        const absentes =
-          calendrier === null || debut === null || fin === null
-            ? 0
-            : periodesBloquees(
-                absences,
-                technicien.utilisateur_id,
-                { du: debut, au: fin },
-                calendrier.fuseau,
-              ).reduce(
-                (total, periode) =>
-                  total + minutesOuvrees(calendrier, periode.du, periode.au),
-                0,
-              );
-        const ouvrables = Math.max(0, brut - absentes);
-        chargeParTechnicien.set(technicien.utilisateur_id, [
-          {
-            technicienId: technicien.utilisateur_id,
-            agenceId: technicien.agence_id,
-            agenceLibelle:
-              libelleAgence.get(technicien.agence_id) ?? technicien.agence_id,
-            occupation: occupationTechnicien(
+    for (const technicien of techniciensSansCharge) {
+      const calendrier =
+        calendrierDuTechnicien.get(technicien.utilisateur_id) ?? null;
+      const debut =
+        calendrier === null
+          ? null
+          : versInstant(jourMinuitTechniciens.du, calendrier.fuseau);
+      const fin =
+        calendrier === null
+          ? null
+          : versInstant(jourMinuitTechniciens.au, calendrier.fuseau);
+      const brut =
+        calendrier === null || debut === null || fin === null
+          ? 0
+          : minutesOuvrees(calendrier, debut, fin);
+      const absentes =
+        calendrier === null || debut === null || fin === null
+          ? 0
+          : periodesBloquees(
+              absences,
               technicien.utilisateur_id,
-              [],
-              ouvrables,
-              SANS_TRAJET,
-            ),
-          },
-        ]);
-      }
-    });
-  }
-
-  // ── LE CALENDRIER DE CHAQUE TECHNICIEN AFFICHÉ, POUR LA BARRE DE CHARGE DU
-  // JOUR DANS CHAQUE CASE (9BJA-REPRISE-9BJ, point 4c — PG-C4-CHARGE point 2,
-  // que 9BJ n'avait pas fait, hors territoire de `lib/interventions/
-  // occupation.ts` et `lib/interventions/statistiques.ts`) ──────────────────
-  //
-  // **TOUS** les techniciens de la grille, pas seulement ceux « sans charge »
-  // du bloc ci-dessus : `VueSemaine` calcule ensuite, PUREMENT et SANS
-  // NOUVELLE REQUÊTE, le taux du jour de chaque case — `minutesOuvrees` est
-  // une fonction pure une fois le calendrier chargé (`carte.ts`,
-  // `barreChargeDuJour`). Ce bloc appelle EXACTEMENT les mêmes fonctions que
-  // le bloc précédent pour charger un calendrier, jamais une troisième
-  // écriture (§9, 01/09).
-  const calendrierDuTechnicien = new Map<string, Calendrier | null>();
-  if (contexte.societeId !== null) {
-    const societeId = contexte.societeId;
-    const jourMinuit = {
-      du: minuit(fenetreEnJours.du),
-      au: minuit(fenetreEnJours.au),
-    };
-    await avecContexteApplicatif(contexte, async (tx) => {
-      const cacheAgence: CacheCalendrierAgence = new Map();
-      // PAR LOT (PERF, 9L69) — même raisonnement que le bloc précédent.
-      const calendriers = await chargerCalendriersDesTechniciens(
-        tx,
+              { du: debut, au: fin },
+              calendrier.fuseau,
+            ).reduce(
+              (total, periode) =>
+                total + minutesOuvrees(calendrier, periode.du, periode.au),
+              0,
+            );
+      const ouvrables = Math.max(0, brut - absentes);
+      chargeParTechnicien.set(technicien.utilisateur_id, [
         {
-          societeId,
-          utilisateurIds: cadre.techniciens.map((t) => t.utilisateur_id),
-          fenetre: jourMinuit,
+          technicienId: technicien.utilisateur_id,
+          agenceId: technicien.agence_id,
+          agenceLibelle:
+            libelleAgence.get(technicien.agence_id) ?? technicien.agence_id,
+          occupation: occupationTechnicien(
+            technicien.utilisateur_id,
+            [],
+            ouvrables,
+            SANS_TRAJET,
+          ),
         },
-        cacheAgence,
-      );
-      for (const technicien of cadre.techniciens) {
-        const calendrier =
-          calendriers.get(technicien.utilisateur_id) ??
-          (await chargerCalendrierAgence(
-            tx,
-            {
-              societeId,
-              agenceId: technicien.agence_id,
-              fenetre: jourMinuit,
-            },
-            cacheAgence,
-          ));
-        calendrierDuTechnicien.set(technicien.utilisateur_id, calendrier);
-      }
-    });
+      ]);
+    }
   }
 
   // LE FUSEAU EST CELUI DE L'AGENCE, et la société n'est que le repli — c'est
