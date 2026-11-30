@@ -35,7 +35,7 @@ export type SectionFeuilleDeRoute = {
 };
 
 /** La date affichée en sous-titre de la page. */
-export const DATE_ETAT_FEUILLE_DE_ROUTE = "29/11/2026";
+export const DATE_ETAT_FEUILLE_DE_ROUTE = "30/11/2026";
 
 export const SECTIONS_FEUILLE_DE_ROUTE: readonly SectionFeuilleDeRoute[] = [
   {
@@ -110,6 +110,11 @@ export const SECTIONS_FEUILLE_DE_ROUTE: readonly SectionFeuilleDeRoute[] = [
   {
     titre: "Livré depuis le 31/10",
     elements: [
+      {
+        statut: "livre",
+        titre:
+          "Accessibilité du module de prêt mesurée automatiquement (axe) à 375 et 1280 px (Parc de prêt, bloc « Prêt » d'une intervention, carte « Prêts en retard » du tableau de bord) et de la page « introuvable » des trois espaces : aucun défaut, quelle que soit la gravité — (9L82).",
+      },
       {
         statut: "livre",
         titre:
