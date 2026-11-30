@@ -116,7 +116,7 @@ En cas de divergence entre documents, l'ordre est celui que le noyau fixe :
 
 Les choix techniques structurants sont consignés dans [`docs/decisions/`](docs/decisions/).
 
-La mise en ligne — variables d'environnement, secrets, ce que l'hébergeur doit savoir, et ce qui est risqué à exposer en l'état — est décrite dans [`docs/mise-en-ligne.md`](docs/mise-en-ligne.md).
+La mise en ligne — variables d'environnement, secrets, ce que l'hébergeur doit savoir, et ce qui est risqué à exposer en l'état — est décrite dans [`docs/mise-en-ligne.md`](docs/mise-en-ligne.md). Publier un commit de plus sur une installation qui existe déjà — migrer, déployer, vérifier, et le retour arrière — est décrit dans [`docs/exploitation/mise-en-production.md`](docs/exploitation/mise-en-production.md).
 
 ## Démarrer
 
