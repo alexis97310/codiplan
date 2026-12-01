@@ -12,6 +12,7 @@ import { fr } from "@/lib/i18n";
 
 import { urlAdministration } from "./setup/base";
 import { reperesDeLaScene } from "./setup/reperes";
+import { choisirResultatParTexte } from "./setup/selecteur-recherche";
 import { COMPTE_ADMIN_SOCIETE_EPREUVE, SCENE } from "./setup/scene";
 import { ouvrirLaSessionSensible, ouvrirUneSession } from "./setup/session";
 
@@ -195,6 +196,59 @@ test.describe("à 375 px, session administrateur de société", () => {
 
   test("paramètres — prestations", async ({ page }) => {
     await page.goto("/parametres/prestations");
+    await expect(page.locator("main")).toBeVisible();
+    await sansDefilementHorizontal(page);
+  });
+
+  // 9L89R-BUREAU-375-FORMULAIRES-ET-PARAMETRES — les huit onglets du hub de
+  // paramétrage qu'aucun lot n'avait encore mesurés à 375 px (voir
+  // `lib/navigation/portes-parametrage.ts` pour le catalogue complet : seuls
+  // société, matériel, prestations et parc de prêt l'avaient été jusqu'ici).
+
+  test("paramètres — tarifs", async ({ page }) => {
+    await page.goto("/parametres/tarifs");
+    await expect(page.locator("main")).toBeVisible();
+    await sansDefilementHorizontal(page);
+  });
+
+  test("paramètres — trajets", async ({ page }) => {
+    await page.goto("/parametres/trajets");
+    await expect(page.locator("main")).toBeVisible();
+    await sansDefilementHorizontal(page);
+  });
+
+  test("paramètres — agences", async ({ page }) => {
+    await page.goto("/parametres/agences");
+    await expect(page.locator("main")).toBeVisible();
+    await sansDefilementHorizontal(page);
+  });
+
+  test("paramètres — équipe", async ({ page }) => {
+    await page.goto("/parametres/equipe");
+    await expect(page.locator("main")).toBeVisible();
+    await sansDefilementHorizontal(page);
+  });
+
+  test("paramètres — habilitations", async ({ page }) => {
+    await page.goto("/parametres/habilitations");
+    await expect(page.locator("main")).toBeVisible();
+    await sansDefilementHorizontal(page);
+  });
+
+  test("paramètres — checklists", async ({ page }) => {
+    await page.goto("/parametres/checklists");
+    await expect(page.locator("main")).toBeVisible();
+    await sansDefilementHorizontal(page);
+  });
+
+  test("imports", async ({ page }) => {
+    await page.goto("/imports");
+    await expect(page.locator("main")).toBeVisible();
+    await sansDefilementHorizontal(page);
+  });
+
+  test("paramètres — données à compléter", async ({ page }) => {
+    await page.goto("/parametres/donnees");
     await expect(page.locator("main")).toBeVisible();
     await sansDefilementHorizontal(page);
   });
@@ -501,6 +555,30 @@ test.describe("à 375 px, libellés longs sans espace", () => {
       await sansDefilementHorizontal(page);
     });
 
+    // 9L89R-BUREAU-375-FORMULAIRES-ET-PARAMETRES — le volet VIDE ci-dessus ne
+    // révèle ni le `<select>` machine ni « État de la machine » : seul un
+    // volet REMPLI les affiche. Le client de la scène n'a qu'un seul site
+    // (`LIBELLE_SITE_LONG`), qui se présélectionne donc seul (même règle que
+    // `tests/e2e/9edz-nouvelle-demande.spec.ts`).
+    test("nouvelle demande — remplie", async ({ page }) => {
+      await page.goto("/demandes?nouvelle=1");
+      const volet = page.getByRole("dialog");
+      await expect(volet).toBeVisible();
+      await choisirResultatParTexte(
+        volet,
+        "client_id",
+        RAISON_SOCIALE_LONGUE,
+        RAISON_SOCIALE_LONGUE,
+      );
+      const selectMachine = volet.locator('select[name="machine_id"]');
+      await expect(selectMachine).toBeEnabled();
+      await selectMachine.selectOption(sceneLongue.machineId);
+      await volet
+        .locator('textarea[name="description"]')
+        .fill(DESCRIPTION_DEMANDE_LONGUE);
+      await sansDefilementHorizontal(page);
+    });
+
     test("demande — fiche", async ({ page }) => {
       await page.goto(`/demandes/${sceneLongue.demandeId}`);
       await expect(page.locator("main")).toBeVisible();
@@ -521,6 +599,32 @@ test.describe("à 375 px, libellés longs sans espace", () => {
       await sansDefilementHorizontal(page);
     });
 
+    test("clients — fiche, modification", async ({ page }) => {
+      await page.goto(`/clients/${sceneLongue.clientId}?onglet=identite`);
+      await expect(page.locator("main")).toBeVisible();
+      await sansDefilementHorizontal(page);
+    });
+
+    // Le formulaire est révélé par un `<details>` natif (`contacts/
+    // presentation.tsx`), jamais affiché d'emblée.
+    test("clients — fiche, modification d'un contact", async ({ page }) => {
+      await page.goto(
+        `/clients/${sceneLongue.clientId}?onglet=interlocuteurs`,
+      );
+      const ligne = page
+        .locator('[data-bloc="contacts-client"] li')
+        .filter({ hasText: NOM_CONTACT_LONG });
+      await expect(ligne).toBeVisible();
+      await ligne.locator("summary").click();
+      await sansDefilementHorizontal(page);
+    });
+
+    test("sites — fiche, modification", async ({ page }) => {
+      await page.goto(`/sites/${sceneLongue.siteId}?edition=site`);
+      await expect(page.locator("main")).toBeVisible();
+      await sansDefilementHorizontal(page);
+    });
+
     test("parc — liste", async ({ page }) => {
       await page.goto(`/parc?client=${sceneLongue.clientId}`);
       await expect(page.locator('[data-bloc="maitre-detail"]')).toBeVisible();
@@ -529,6 +633,12 @@ test.describe("à 375 px, libellés longs sans espace", () => {
 
     test("parc — fiche", async ({ page }) => {
       await page.goto(`/parc/${sceneLongue.machineId}`);
+      await expect(page.locator("main")).toBeVisible();
+      await sansDefilementHorizontal(page);
+    });
+
+    test("parc — fiche, modification", async ({ page }) => {
+      await page.goto(`/parc/${sceneLongue.machineId}/modifier`);
       await expect(page.locator("main")).toBeVisible();
       await sansDefilementHorizontal(page);
     });
