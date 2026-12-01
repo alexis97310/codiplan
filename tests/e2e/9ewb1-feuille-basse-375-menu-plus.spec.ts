@@ -1,4 +1,6 @@
-import { mkdirSync } from "node:fs";
+import { randomUUID } from "node:crypto";
+import { mkdirSync, unlinkSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { PrismaClient } from "@prisma/client";
@@ -40,8 +42,17 @@ import { ouvrirUneSession } from "./setup/session";
  * ajoutée au semis. Le jour choisi pour la fiche, +238 depuis le lundi de la
  * semaine courante, est à l'écart de tous les décalages déjà pris par les
  * fichiers voisins (7, 14, 70, 71, 77, 84, 91, 92, 140, 147, 168, 210, 224).
+ *
+ * UNE SEULE CONNEXION POUR TOUT LE FICHIER (9L88R, motif 9L79) — une seule
+ * identité, dix-huit épreuves ; chacune rouvrait sa propre session.
  */
 test.describe.configure({ mode: "serial" });
+
+const CHEMIN_SESSION = join(
+  tmpdir(),
+  `e2e-session-9ewb1-${randomUUID()}.json`,
+);
+test.use({ storageState: CHEMIN_SESSION });
 
 const CLIENT_ID = uuidv7();
 const SITE_ID = uuidv7();
@@ -71,7 +82,7 @@ function admin(): PrismaClient {
   });
 }
 
-test.beforeAll(async () => {
+test.beforeAll(async ({ browser }) => {
   const reperes = await reperesDeLaScene();
   const jour = jourSuivant(reperes.lundi, 238);
   const dateSurveyee = new Date(Date.UTC(jour.annee, jour.mois - 1, jour.jour));
@@ -242,9 +253,18 @@ test.beforeAll(async () => {
   } finally {
     await client.$disconnect();
   }
+
+  const contexte = await browser.newContext({
+    storageState: { cookies: [], origins: [] },
+  });
+  const page = await contexte.newPage();
+  await ouvrirUneSession(page);
+  await contexte.storageState({ path: CHEMIN_SESSION });
+  await contexte.close();
 });
 
 test.afterAll(async () => {
+  unlinkSync(CHEMIN_SESSION);
   const client = admin();
   try {
     await client.$executeRawUnsafe(
@@ -263,10 +283,6 @@ test.afterAll(async () => {
   } finally {
     await client.$disconnect();
   }
-});
-
-test.beforeEach(async ({ page }) => {
-  await ouvrirUneSession(page);
 });
 
 const DOSSIER_CAPTURES = join(

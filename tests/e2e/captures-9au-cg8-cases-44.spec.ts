@@ -1,4 +1,6 @@
-import { mkdirSync } from "node:fs";
+import { randomUUID } from "node:crypto";
+import { mkdirSync, unlinkSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { expect, type Page, test } from "@playwright/test";
@@ -26,11 +28,30 @@ import { ouvrirLaSessionSensible } from "./setup/session";
  * un identifiant dynamique dans leur chemin — l'agence et le forfait à
  * modifier —, découvert sur la liste plutôt qu'écrit en dur : un identifiant
  * figé serait juste le jour de sa rédaction et périmé au semis suivant.
+ *
+ * UNE SEULE CONNEXION POUR TOUT LE FICHIER (9L88R, motif 9L79).
  */
 test.describe.configure({ mode: "serial" });
 
 const DOSSIER = process.env.CAPTURES_9AU ?? "";
 const FASE = process.env.CAPTURES_9AU_FASE ?? "";
+
+const CHEMIN_SESSION = join(tmpdir(), `e2e-session-9au-${randomUUID()}.json`);
+test.use({ storageState: CHEMIN_SESSION });
+
+test.beforeAll(async ({ browser }) => {
+  const contexte = await browser.newContext({
+    storageState: { cookies: [], origins: [] },
+  });
+  const page = await contexte.newPage();
+  await ouvrirLaSessionSensible(page, COMPTE_ADMIN_SOCIETE_EPREUVE);
+  await contexte.storageState({ path: CHEMIN_SESSION });
+  await contexte.close();
+});
+
+test.afterAll(() => {
+  unlinkSync(CHEMIN_SESSION);
+});
 
 async function capturer(page: Page, ecran: string, largeur: number) {
   if (DOSSIER === "" || FASE === "") return;
@@ -122,7 +143,6 @@ for (const largeur of [1280, 375] as const) {
   for (const ecran of ECRANS) {
     test(`capture — ${ecran.nom} à ${largeur}px`, async ({ page }) => {
       await page.setViewportSize({ width: largeur, height: 1200 });
-      await ouvrirLaSessionSensible(page, COMPTE_ADMIN_SOCIETE_EPREUVE);
       await page.goto(ecran.chemin);
       await expect(page.locator("main")).toBeVisible();
       if (ecran.preparer !== undefined) {

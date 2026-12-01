@@ -1,4 +1,6 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { randomUUID } from "node:crypto";
+import { mkdirSync, unlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import AxeBuilder from "@axe-core/playwright";
@@ -24,6 +26,10 @@ import { ouvrirLaSessionSensible } from "./setup/session";
  * deux connexions concurrentes sur la même identité risqueraient un code
  * déjà consommé. C'est aussi, dans ce dépôt, le SEUL compte qui ouvre
  * CHAQUE écran de cette liste (accès complet, y compris Paramètres).
+ *
+ * UNE SEULE CONNEXION POUR TOUT LE FICHIER (9L88R, motif 9L79) — une seule
+ * identité, onze épreuves ; chacune rouvrait sa propre session (avec son
+ * second facteur).
  */
 test.describe.configure({ mode: "serial" });
 
@@ -31,6 +37,9 @@ const DOSSIER_LOT = join(
   process.cwd(),
   "docs/propositions/9L63-ACCESSIBILITE-BUREAU",
 );
+
+const CHEMIN_SESSION = join(tmpdir(), `e2e-session-9l63-${randomUUID()}.json`);
+test.use({ storageState: CHEMIN_SESSION });
 
 type EntreeReleve = {
   readonly ecran: string;
@@ -113,7 +122,7 @@ let prisma: PrismaClient;
 let clientId: string;
 let machineId: string;
 
-test.beforeAll(async () => {
+test.beforeAll(async ({ browser }) => {
   prisma = admin();
   const societe = await prisma.societe.findFirstOrThrow({
     where: { code: "CODIMA-NC" },
@@ -136,10 +145,19 @@ test.beforeAll(async () => {
       select: { id: true },
     })
   ).id;
+
+  const contexte = await browser.newContext({
+    storageState: { cookies: [], origins: [] },
+  });
+  const page = await contexte.newPage();
+  await ouvrirLaSessionSensible(page, COMPTE_ADMIN_SOCIETE_EPREUVE);
+  await contexte.storageState({ path: CHEMIN_SESSION });
+  await contexte.close();
 });
 
 test.afterAll(async () => {
   await prisma.$disconnect();
+  unlinkSync(CHEMIN_SESSION);
 });
 
 test.beforeEach(async ({ page }) => {
@@ -147,7 +165,6 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("1280 px — Planning", async ({ page }) => {
-  await ouvrirLaSessionSensible(page, COMPTE_ADMIN_SOCIETE_EPREUVE);
   await page.goto("/planning");
   await expect(
     page.getByRole("heading", { level: 1, name: fr["planning.titre"] }),
@@ -156,7 +173,6 @@ test("1280 px — Planning", async ({ page }) => {
 });
 
 test("1280 px — Interventions (liste)", async ({ page }) => {
-  await ouvrirLaSessionSensible(page, COMPTE_ADMIN_SOCIETE_EPREUVE);
   await page.goto("/interventions");
   await expect(
     page.getByRole("heading", { level: 1, name: fr["interventions.titre"] }),
@@ -165,14 +181,12 @@ test("1280 px — Interventions (liste)", async ({ page }) => {
 });
 
 test("1280 px — fiche intervention", async ({ page }) => {
-  await ouvrirLaSessionSensible(page, COMPTE_ADMIN_SOCIETE_EPREUVE);
   await page.goto(`/interventions/${SCENE.obstacle}`);
   await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
   await auditerEcran(page, "fiche intervention");
 });
 
 test("1280 px — nouvelle demande (volet)", async ({ page }) => {
-  await ouvrirLaSessionSensible(page, COMPTE_ADMIN_SOCIETE_EPREUVE);
   await page.goto("/demandes?nouvelle=1");
   const volet = page.getByRole("dialog");
   await expect(volet).toBeVisible();
@@ -180,7 +194,6 @@ test("1280 px — nouvelle demande (volet)", async ({ page }) => {
 });
 
 test("1280 px — Clients (liste)", async ({ page }) => {
-  await ouvrirLaSessionSensible(page, COMPTE_ADMIN_SOCIETE_EPREUVE);
   await page.goto("/clients");
   await expect(
     page.getByRole("heading", { level: 1, name: fr["client.titre"] }),
@@ -189,14 +202,12 @@ test("1280 px — Clients (liste)", async ({ page }) => {
 });
 
 test("1280 px — fiche client", async ({ page }) => {
-  await ouvrirLaSessionSensible(page, COMPTE_ADMIN_SOCIETE_EPREUVE);
   await page.goto(`/clients/${clientId}`);
   await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
   await auditerEcran(page, "fiche client");
 });
 
 test("1280 px — Parc (liste)", async ({ page }) => {
-  await ouvrirLaSessionSensible(page, COMPTE_ADMIN_SOCIETE_EPREUVE);
   await page.goto("/parc");
   await expect(
     page.getByRole("heading", { level: 1, name: fr["parc.titre"] }),
@@ -205,14 +216,12 @@ test("1280 px — Parc (liste)", async ({ page }) => {
 });
 
 test("1280 px — fiche machine", async ({ page }) => {
-  await ouvrirLaSessionSensible(page, COMPTE_ADMIN_SOCIETE_EPREUVE);
   await page.goto(`/parc/${machineId}`);
   await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
   await auditerEcran(page, "fiche machine");
 });
 
 test("1280 px — Tableau de bord", async ({ page }) => {
-  await ouvrirLaSessionSensible(page, COMPTE_ADMIN_SOCIETE_EPREUVE);
   await page.goto("/tableau-de-bord");
   await expect(
     page.getByRole("heading", {
@@ -224,7 +233,6 @@ test("1280 px — Tableau de bord", async ({ page }) => {
 });
 
 test("1280 px — Paramètres › Société", async ({ page }) => {
-  await ouvrirLaSessionSensible(page, COMPTE_ADMIN_SOCIETE_EPREUVE);
   await page.goto("/parametres/societe");
   await expect(
     page.getByRole("heading", { level: 1, name: fr["societe.logo_titre"] }),
@@ -233,7 +241,6 @@ test("1280 px — Paramètres › Société", async ({ page }) => {
 });
 
 test("1280 px — Paramètres › Matériel", async ({ page }) => {
-  await ouvrirLaSessionSensible(page, COMPTE_ADMIN_SOCIETE_EPREUVE);
   await page.goto("/parametres/materiel");
   await expect(
     page.getByRole("heading", { level: 1, name: fr["materiel.titre"] }),
@@ -242,7 +249,6 @@ test("1280 px — Paramètres › Matériel", async ({ page }) => {
 });
 
 test("1280 px — Mon compte", async ({ page }) => {
-  await ouvrirLaSessionSensible(page, COMPTE_ADMIN_SOCIETE_EPREUVE);
   await page.goto("/mon-compte");
   await expect(
     page.getByRole("heading", { level: 1, name: fr["mon_compte.titre"] }),

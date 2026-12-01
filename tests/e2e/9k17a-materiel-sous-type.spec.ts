@@ -1,4 +1,6 @@
-import { mkdirSync } from "node:fs";
+import { randomUUID } from "node:crypto";
+import { mkdirSync, unlinkSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { PrismaClient } from "@prisma/client";
@@ -20,6 +22,10 @@ import { ouvrirLaSessionSensible } from "./setup/session";
  * en `afterAll`. Le sous-type et le modèle créés PAR les tests eux-mêmes
  * (volet « Ajouter ») sont retrouvés par leur code et effacés au même
  * endroit.
+ *
+ * UNE SEULE CONNEXION POUR TOUT LE FICHIER (9L88R, motif 9L79) — une seule
+ * identité, quatre épreuves ; chacune rouvrait sa propre session (avec son
+ * second facteur).
  */
 test.describe.configure({ mode: "serial" });
 
@@ -28,6 +34,9 @@ function admin(): PrismaClient {
     datasources: { db: { url: urlAdministration() } },
   });
 }
+
+const CHEMIN_SESSION = join(tmpdir(), `e2e-session-9k17a-${randomUUID()}.json`);
+test.use({ storageState: CHEMIN_SESSION });
 
 const DOSSIER = join(
   process.cwd(),
@@ -51,7 +60,7 @@ const LIBELLE_SOUS_TYPE_MODIFIE = "9K17A-SousTypeModifie";
 const MARQUE_MODELE = "9K17A-Marque";
 const REFERENCE_MODELE = "9K17A-Ref1";
 
-test.beforeAll(async () => {
+test.beforeAll(async ({ browser }) => {
   const client = admin();
   try {
     const societe = await client.societe.findFirstOrThrow({
@@ -70,9 +79,18 @@ test.beforeAll(async () => {
   } finally {
     await client.$disconnect();
   }
+
+  const contexte = await browser.newContext({
+    storageState: { cookies: [], origins: [] },
+  });
+  const page = await contexte.newPage();
+  await ouvrirLaSessionSensible(page, COMPTE_ADMIN_SOCIETE_EPREUVE);
+  await contexte.storageState({ path: CHEMIN_SESSION });
+  await contexte.close();
 });
 
 test.afterAll(async () => {
+  unlinkSync(CHEMIN_SESSION);
   const client = admin();
   try {
     await client.modeleMateriel.deleteMany({
@@ -87,14 +105,9 @@ test.afterAll(async () => {
   }
 });
 
-async function connexionAdmin(page: Page): Promise<void> {
-  await ouvrirLaSessionSensible(page, COMPTE_ADMIN_SOCIETE_EPREUVE);
-}
-
 test("l'onglet « Sous-types » existe, troisième après Familles et Modèles", async ({
   page,
 }) => {
-  await connexionAdmin(page);
   await page.goto("/parametres/materiel");
 
   const nav = page.locator('nav[data-nav="materiel"]');
@@ -112,7 +125,6 @@ test("l'onglet « Sous-types » existe, troisième après Familles et Modèles",
 test("« Ajouter un sous-type », puis « Modifier » depuis le volet, valeur relue en base", async ({
   page,
 }) => {
-  await connexionAdmin(page);
   await page.goto("/parametres/materiel?onglet=sous-types");
 
   await page
@@ -169,7 +181,6 @@ test("« Ajouter un sous-type », puis « Modifier » depuis le volet, valeur re
 test("un modèle choisit le sous-type créé plus haut — relu en base sur la fiche", async ({
   page,
 }) => {
-  await connexionAdmin(page);
   await page.goto("/parametres/materiel?onglet=modeles");
 
   await page.getByRole("link", { name: fr["materiel.creer_modele"] }).click();
@@ -213,7 +224,6 @@ test("un modèle choisit le sous-type créé plus haut — relu en base sur la f
 test("captures — Paramètres › Matériel (onglet Sous-types) et la fiche d'un modèle, à 1280 et 375 px", async ({
   page,
 }) => {
-  await connexionAdmin(page);
 
   await page.setViewportSize({ width: 1280, height: 1200 });
   await page.goto("/parametres/materiel?onglet=sous-types");

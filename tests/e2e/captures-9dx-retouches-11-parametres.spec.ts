@@ -1,4 +1,6 @@
-import { mkdirSync } from "node:fs";
+import { randomUUID } from "node:crypto";
+import { mkdirSync, unlinkSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { PrismaClient } from "@prisma/client";
@@ -40,6 +42,11 @@ import { ouvrirLaSessionSensible, ouvrirUneSession } from "./setup/session";
  * un worktree temporaire posé sur `9a2f6ed` (avant D153 et avant A1 de ce
  * lot), une fois sur le code livré — recette de
  * `docs/propositions/.../captures-avant-apres` (voir mémoire de session).
+ *
+ * UNE SEULE CONNEXION PAR IDENTITÉ POUR TOUT LE FICHIER (9L88R, motif
+ * 9L79) — deux identités, vingt-quatre épreuves ; chacune rouvrait sa
+ * propre session. Capturées une fois chacune ci-dessous, réutilisées via
+ * `test.use` par `describe`.
  */
 test.describe.configure({ mode: "serial" });
 
@@ -65,7 +72,16 @@ function urlApplicative(): string {
 
 let utilisateurDirectionId = "";
 
-test.beforeAll(async () => {
+const CHEMIN_SESSION_DIRECTION = join(
+  tmpdir(),
+  `e2e-session-9dx-direction-${randomUUID()}.json`,
+);
+const CHEMIN_SESSION_ADV = join(
+  tmpdir(),
+  `e2e-session-9dx-adv-${randomUUID()}.json`,
+);
+
+test.beforeAll(async ({ browser }) => {
   const reperes = await reperesDeLaScene();
   const applicatif = new PrismaClient({
     datasources: { db: { url: urlApplicative() } },
@@ -99,9 +115,29 @@ test.beforeAll(async () => {
   } finally {
     await applicatif.$disconnect();
   }
+
+  // `storageState` explicite et VIDE — sinon ces contextes hériteraient du
+  // `test.use({ storageState })` posé par `describe`, ci-dessous.
+  const contexteDirection = await browser.newContext({
+    storageState: { cookies: [], origins: [] },
+  });
+  const pageDirection = await contexteDirection.newPage();
+  await ouvrirLaSessionSensible(pageDirection, EMAIL_DIRECTION);
+  await contexteDirection.storageState({ path: CHEMIN_SESSION_DIRECTION });
+  await contexteDirection.close();
+
+  const contexteAdv = await browser.newContext({
+    storageState: { cookies: [], origins: [] },
+  });
+  const pageAdv = await contexteAdv.newPage();
+  await ouvrirUneSession(pageAdv);
+  await contexteAdv.storageState({ path: CHEMIN_SESSION_ADV });
+  await contexteAdv.close();
 });
 
 test.afterAll(async () => {
+  unlinkSync(CHEMIN_SESSION_DIRECTION);
+  unlinkSync(CHEMIN_SESSION_ADV);
   if (utilisateurDirectionId === "") return;
   const client = admin();
   try {
@@ -130,10 +166,6 @@ async function capturer(
   });
 }
 
-async function ouvrirSessionDirection(page: Page): Promise<void> {
-  await ouvrirLaSessionSensible(page, EMAIL_DIRECTION);
-}
-
 const ECRANS: ReadonlyArray<{
   readonly slug: string;
   readonly chemin: string;
@@ -146,26 +178,36 @@ const ECRANS: ReadonlyArray<{
   { slug: "agences", chemin: "/parametres/agences" },
 ];
 
-for (const largeur of [1280, 375] as const) {
-  for (const ecran of ECRANS) {
-    test(`capture — ${ecran.slug} vu par la direction, à ${largeur}px`, async ({
-      page,
-    }) => {
-      await page.setViewportSize({ width: largeur, height: 1200 });
-      await ouvrirSessionDirection(page);
-      await page.goto(ecran.chemin);
-      await expect(page.locator("main")).toBeVisible();
-      await capturer(page, `${ecran.slug}-direction`, largeur);
-    });
+test.describe("la direction", () => {
+  test.use({ storageState: CHEMIN_SESSION_DIRECTION });
 
-    test(`capture — ${ecran.slug} vu par l'ADV, à ${largeur}px`, async ({
-      page,
-    }) => {
-      await page.setViewportSize({ width: largeur, height: 1200 });
-      await ouvrirUneSession(page);
-      await page.goto(ecran.chemin);
-      await expect(page.locator("main")).toBeVisible();
-      await capturer(page, `${ecran.slug}-adv`, largeur);
-    });
+  for (const largeur of [1280, 375] as const) {
+    for (const ecran of ECRANS) {
+      test(`capture — ${ecran.slug} vu par la direction, à ${largeur}px`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width: largeur, height: 1200 });
+        await page.goto(ecran.chemin);
+        await expect(page.locator("main")).toBeVisible();
+        await capturer(page, `${ecran.slug}-direction`, largeur);
+      });
+    }
   }
-}
+});
+
+test.describe("ADV", () => {
+  test.use({ storageState: CHEMIN_SESSION_ADV });
+
+  for (const largeur of [1280, 375] as const) {
+    for (const ecran of ECRANS) {
+      test(`capture — ${ecran.slug} vu par l'ADV, à ${largeur}px`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width: largeur, height: 1200 });
+        await page.goto(ecran.chemin);
+        await expect(page.locator("main")).toBeVisible();
+        await capturer(page, `${ecran.slug}-adv`, largeur);
+      });
+    }
+  }
+});

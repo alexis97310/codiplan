@@ -1,4 +1,6 @@
-import { mkdirSync } from "node:fs";
+import { randomUUID } from "node:crypto";
+import { mkdirSync, unlinkSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { PrismaClient } from "@prisma/client";
@@ -35,7 +37,11 @@ const ID_FORFAIT_SCENE = "01a0e2e0-0000-7000-8000-0000000000f1";
 
 let machineId: string;
 
-test.beforeAll(async () => {
+// UNE SEULE CONNEXION POUR TOUT LE FICHIER (9L88R, motif 9L79).
+const CHEMIN_SESSION = join(tmpdir(), `e2e-session-9ar-${randomUUID()}.json`);
+test.use({ storageState: CHEMIN_SESSION });
+
+test.beforeAll(async ({ browser }) => {
   const client = new PrismaClient({
     datasources: { db: { url: urlAdministration() } },
   });
@@ -52,6 +58,18 @@ test.beforeAll(async () => {
   } finally {
     await client.$disconnect();
   }
+
+  const contexte = await browser.newContext({
+    storageState: { cookies: [], origins: [] },
+  });
+  const page = await contexte.newPage();
+  await ouvrirLaSessionSensible(page, COMPTE_ADMIN_SOCIETE_EPREUVE);
+  await contexte.storageState({ path: CHEMIN_SESSION });
+  await contexte.close();
+});
+
+test.afterAll(() => {
+  unlinkSync(CHEMIN_SESSION);
 });
 
 async function capturer(page: Page, ecran: string, largeur: number) {
@@ -79,7 +97,6 @@ for (const largeur of [1280, 375] as const) {
   for (const ecran of ECRANS) {
     test(`capture — ${ecran.nom} à ${largeur}px`, async ({ page }) => {
       await page.setViewportSize({ width: largeur, height: 1200 });
-      await ouvrirLaSessionSensible(page, COMPTE_ADMIN_SOCIETE_EPREUVE);
       await page.goto(ecran.chemin());
       await expect(page.locator("main")).toBeVisible();
       await capturer(page, ecran.nom, largeur);

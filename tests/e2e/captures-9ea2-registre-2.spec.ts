@@ -1,4 +1,6 @@
-import { mkdirSync } from "node:fs";
+import { randomUUID } from "node:crypto";
+import { mkdirSync, unlinkSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { expect, test, type Page } from "@playwright/test";
@@ -16,10 +18,30 @@ import { ouvrirUneSession } from "./setup/session";
  * s'appuient sur les DONNÉES DE DÉMONSTRATION du semis (jamais une scène à
  * soi) : ce ticket ne change aucune règle de gestion ni aucune donnée, et le
  * même semis existe des deux côtés de la comparaison.
+ *
+ * UNE SEULE CONNEXION POUR TOUT LE FICHIER (9L88R, motif 9L79) — une seule
+ * identité, dix-huit épreuves ; chaque `beforeEach` la rouvrait.
  */
 test.describe.configure({ mode: "serial" });
 
 const DOSSIER = process.env.CAPTURES_9EA2 ?? "";
+
+const CHEMIN_SESSION = join(tmpdir(), `e2e-session-9ea2-${randomUUID()}.json`);
+test.use({ storageState: CHEMIN_SESSION });
+
+test.beforeAll(async ({ browser }) => {
+  const contexte = await browser.newContext({
+    storageState: { cookies: [], origins: [] },
+  });
+  const page = await contexte.newPage();
+  await ouvrirUneSession(page);
+  await contexte.storageState({ path: CHEMIN_SESSION });
+  await contexte.close();
+});
+
+test.afterAll(() => {
+  unlinkSync(CHEMIN_SESSION);
+});
 
 async function capturer(
   page: Page,
@@ -48,7 +70,6 @@ for (const largeur of [1280, 375] as const) {
   test.describe(`à ${largeur}px`, () => {
     test.beforeEach(async ({ page }) => {
       await page.setViewportSize({ width: largeur, height: 1200 });
-      await ouvrirUneSession(page);
     });
 
     for (const vue of ONGLETS) {
@@ -74,7 +95,6 @@ for (const largeur of [1280, 375] as const) {
 test.describe("bureau — sélection et « Poser »", () => {
   test.beforeEach(async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 1200 });
-    await ouvrirUneSession(page);
   });
 
   test("capture — une sélection active sur « Aujourd'hui »", async ({

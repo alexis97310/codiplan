@@ -1,4 +1,6 @@
-import { mkdirSync } from "node:fs";
+import { randomUUID } from "node:crypto";
+import { mkdirSync, unlinkSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { expect, test, type Page } from "@playwright/test";
@@ -26,11 +28,31 @@ import { SCENE } from "./setup/scene";
  * Aucune fiche demande capturée : `prisma/seed.ts` ne sème aucune
  * `demande` (seul le registre vide est démontrable) — forger une demande
  * dans ce spec dépasserait le territoire de ce lot.
+ *
+ * UNE SEULE CONNEXION POUR TOUT LE FICHIER (9L88R, motif 9L79) — une seule
+ * identité, dix-sept épreuves ; chacune rouvrait sa propre session.
  */
 test.describe.configure({ mode: "serial" });
 
 const DOSSIER = process.env.CAPTURES_9G9C ?? "";
 const PHASE = process.env.CAPTURES_9G9C_PHASE === "avant" ? "avant" : "apres";
+
+const CHEMIN_SESSION = join(tmpdir(), `e2e-session-9g9c-${randomUUID()}.json`);
+test.use({ storageState: CHEMIN_SESSION });
+
+test.beforeAll(async ({ browser }) => {
+  const contexte = await browser.newContext({
+    storageState: { cookies: [], origins: [] },
+  });
+  const page = await contexte.newPage();
+  await ouvrirUneSession(page);
+  await contexte.storageState({ path: CHEMIN_SESSION });
+  await contexte.close();
+});
+
+test.afterAll(() => {
+  unlinkSync(CHEMIN_SESSION);
+});
 
 async function capturer(
   page: Page,
@@ -52,7 +74,6 @@ async function capturerLesDeuxLargeurs(page: Page, nom: string): Promise<void> {
 }
 
 test("fiche intervention", async ({ page }) => {
-  await ouvrirUneSession(page);
   await page.goto(`/interventions/${SCENE.deplacable}`);
   await expect(page).toHaveURL(
     new RegExp(`/interventions/${SCENE.deplacable}`),
@@ -62,14 +83,12 @@ test("fiche intervention", async ({ page }) => {
 });
 
 test("registre des interventions", async ({ page }) => {
-  await ouvrirUneSession(page);
   await page.goto("/interventions");
   await expect(page.locator("main")).toBeVisible();
   await capturerLesDeuxLargeurs(page, "interventions");
 });
 
 test("fiche client", async ({ page }) => {
-  await ouvrirUneSession(page);
   await page.goto("/clients");
   const lien = page
     .locator('main a[href^="/clients/"]:not([href="/clients/nouveau"])')
@@ -82,21 +101,18 @@ test("fiche client", async ({ page }) => {
 });
 
 test("nouveau client", async ({ page }) => {
-  await ouvrirUneSession(page);
   await page.goto("/clients/nouveau");
   await expect(page.locator("main")).toBeVisible();
   await capturerLesDeuxLargeurs(page, "clients-nouveau");
 });
 
 test("liste des clients", async ({ page }) => {
-  await ouvrirUneSession(page);
   await page.goto("/clients");
   await expect(page.locator("main")).toBeVisible();
   await capturerLesDeuxLargeurs(page, "clients");
 });
 
 test("fiche site", async ({ page }) => {
-  await ouvrirUneSession(page);
   await page.goto("/sites");
   const lien = page
     .locator('main a[href^="/sites/"]:not([href="/sites/nouveau"])')
@@ -109,28 +125,24 @@ test("fiche site", async ({ page }) => {
 });
 
 test("nouveau site", async ({ page }) => {
-  await ouvrirUneSession(page);
   await page.goto("/sites/nouveau");
   await expect(page.locator("main")).toBeVisible();
   await capturerLesDeuxLargeurs(page, "sites-nouveau");
 });
 
 test("liste des sites", async ({ page }) => {
-  await ouvrirUneSession(page);
   await page.goto("/sites");
   await expect(page.locator("main")).toBeVisible();
   await capturerLesDeuxLargeurs(page, "sites");
 });
 
 test("liste des demandes", async ({ page }) => {
-  await ouvrirUneSession(page);
   await page.goto("/demandes");
   await expect(page.locator("main")).toBeVisible();
   await capturerLesDeuxLargeurs(page, "demandes");
 });
 
 test("fiche machine (parc)", async ({ page }) => {
-  await ouvrirUneSession(page);
   await page.goto("/parc");
   const ficheComplete = page.getByRole("link", { name: /fiche complète/i });
   await expect(ficheComplete).toBeVisible();
@@ -141,42 +153,36 @@ test("fiche machine (parc)", async ({ page }) => {
 });
 
 test("nouvelle machine", async ({ page }) => {
-  await ouvrirUneSession(page);
   await page.goto("/parc/nouvelle");
   await expect(page.locator("main")).toBeVisible();
   await capturerLesDeuxLargeurs(page, "parc-nouvelle");
 });
 
 test("parc", async ({ page }) => {
-  await ouvrirUneSession(page);
   await page.goto("/parc");
   await expect(page.locator("main")).toBeVisible();
   await capturerLesDeuxLargeurs(page, "parc");
 });
 
 test("registre VGP", async ({ page }) => {
-  await ouvrirUneSession(page);
   await page.goto("/vgp");
   await expect(page.locator("main")).toBeVisible();
   await capturerLesDeuxLargeurs(page, "vgp");
 });
 
 test("VGP à déterminer", async ({ page }) => {
-  await ouvrirUneSession(page);
   await page.goto("/vgp/a-determiner");
   await expect(page.locator("main")).toBeVisible();
   await capturerLesDeuxLargeurs(page, "vgp-a-determiner");
 });
 
 test("absences", async ({ page }) => {
-  await ouvrirUneSession(page);
   await page.goto("/absences");
   await expect(page.locator("main")).toBeVisible();
   await capturerLesDeuxLargeurs(page, "absences");
 });
 
 test("lot d'import", async ({ page }) => {
-  await ouvrirUneSession(page);
   await page.goto("/imports");
   const lien = page.locator('table a[href^="/imports/"]').first();
   await expect(lien).toBeVisible();
@@ -187,7 +193,6 @@ test("lot d'import", async ({ page }) => {
 });
 
 test("liste des imports", async ({ page }) => {
-  await ouvrirUneSession(page);
   await page.goto("/imports");
   await expect(page.locator("main")).toBeVisible();
   await capturerLesDeuxLargeurs(page, "imports");

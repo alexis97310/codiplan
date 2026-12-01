@@ -1,3 +1,8 @@
+import { randomUUID } from "node:crypto";
+import { unlinkSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
 import { PrismaClient } from "@prisma/client";
 import { expect, test, type Page } from "@playwright/test";
 
@@ -34,6 +39,10 @@ import { ouvrirUneSession } from "./setup/session";
  * Les comptages sont RELATIFS : chaque tuile est comparée au nombre de
  * lignes que SON lien ouvre, lu dans le MÊME passage — jamais un nombre
  * absolu sur la société partagée (piège connu, `fullyParallel`).
+ *
+ * UNE SEULE CONNEXION PAR IDENTITÉ POUR TOUT LE FICHIER (9L88R, motif
+ * 9L79) — trois identités, quatorze épreuves ; chaque `beforeEach` de
+ * `describe` rouvrait sa propre session.
  */
 test.describe.configure({ mode: "serial" });
 
@@ -295,13 +304,18 @@ async function ecrireLaScene(): Promise<void> {
   }
 }
 
-test.beforeAll(async () => {
-  await ecrireLaScene();
-});
-
-test.afterAll(async () => {
-  await effacerLaScene();
-});
+const CHEMIN_SESSION_ADV = join(
+  tmpdir(),
+  `e2e-session-9eg1-adv-${randomUUID()}.json`,
+);
+const CHEMIN_SESSION_RM = join(
+  tmpdir(),
+  `e2e-session-9eg1-rm-${randomUUID()}.json`,
+);
+const CHEMIN_SESSION_RS = join(
+  tmpdir(),
+  `e2e-session-9eg1-rs-${randomUUID()}.json`,
+);
 
 async function connecterRole(page: Page, email: string): Promise<void> {
   await page.goto("/connexion");
@@ -313,9 +327,41 @@ async function connecterRole(page: Page, email: string): Promise<void> {
   await expect(page).toHaveURL(/\/planning/);
 }
 
+test.beforeAll(async ({ browser }) => {
+  await ecrireLaScene();
+
+  const capturerSession = async (
+    chemin: string,
+    ouvrir: (page: Page) => Promise<void>,
+  ) => {
+    const contexte = await browser.newContext({
+      storageState: { cookies: [], origins: [] },
+    });
+    const page = await contexte.newPage();
+    await ouvrir(page);
+    await contexte.storageState({ path: chemin });
+    await contexte.close();
+  };
+  await capturerSession(CHEMIN_SESSION_ADV, ouvrirUneSession);
+  await capturerSession(CHEMIN_SESSION_RM, (page) =>
+    connecterRole(page, COMPTE_RM_EPREUVE),
+  );
+  await capturerSession(CHEMIN_SESSION_RS, (page) =>
+    connecterRole(page, COMPTE_RS_EPREUVE),
+  );
+});
+
+test.afterAll(async () => {
+  unlinkSync(CHEMIN_SESSION_ADV);
+  unlinkSync(CHEMIN_SESSION_RM);
+  unlinkSync(CHEMIN_SESSION_RS);
+  await effacerLaScene();
+});
+
 test.describe("ADV", () => {
+  test.use({ storageState: CHEMIN_SESSION_ADV });
+
   test.beforeEach(async ({ page }) => {
-    await ouvrirUneSession(page);
     await page.goto("/tableau-de-bord");
   });
 
@@ -429,8 +475,9 @@ test.describe("ADV", () => {
 });
 
 test.describe("responsable matériel", () => {
+  test.use({ storageState: CHEMIN_SESSION_RM });
+
   test.beforeEach(async ({ page }) => {
-    await connecterRole(page, COMPTE_RM_EPREUVE);
     await page.goto("/tableau-de-bord");
   });
 
@@ -472,8 +519,9 @@ test.describe("responsable matériel", () => {
 });
 
 test.describe("responsable SAV", () => {
+  test.use({ storageState: CHEMIN_SESSION_RS });
+
   test.beforeEach(async ({ page }) => {
-    await connecterRole(page, COMPTE_RS_EPREUVE);
     await page.goto("/tableau-de-bord");
   });
 
