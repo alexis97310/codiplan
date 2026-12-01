@@ -363,7 +363,9 @@ export default async function PageDemande({
       surtitre={surtitreFiche(demande.numero, demande.annee)}
       titre={
         <span className="inline-flex flex-wrap items-center gap-3">
-          <span>{titreFiche(client, site)}</span>
+          <span className="min-w-0 wrap-anywhere">
+            {titreFiche(client, site)}
+          </span>
           <Badge ton={tonDuStatutDemande(statut)}>
             {t(`demande.statut.${statut}`)}
           </Badge>
@@ -397,7 +399,7 @@ export default async function PageDemande({
         <div className="flex flex-col gap-4">
           <Carte titre={t("demande.ce_qui_est_demande.titre")}>
             <div className="flex flex-col gap-3 px-4 py-3.5">
-              <blockquote className="border-app-bord text-app-encre-faible border-l-2 pl-3 text-13 font-bold italic">
+              <blockquote className="border-app-bord text-app-encre-faible min-w-0 border-l-2 pl-3 text-13 font-bold wrap-anywhere italic">
                 {demande.description}
               </blockquote>
               <dl className="grid grid-cols-[140px_1fr] gap-x-3 gap-y-2.5 text-[13px] font-bold">
@@ -787,7 +789,7 @@ function Ligne({
   return (
     <>
       <dt className="text-app-encre-faible text-[12px] font-bold">{libelle}</dt>
-      <dd className="font-semibold break-words hyphens-auto">
+      <dd className="min-w-0 font-semibold wrap-anywhere hyphens-auto">
         {lien === undefined ? (
           valeur
         ) : (

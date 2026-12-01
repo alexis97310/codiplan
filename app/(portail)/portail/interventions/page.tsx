@@ -142,7 +142,7 @@ export default async function PageInterventionsPortail() {
                   </div>
                   <div className="text-app-encre-faible flex flex-wrap gap-x-4 gap-y-1 text-12 font-bold">
                     <span>{t(`type_intervention.${intervention.type}`)}</span>
-                    <span className="min-w-0 break-words">
+                    <span className="min-w-0 wrap-anywhere">
                       {siteDeLIntervention(intervention.siteId, siteParId)}
                     </span>
                   </div>

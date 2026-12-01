@@ -229,6 +229,14 @@ const DESIGNATION_PRET_LONGUE =
   "Zz9L70AAppareilDePretAvecUneDesignationTresTresLongueEtSansEspace375";
 const DESCRIPTION_INTERVENTION_LONGUE =
   "zz9L70ABureauInterventionAvecUneDescriptionTresTresLongueEtSansEspace375";
+/**
+ * 9L87R-BREAK-WORDS-ITEMS-FLEX — la demande n'a PAS de colonne « mobile » à
+ * sa grille `[140px_1fr]` (`app/(back-office)/demandes/[id]/page.tsx`,
+ * `Ligne`) : elle débordait à 375 px même SANS pastille ni fait, le seul
+ * écran de cette famille dans ce cas.
+ */
+const DESCRIPTION_DEMANDE_LONGUE =
+  "zz9L87RDemandeBureauAvecUneDescriptionTresTresLongueEtSansEspace375";
 
 type SceneLibellesLongs = {
   readonly clientId: string;
@@ -239,6 +247,7 @@ type SceneLibellesLongs = {
   readonly familleId: string;
   readonly modeleId: string;
   readonly appareilPretId: string;
+  readonly demandeId: string;
 };
 
 function admin(): PrismaClient {
@@ -380,6 +389,22 @@ async function creerSceneLibellesLongs(
     },
   });
 
+  const demandeId = uuidv7();
+  await client.demande.create({
+    data: {
+      id: demandeId,
+      societe_id: reperes.societeId,
+      source: "appel",
+      client_id: clientId,
+      site_id: siteId,
+      agence_id: agence.id,
+      urgence: "p3",
+      depose_le: new Date(),
+      compteur_accuse_le: new Date(),
+      description: DESCRIPTION_DEMANDE_LONGUE,
+    },
+  });
+
   return {
     clientId,
     siteId,
@@ -389,6 +414,7 @@ async function creerSceneLibellesLongs(
     familleId,
     modeleId,
     appareilPretId,
+    demandeId,
   };
 }
 
@@ -396,6 +422,7 @@ async function nettoyerSceneLibellesLongs(
   client: PrismaClient,
   scene: SceneLibellesLongs,
 ): Promise<void> {
+  await client.demande.deleteMany({ where: { id: scene.demandeId } });
   await client.intervention.deleteMany({ where: { id: scene.interventionId } });
   await client.machine.deleteMany({ where: { id: scene.machineId } });
   await client.modeleMateriel.deleteMany({ where: { id: scene.modeleId } });
@@ -470,6 +497,12 @@ test.describe("à 375 px, libellés longs sans espace", () => {
 
     test("nouvelle demande", async ({ page }) => {
       await page.goto("/demandes?nouvelle=1");
+      await expect(page.locator("main")).toBeVisible();
+      await sansDefilementHorizontal(page);
+    });
+
+    test("demande — fiche", async ({ page }) => {
+      await page.goto(`/demandes/${sceneLongue.demandeId}`);
       await expect(page.locator("main")).toBeVisible();
       await sansDefilementHorizontal(page);
     });

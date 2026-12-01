@@ -504,7 +504,7 @@ export default async function PageDemandes({
                             aujourdhuiLocal,
                           )}
                         </div>
-                        <div className="font-bold">
+                        <div className="font-bold wrap-anywhere">
                           {raisonSocialeParClient.get(demande.client_id) ??
                             t("demande.sans_valeur")}
                           <span className="text-app-encre-faible text-12 font-bold">

@@ -177,7 +177,7 @@ function LigneIdentite({
   return (
     <div className="flex items-center justify-between gap-2">
       <dt className="text-app-encre-faible shrink-0">{libelle}</dt>
-      <dd className="min-w-0 text-right break-words">{valeur}</dd>
+      <dd className="min-w-0 text-right wrap-anywhere">{valeur}</dd>
     </div>
   );
 }

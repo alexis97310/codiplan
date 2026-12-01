@@ -176,7 +176,7 @@ export function Page({
               )}
             >
               {pastilles !== undefined || faits !== undefined ? (
-                <span className="min-w-0 break-words hyphens-auto">
+                <span className="min-w-0 wrap-anywhere hyphens-auto">
                   {titre}
                 </span>
               ) : (
