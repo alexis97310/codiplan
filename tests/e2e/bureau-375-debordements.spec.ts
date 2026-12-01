@@ -608,9 +608,7 @@ test.describe("à 375 px, libellés longs sans espace", () => {
     // Le formulaire est révélé par un `<details>` natif (`contacts/
     // presentation.tsx`), jamais affiché d'emblée.
     test("clients — fiche, modification d'un contact", async ({ page }) => {
-      await page.goto(
-        `/clients/${sceneLongue.clientId}?onglet=interlocuteurs`,
-      );
+      await page.goto(`/clients/${sceneLongue.clientId}?onglet=interlocuteurs`);
       const ligne = page
         .locator('[data-bloc="contacts-client"] li')
         .filter({ hasText: NOM_CONTACT_LONG });
