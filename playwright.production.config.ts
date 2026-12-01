@@ -136,6 +136,10 @@ export default defineConfig({
     url: BASE_URL,
     reuseExistingServer: !process.env.CI,
     timeout: 240_000,
-    env: { ...environnementDuServeur(), PORT: String(PORT), HOSTNAME: "127.0.0.1" },
+    env: {
+      ...environnementDuServeur(),
+      PORT: String(PORT),
+      HOSTNAME: "127.0.0.1",
+    },
   },
 });
