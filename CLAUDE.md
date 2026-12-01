@@ -123,6 +123,16 @@ chez un client. Ces deux mots ne sont jamais interchangeables.
 Ils ont un domicile dans le code — les clés `vocabulaire.*` de `lib/i18n/fr.ts` — et le
 code nomme la notion, `mot("agence")`, jamais le mot.
 
+### Règles d'interface
+
+Mot long dans un item flex ou grid qui doit pouvoir rétrécir sous son contenu :
+`min-w-0` + `wrap-anywhere`, jamais `break-words` seul — `overflow-wrap: break-word`
+(`break-words`) ne réduit PAS la taille minimale automatique de l'item, mesuré par
+9L70A et confirmé par 9L87R (`overflow-wrap: anywhere`, `wrap-anywhere`, le fait). Un
+bloc ordinaire, hors flex/grid, peut aussi déborder par la seule ENCRE d'un mot sans
+espace (9L70A, 9L87R) : la même classe s'applique, `min-w-0` n'étant utile que si
+l'élément est lui-même un item flex/grid.
+
 ---
 
 ## 4. Commandes
