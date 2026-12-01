@@ -64,8 +64,24 @@ const SECRET_TOTP = process.env.SECRET_TOTP ?? "";
  * `/portail`, et c'est le seul écran de cette prise de vue pour lequel la
  * seconde identité n'est pas un contournement mais la condition.
  */
-const COURRIEL_PORTAIL = process.env.COURRIEL_PORTAIL ?? "";
-const MOT_DE_PASSE_PORTAIL = process.env.MOT_DE_PASSE_PORTAIL ?? "";
+/**
+ * **PLUS UNE EXIGENCE, UN SURCLASSEMENT** (9L86R) : jusqu'ici, rien
+ * n'émettait de lien de premier accès pour un compte portail (D10 fermait la
+ * porte qu'ouvre `scripts/amorcage-premier-compte.mts`, réservée à
+ * `utilisateur_societe`), et ces deux variables étaient donc OBLIGATOIRES —
+ * un humain devait ouvrir le compte à la main, hors de ce script, par un
+ * chemin qui n'existait pas. `inviterClientAuPortail` (9J02A) ouvre une AUTRE
+ * porte, que la fiche client emprunte déjà : voir `ouvrirLePortailDeDemonstration`
+ * ci-dessous, qui ouvre elle-même un compte quand ces deux variables sont
+ * vides, sous la session COURRIEL. Les renseigner reste possible — pour
+ * rejouer sur un compte déjà ouvert autrement — et le script ne tente alors
+ * rien à sa place.
+ */
+let COURRIEL_PORTAIL = process.env.COURRIEL_PORTAIL ?? "";
+let MOT_DE_PASSE_PORTAIL = process.env.MOT_DE_PASSE_PORTAIL ?? "";
+
+/** Pourquoi l'ouverture automatique du compte portail a échoué, le cas échéant. */
+let motifRefusPortailAuto: string | null = null;
 
 /**
  * LE COMPTE TECHNICIEN — une TROISIÈME identité, et elle est nécessaire pour
@@ -148,6 +164,18 @@ const LARGEURS_ACTIVES =
         NOMS_LARGEURS_RESTREINTES.includes(format.nom),
       );
 
+/** Les largeurs d'UN écran : `Ecran.largeurs` restreint `LARGEURS_ACTIVES`, jamais l'inverse. */
+function largeursPour(ecran: {
+  readonly largeurs?: readonly string[];
+}): typeof LARGEURS_ACTIVES {
+  if (ecran.largeurs === undefined) {
+    return LARGEURS_ACTIVES;
+  }
+  return LARGEURS_ACTIVES.filter((format) =>
+    ecran.largeurs!.includes(format.nom),
+  );
+}
+
 /**
  * UN SEUL THÈME, PARCE QUE LE PRODUIT N'EN A QU'UN (14/09/2026).
  *
@@ -208,6 +236,17 @@ type Ecran = {
    * par le planning ; sans lien, elle refuse.
    */
   readonly decouvrir?: (page: Page) => Promise<string>;
+  /**
+   * RESTREINT LES LARGEURS DE CET ÉCRAN, par nom (`LARGEURS`) — `undefined`
+   * garde le comportement par défaut : toutes les largeurs actives.
+   *
+   * Le portail et le prêt (9L86R) n'ont pas besoin des quatre : le portail se
+   * regarde au téléphone, et une seconde largeur n'y montrerait rien qu'une
+   * mise en page déjà vue ailleurs dans ce dépôt — *la même raison que
+   * `THEMES` n'a plus qu'une entrée, appliquée à la largeur plutôt qu'au
+   * thème.*
+   */
+  readonly largeurs?: readonly string[];
 };
 
 /**
@@ -582,19 +621,80 @@ const ECRANS: readonly Ecran[] = [
     authentifie: true,
     passe: "portail",
     temoin: "Votre parc",
+    // Largeur unique (9L86R) : le portail se regarde au téléphone, et une
+    // seconde largeur n'y montrerait qu'une mise en page déjà vue ailleurs
+    // dans ce dépôt — voir le docblock de `Ecran.largeurs`.
+    largeurs: ["375"],
     refusConnu:
       "Cet écran demande un compte PORTAIL, distinct du compte interne qui " +
-      "sert au reste de la prise de vue : `COURRIEL_PORTAIL` et " +
-      "`MOT_DE_PASSE_PORTAIL`. Sans eux, le refus dit qu'il manque une " +
-      "identité, jamais que l'écran est cassé. ET AUCUN COMPTE PORTAIL NE " +
-      "PEUT EN RECEVOIR AUJOURD'HUI (mesuré le 10/09/2026) : le seul " +
-      "émetteur d'un lien de premier accès est le geste d'amorçage, qui " +
-      "EXIGE une habilitation dans `utilisateur_societe` — et un compte " +
-      "portail n'en a aucune, par D10. Refus littéral : « L'identité " +
-      "portail@example.test n'est pas habilitée sur la société … ». La " +
-      "chaîne d'ENTRÉE du portail est donc murée un cran au-dessus de ce " +
-      "que D92 a ouvert : D92 a rendu le rattachement LISIBLE, rien ne " +
-      "rend le compte CONNECTABLE. C'est un arbitrage, pas un ticket.",
+      "sert au reste de la prise de vue. Ce script en ouvre un lui-même " +
+      "(`ouvrirLePortailDeDemonstration`, 9L86R) sous la session COURRIEL, " +
+      "par la même requête qu'un administrateur ferait depuis la fiche " +
+      "client — ce n'est plus l'impossibilité mesurée le 10/09/2026, " +
+      "fermée par le seul geste d'amorçage (D10). Un refus ici dit donc " +
+      "soit que la session COURRIEL n'a pas abouti, soit que son rôle ne " +
+      "porte pas `administrer_utilisateurs` (D230) : le motif exact est " +
+      "celui que `ouvrirLePortailDeDemonstration` a levé.",
+  },
+  {
+    nom: "portail-interventions",
+    chemin: "/portail/interventions",
+    quoi: "Les interventions suivies par le client, vues depuis le portail.",
+    authentifie: true,
+    passe: "portail",
+    temoin: "Vos interventions",
+    largeurs: ["375"],
+    refusConnu:
+      "Même compte que « portail » ; un refus ICI dit en outre que le " +
+      "client du semis (`COMPTES_PORTAIL`, `prisma/seed-data.ts`) ne porte " +
+      "aucune intervention suivie à ce jour — légitime sur une base " +
+      "fraîchement semée dont le calendrier de démonstration a glissé.",
+  },
+  {
+    // Le chemin se DÉCOUVRE sur la liste, comme chaque fiche de ce dépôt : un
+    // identifiant écrit en dur serait périmé au semis suivant.
+    nom: "portail-intervention-detail",
+    chemin: "/portail/interventions",
+    decouvrir: premierLienDUneInterventionPortail,
+    quoi: "Le détail d'une intervention vue du portail — en lecture seule, sans tarif ni montant.",
+    authentifie: true,
+    passe: "portail",
+    temoin: "Temps par état",
+    largeurs: ["375"],
+    refusConnu:
+      "Cet écran n'existe que si « Vos interventions » porte au moins un " +
+      "lien : même refus, et la même cause possible, que « portail-" +
+      "interventions ».",
+  },
+  {
+    // Le bon n'existe que pour une intervention CLÔTURÉE
+    // (`portail.interventions.bon.refus_non_cloturee`) : la découverte ESSAIE
+    // plusieurs fiches plutôt que de s'arrêter à la première, même raison que
+    // `premierLienDeBon` côté back-office.
+    nom: "portail-intervention-bon",
+    chemin: "/portail/interventions",
+    decouvrir: premierLienDeBonPortail,
+    quoi: "Le bon d'intervention, téléchargeable depuis le portail une fois l'intervention clôturée.",
+    authentifie: true,
+    passe: "portail",
+    temoin: "Bon d'intervention",
+    largeurs: ["375"],
+    refusConnu:
+      "Cet écran n'existe que si AU MOINS UNE intervention suivie par le " +
+      "client est CLÔTURÉE ET porte `cloturee_le` (`lib/interventions/" +
+      "bon.ts`) — le statut seul ne suffit pas, mesuré en écrivant cette " +
+      "capture (9L86R) sur une ligne du semis qui a l'un sans l'autre. Sur " +
+      "une base sans intervention qui réunisse les deux, le refus est " +
+      "LÉGITIME — il ne se confond pas avec un écran cassé.",
+  },
+  {
+    nom: "portail-mon-compte",
+    chemin: "/portail/mon-compte",
+    quoi: "Le compte du client sur le portail — son identité, en lecture seule, et son mot de passe.",
+    authentifie: true,
+    passe: "portail",
+    temoin: "Mon compte",
+    largeurs: ["375"],
   },
   {
     // LA JOURNÉE DU TECHNICIEN (R5-01) — le premier écran de l'application de
@@ -790,6 +890,73 @@ const ECRANS: readonly Ecran[] = [
     refusConnu:
       "Cet écran n'existe que si le catalogue porte au moins un forfait. " +
       "Sur une base sans semis de démonstration, le refus est LÉGITIME.",
+  },
+  // ── ÉCRANS AJOUTÉS PAR 9L86R-GALERIE-CAPTURES-ET-GUIDE ─────────────────
+  //
+  // Le prêt d'équipement (D287, 9L61 et suivants) n'avait AUCUNE image : ni
+  // son référentiel, ni les trois états de sa carte sur la fiche
+  // d'intervention. Largeur restreinte à 1280 et 375 px (9L86R) — ni 1024 ni
+  // 390 n'y montreraient rien que les deux autres ne montrent déjà.
+  {
+    nom: "parametres-prets",
+    chemin: "/parametres/prets",
+    quoi: "Le parc de prêt — les appareils de remplacement, et leur statut : disponible, prêté, ou en révision.",
+    authentifie: true,
+    temoin: "Parc de prêt",
+    largeurs: ["1280", "375"],
+  },
+  {
+    // Le chemin se DÉCOUVRE : un identifiant écrit en dur serait périmé au
+    // semis suivant.
+    nom: "intervention-pret-sans",
+    chemin: "/interventions",
+    decouvrir: premierLienDInterventionSansPret,
+    quoi: "La carte « Prêt » d'une intervention qui n'en a encore aucun — un appareil disponible se prête en un seul geste.",
+    authentifie: true,
+    temoin: "Aucun appareil prêté.",
+    largeurs: ["1280", "375"],
+    refusConnu:
+      "Cet écran exige une intervention dont la carte « Prêt » est visible " +
+      "et vide. Sur une base sans semis de démonstration, le refus est " +
+      "LÉGITIME.",
+  },
+  {
+    nom: "intervention-pret-en-cours",
+    chemin: "/interventions",
+    decouvrir: premierLienDInterventionAvecPretEnCours,
+    quoi: "La carte « Prêt » d'une intervention dont l'appareil est sorti, et pas encore en retard.",
+    authentifie: true,
+    // MESURÉ EN ÉCRIVANT CETTE CAPTURE (9L86R), DEUX FOIS : `intervention.
+    // pret.en_cours_titre` (« Prêt en cours ») n'est RENDU NULLE PART — une
+    // clé du dictionnaire sans appelant. Un premier remplacement par
+    // « Retour prévu » a semblé juste (verdict « accepté ») et montrait en
+    // réalité la carte VIDE : ce libellé sert AUSSI de nom de champ sur le
+    // FORMULAIRE DE PRÊT (« Retour prévu » au-dessus d'un `<input
+    // type="date">` vide), donc sur les deux états à la fois. Le témoin
+    // fiable est « Enregistrer le retour » — le bouton du formulaire de
+    // RETOUR, rendu SEULEMENT quand un prêt est actif (ni sur la carte vide,
+    // ni sur son formulaire de prêt) ; l'ABSENCE du badge « En retard »
+    // distingue ensuite cet écran d'`intervention-pret-en-retard`.
+    temoin: "Enregistrer le retour",
+    largeurs: ["1280", "375"],
+    refusConnu:
+      "Cet écran exige un prêt EN COURS et PAS en retard (`PRETS_DEMONSTRATION`, " +
+      "`prisma/seed-data.ts`, rang 1). Sur une base sans semis de " +
+      "démonstration, le refus est LÉGITIME.",
+  },
+  {
+    nom: "intervention-pret-en-retard",
+    chemin: "/tableau-de-bord",
+    decouvrir: premierLienDUnPretEnRetard,
+    quoi: "La carte « Prêt » d'une intervention dont le prêt est en retard, découverte depuis le bloc du tableau de bord.",
+    authentifie: true,
+    temoin: "En retard",
+    largeurs: ["1280", "375"],
+    refusConnu:
+      "Cet écran exige un prêt EN RETARD (`PRETS_DEMONSTRATION`, " +
+      "`prisma/seed-data.ts`, rang 2 — le même que la carte « Prêts en " +
+      "retard » du tableau de bord). Sur une base sans semis de " +
+      "démonstration, le refus est LÉGITIME.",
   },
 ];
 
@@ -1056,6 +1223,179 @@ async function premierLienDeBon(page: Page): Promise<string> {
   throw new Error(
     "aucune des fiches examinées ne propose de bon imprimable " +
       "(`peutGenererLeBon` refuse leur statut) : la capture est refusée " +
+      "plutôt que prise sur une page d'erreur.",
+  );
+}
+
+/** LE PREMIER LIEN D'INTERVENTION rendu par « Vos interventions » (portail). */
+async function premierLienDUneInterventionPortail(page: Page): Promise<string> {
+  const chemins = await page
+    .locator('a[href^="/portail/interventions/"]')
+    .evaluateAll((elements) =>
+      elements.map((element) => element.getAttribute("href") ?? ""),
+    );
+  if (chemins.length === 0) {
+    throw new Error(
+      "« Vos interventions » ne porte aucun lien : il n'y a rien à " +
+        "détailler, et la capture est refusée plutôt que prise sur une " +
+        "page d'erreur.",
+    );
+  }
+  return chemins[0]!;
+}
+
+/**
+ * LE BON D'UNE INTERVENTION, VU DU PORTAIL — même raison que
+ * `premierLienDeBon` côté back-office : le lien n'existe que sur une fiche
+ * CLÔTURÉE, et la découverte essaie plusieurs fiches plutôt qu'une seule.
+ */
+async function premierLienDeBonPortail(page: Page): Promise<string> {
+  const chemins = await page
+    .locator('a[href^="/portail/interventions/"]')
+    .evaluateAll((elements) =>
+      elements.map((element) => element.getAttribute("href") ?? ""),
+    );
+  for (const cheminIntervention of chemins) {
+    await page.goto(`${BASE}${cheminIntervention}`, {
+      waitUntil: "networkidle",
+    });
+    const liensBon = await page
+      .locator('a[href$="/bon"]')
+      .evaluateAll((elements) =>
+        elements.map((element) => element.getAttribute("href") ?? ""),
+      );
+    for (const lienBon of liensBon) {
+      await page.goto(`${BASE}${lienBon}`, { waitUntil: "networkidle" });
+      const corps = await page.locator("body").innerText();
+      // **MESURÉ EN ÉCRIVANT CETTE CAPTURE (9L86R) :** `statut === "cloturee"`
+      // sur la fiche NE SUFFIT PAS — le lien « /bon » s'y rend déjà, mais le
+      // bon lui-même exige en plus `cloturee_le !== null`
+      // (`lib/interventions/bon.ts`), et une donnée du semis de démonstration
+      // porte l'un sans l'autre : la page du bon rend alors son propre refus
+      // (« Le bon sera disponible une fois l'intervention clôturée. »), SOUS
+      // LE MÊME TITRE « Bon d'intervention » que le vrai document — un témoin
+      // sur le seul titre aurait accepté cette page par erreur.
+      if (!corps.includes("Le bon sera disponible")) {
+        return lienBon;
+      }
+    }
+  }
+  throw new Error(
+    "aucune des interventions suivies par ce client n'a de bon " +
+      "RÉELLEMENT disponible (`portail.interventions.bon.refus_non_cloturee`, " +
+      "ou `cloturee_le` manquant en base malgré un statut clôturé) : la " +
+      "capture est refusée plutôt que prise sur l'écran de refus du bon.",
+  );
+}
+
+/**
+ * LA PREMIÈRE INTERVENTION DONT LA CARTE « PRÊT » EST VISIBLE ET VIDE.
+ *
+ * Même recette que `premierLienDeBon` : on ESSAIE plusieurs fiches plutôt que
+ * de s'arrêter à la première, et on reconnaît l'état par le TÉMOIN de sa
+ * carte (`intervention.pret.aucun`), jamais par une lecture de base — ce
+ * script ne porte aucune connexion à la base de données, par construction
+ * (voir le docblock de tête).
+ */
+async function premierLienDInterventionSansPret(page: Page): Promise<string> {
+  await page.goto(`${BASE}/interventions?vue=toutes`, {
+    waitUntil: "networkidle",
+  });
+  const chemins = await page
+    .locator('a[href^="/interventions/"]')
+    .evaluateAll((elements) =>
+      elements
+        .map((element) => element.getAttribute("href") ?? "")
+        .filter(
+          (href) =>
+            href !== "/interventions/nouvelle" && href !== "/interventions",
+        ),
+    );
+  for (const cheminIntervention of chemins) {
+    await page.goto(`${BASE}${cheminIntervention}`, {
+      waitUntil: "networkidle",
+    });
+    const corps = await page.locator("body").innerText();
+    if (corps.includes("Aucun appareil prêté.")) {
+      return cheminIntervention;
+    }
+  }
+  throw new Error(
+    "aucune des fiches examinées ne porte une carte « Prêt » vide " +
+      "(témoin « Aucun appareil prêté. » absent partout) : la capture est " +
+      "refusée plutôt que prise sur une page d'erreur.",
+  );
+}
+
+/**
+ * LA PREMIÈRE INTERVENTION DONT LE PRÊT EST EN COURS ET PAS EN RETARD.
+ *
+ * **MESURÉ EN ÉCRIVANT CETTE CAPTURE (9L86R), DEUX FOIS :** « Prêt en
+ * cours » n'est rendu nulle part (clé sans appelant) ; « Retour prévu »
+ * NE DISTINGUE RIEN NON PLUS — c'est AUSSI le nom du champ du formulaire de
+ * prêt, présent sur la carte VIDE. Le témoin fiable est « Enregistrer le
+ * retour » (`intervention.pret.retour_action`), le bouton du formulaire de
+ * RETOUR : il n'existe QUE si un prêt est actif. C'est l'ABSENCE du second
+ * témoin, « En retard », qui distingue ensuite celui-ci
+ * d'`intervention-pret-en-retard`.
+ */
+async function premierLienDInterventionAvecPretEnCours(
+  page: Page,
+): Promise<string> {
+  await page.goto(`${BASE}/interventions?vue=toutes`, {
+    waitUntil: "networkidle",
+  });
+  const chemins = await page
+    .locator('a[href^="/interventions/"]')
+    .evaluateAll((elements) =>
+      elements
+        .map((element) => element.getAttribute("href") ?? "")
+        .filter(
+          (href) =>
+            href !== "/interventions/nouvelle" && href !== "/interventions",
+        ),
+    );
+  for (const cheminIntervention of chemins) {
+    await page.goto(`${BASE}${cheminIntervention}`, {
+      waitUntil: "networkidle",
+    });
+    const corps = await page.locator("body").innerText();
+    if (
+      corps.includes("Enregistrer le retour") &&
+      !corps.includes("En retard")
+    ) {
+      return cheminIntervention;
+    }
+  }
+  throw new Error(
+    "aucune des fiches examinées ne porte un prêt en cours ET pas en " +
+      "retard : la capture est refusée plutôt que prise sur une page " +
+      "d'erreur.",
+  );
+}
+
+/**
+ * LE LIEN D'UN PRÊT EN RETARD, DÉCOUVERT SUR LE TABLEAU DE BORD.
+ *
+ * **La même source que ce que le lecteur verra** : le bloc « Prêts en
+ * retard » (`components/tableau-de-bord/bloc-prets-en-retard.tsx`) liste
+ * chaque prêt en retard avec un lien vers son intervention — c'est très
+ * exactement le chemin qu'un exploitant suit, et il n'y a donc aucune raison
+ * de le redériver autrement. Un repli sur le registre des interventions
+ * suivrait si ce bloc ne portait aucun lien.
+ */
+async function premierLienDUnPretEnRetard(page: Page): Promise<string> {
+  const chemins = await page
+    .locator('[data-bloc="prets-en-retard-liste"] a[href^="/interventions/"]')
+    .evaluateAll((elements) =>
+      elements.map((element) => element.getAttribute("href") ?? ""),
+    );
+  if (chemins.length > 0) {
+    return chemins[0]!;
+  }
+  throw new Error(
+    "le bloc « Prêts en retard » du tableau de bord ne porte aucun lien : " +
+      "aucun prêt n'est en retard aujourd'hui, et la capture est refusée " +
       "plutôt que prise sur une page d'erreur.",
   );
 }
@@ -1598,7 +1938,7 @@ async function photographierSousEtat(
   mesures: VerdictMesure[],
 ): Promise<void> {
   for (const theme of THEMES) {
-    for (const format of LARGEURS_ACTIVES) {
+    for (const format of largeursPour(ecran)) {
       // **LE NOM PORTE SON EXTENSION**, et ce n'est pas un détail de graphie :
       // c'est la clé sur laquelle la purge décide ce qui survit. Sans elle,
       // une capture réussie sortait de `prises` telle que le disque la nomme,
@@ -1697,13 +2037,109 @@ async function connexionArreteeAuDefi(page: Page): Promise<void> {
   }
 }
 
+/** L'identité portail que ce script ouvre lui-même — jamais une donnée réelle (I9). */
+const EMAIL_PORTAIL_DEMO = "capture-portail@codima.test";
+const MOT_DE_PASSE_PORTAIL_DEMO = "Capture-Portail-9L86R!";
+/**
+ * Le client fixe du semis de démonstration (`COMPTES_PORTAIL`,
+ * `prisma/seed-data.ts`) — un UUID v7 FIXE de la plage réservée au jeu
+ * d'amorçage, jamais une fiche réelle (I9).
+ */
+const CLIENT_PORTAIL_DEMO = "0192f0a0-1000-7000-8000-000000000001";
+
+/**
+ * OUVRE LE COMPTE PORTAIL DE DÉMONSTRATION, PAR LA MÊME PORTE QU'UN
+ * ADMINISTRATEUR : `POST /api/clients/<id>/inviter`, sous la session COURRIEL
+ * déjà ouverte — exactement le geste qu'un administrateur de société ou la
+ * direction fait depuis la fiche client (D230, `administrer_utilisateurs`).
+ *
+ * **IDEMPOTENT, COMME L'INVITATION ELLE-MÊME** (`lib/auth/lien-d-acces.ts`) :
+ * une identité déjà ouverte et dotée d'un mot de passe ne reçoit plus de
+ * jeton (`url: null`) — ce script se contente alors de s'y reconnecter avec
+ * le mot de passe qu'il a lui-même choisi au premier passage. Ce secret
+ * n'est écrit dans AUCUN fichier du dépôt (I9) : il vit dans cette constante,
+ * relue à chaque rejeu sur la même base.
+ *
+ * Avant 9L86R, la seule porte connue était `scripts/amorcage-premier-compte.mts`,
+ * qui exige une ligne dans `utilisateur_societe` — et un compte portail n'en
+ * a AUCUNE (D10). C'était une impossibilité réelle pour CETTE porte-là,
+ * affirmée à tort pour TOUTE porte : `inviterClientAuPortail` en ouvre une
+ * autre, que la fiche client emprunte déjà en production.
+ */
+async function ouvrirLePortailDeDemonstration(
+  navigateur: Browser,
+  etatAdmin: EtatDeSession,
+): Promise<{ readonly email: string; readonly motDePasse: string }> {
+  const contexteAdmin = await navigateur.newContext({
+    storageState: etatAdmin,
+    locale: "fr-FR",
+  });
+  try {
+    const page = await contexteAdmin.newPage();
+    const reponse = await page.request.post(
+      `${BASE}/api/clients/${CLIENT_PORTAIL_DEMO}/inviter`,
+      { data: { email: EMAIL_PORTAIL_DEMO } },
+    );
+    const corps = (await reponse.json()) as {
+      url?: string | null;
+      enAttente?: boolean;
+      erreur?: string;
+    };
+    if (corps.erreur !== undefined) {
+      throw new Error(
+        `l'invitation du compte portail de démonstration a été refusée : ` +
+          `${corps.erreur}.`,
+      );
+    }
+    if (typeof corps.url === "string" && corps.url !== "") {
+      const urlAbsolue = corps.url.startsWith("http")
+        ? corps.url
+        : `${BASE}${corps.url}`;
+      const contextePremierAcces = await navigateur.newContext({
+        locale: "fr-FR",
+      });
+      try {
+        const pagePremierAcces = await contextePremierAcces.newPage();
+        await pagePremierAcces.goto(urlAbsolue, {
+          waitUntil: "networkidle",
+        });
+        await pagePremierAcces.fill(
+          'input[name="motDePasse"]',
+          MOT_DE_PASSE_PORTAIL_DEMO,
+        );
+        await pagePremierAcces.fill(
+          'input[name="confirmation"]',
+          MOT_DE_PASSE_PORTAIL_DEMO,
+        );
+        await pagePremierAcces.click('button[type="submit"]');
+        await pagePremierAcces.waitForLoadState("networkidle");
+        if (
+          !pagePremierAcces.url().includes("premier_acces.abouti") &&
+          pagePremierAcces.url().includes("/premier-acces")
+        ) {
+          throw new Error(
+            `le choix du mot de passe du compte portail de démonstration ` +
+              `n'a pas abouti : ${pagePremierAcces.url()}`,
+          );
+        }
+      } finally {
+        await contextePremierAcces.close();
+      }
+    }
+    return { email: EMAIL_PORTAIL_DEMO, motDePasse: MOT_DE_PASSE_PORTAIL_DEMO };
+  } finally {
+    await contexteAdmin.close();
+  }
+}
+
 /** La connexion du compte PORTAIL — une autre identité, et il en faut une (D10). */
 async function connexionPortail(page: Page): Promise<void> {
   if (COURRIEL_PORTAIL === "" || MOT_DE_PASSE_PORTAIL === "") {
     throw new Error(
-      "aucun COURRIEL_PORTAIL / MOT_DE_PASSE_PORTAIL fourni : un compte " +
-        "portail n'a AUCUNE ligne dans `utilisateur_societe` (D10), donc " +
-        "aucun compte interne ne peut atteindre cet écran.",
+      motifRefusPortailAuto ??
+        "aucun compte portail disponible : ni COURRIEL_PORTAIL fourni, ni " +
+          "COURRIEL / MOT_DE_PASSE pour que le script en ouvre un lui-même " +
+          "(voir `ouvrirLePortailDeDemonstration`).",
     );
   }
   await page.goto(`${BASE}/connexion`, { waitUntil: "networkidle" });
@@ -1804,6 +2240,31 @@ async function principal(): Promise<number> {
     refusSession = "aucun COURRIEL / MOT_DE_PASSE fourni.";
   }
 
+  // LE COMPTE PORTAIL DE DÉMONSTRATION, OUVERT ICI SI PERSONNE N'EN A FOURNI
+  // UN : voir `ouvrirLePortailDeDemonstration`. Après la session COURRIEL
+  // (il emprunte sa requête) et avant la passe « portail » (qui en a besoin).
+  if (
+    COURRIEL_PORTAIL === "" &&
+    MOT_DE_PASSE_PORTAIL === "" &&
+    etatSession !== null
+  ) {
+    try {
+      const identite = await ouvrirLePortailDeDemonstration(
+        navigateur,
+        etatSession,
+      );
+      COURRIEL_PORTAIL = identite.email;
+      MOT_DE_PASSE_PORTAIL = identite.motDePasse;
+    } catch (erreur) {
+      motifRefusPortailAuto = String(erreur).slice(0, 400);
+    }
+  } else if (COURRIEL_PORTAIL === "" && MOT_DE_PASSE_PORTAIL === "") {
+    motifRefusPortailAuto =
+      `session COURRIEL absente — ${refusSession ?? "cause inconnue"} : ` +
+      "le compte portail de démonstration s'ouvre par une requête sous " +
+      "cette session, et ne peut pas s'ouvrir sans elle.";
+  }
+
   // LES DEUX AUTRES PASSES, APRÈS l'enrôlement et non avant. Le défi n'existe
   // que si le compte porte un second facteur — donc après l'activation ; et le
   // portail est une identité que rien n'oblige à ouvrir plus tôt.
@@ -1837,7 +2298,7 @@ async function principal(): Promise<number> {
 
     for (const ecran of ECRANS.filter((e) => e.passe === undefined)) {
       for (const theme of THEMES) {
-        for (const format of LARGEURS_ACTIVES) {
+        for (const format of largeursPour(ecran)) {
           let contexte = null;
           try {
             if (ecran.authentifie) {
@@ -2039,9 +2500,9 @@ function redigerReadme(
     "#    → suivre l'URL imprimée, choisir un mot de passe. Il n'entre dans",
     "#      aucun fichier du dépôt (I9).",
     "",
-    "# 4. La prise de vue.",
+    "# 4. La prise de vue. Le compte portail n'est PLUS à fournir : le script",
+    "#    en ouvre un lui-même, sous la session COURRIEL (voir plus bas).",
     "BASE=http://127.0.0.1:3100 COURRIEL=… MOT_DE_PASSE=… \\",
-    "  COURRIEL_PORTAIL=… MOT_DE_PASSE_PORTAIL=… \\",
     "  COURRIEL_MULTI=admin.societe@codima.test MOT_DE_PASSE_MULTI=… \\",
     "  pnpm exec tsx scripts/captures.mts",
     "```",
@@ -2052,7 +2513,7 @@ function redigerReadme(
     "",
     "**Si `DATABASE_URL` porte le rôle propriétaire, le serveur de production ne le dit PAS.** `garantirRoleApplicatif` refuse — à bon droit — et ferme le client dans la foulée, pour que le refus soit un vrai refus de se connecter. Le message juste est émis **une fois**, puis noyé sous des dizaines d'`Engine is not yet connected` qui n'ont plus rien à voir avec la cause. *Mesuré le 10/09/2026 : 48 de ces lignes pour un seul refus lisible, et la conclusion qu'on en tire spontanément est que l'hébergeur réclame le moteur Prisma.* En `next dev`, le même refus s'affiche en clair : **quand le serveur de production devient incompréhensible, le relancer en développement coûte deux minutes et nomme la cause.**",
     "",
-    "`COURRIEL_PORTAIL` désigne une **seconde identité**, et elle est nécessaire plutôt que commode : un compte portail n'a aucune ligne dans `utilisateur_societe` (D10), donc aucun compte interne n'atteint `/portail`. Sans elle, les quatre images du portail sont refusées et le refus le dit.",
+    "**LE COMPTE PORTAIL S'OUVRE DE LUI-MÊME, DEPUIS 9L86R.** Un compte portail n'a aucune ligne dans `utilisateur_societe` (D10), donc aucun compte interne n'atteint `/portail` — c'est pour cela qu'il faut une AUTRE identité, et non une commodité. Jusqu'au 27/11/2026, rien n'émettait de lien de premier accès pour cette identité : `scripts/amorcage-premier-compte.mts` exige une ligne dans `utilisateur_societe`, qu'un compte portail n'a jamais. `inviterClientAuPortail` (9J02A) ouvre une AUTRE porte — celle que la fiche client emprunte déjà — et ce script l'emprunte à son tour (`ouvrirLePortailDeDemonstration`) : sous la session COURRIEL, il invite le client fixe du semis de démonstration, puis choisit lui-même le mot de passe sur le lien reçu. `COURRIEL_PORTAIL` / `MOT_DE_PASSE_PORTAIL` restent lisibles pour imposer un AUTRE compte, déjà ouvert ailleurs ; sans eux, le script ouvre le sien, et un refus dit pourquoi (session COURRIEL absente, ou son rôle sans `administrer_utilisateurs`).",
     "",
     "`COURRIEL_MULTI` désigne une **troisième identité, habilitée sur AU MOINS DEUX sociétés** — sur la base jetable de démonstration, `admin.societe@codima.test`, à qui il faut ajouter EN SQL une seconde habilitation (sur la seule base jetable de la prise, jamais dans `prisma/seed-data.ts`) pour qu'elle le soit ; son mot de passe se pose comme celui de `COURRIEL` (étape 3, `scripts/amorcage-premier-compte.mts --reemettre`). Elle sert à la SEULE image « aucune société active » : rien ne garantit que `COURRIEL`, choisi pour le reste de la prise, soit multi-société, et les confondre a déjà produit deux images identiques à l'octet près (99O, constat C-A2). Sans elle, cette seule image est refusée et le refus le dit — jamais un repli silencieux sur `COURRIEL`.",
     "",
@@ -2088,7 +2549,7 @@ function redigerReadme(
   lignes.push(
     "## Les images",
     "",
-    `Chaque écran est photographié à ${LARGEURS_ACTIVES.map((l) => `**${l.largeur} px** (${l.quoi})`).join(", ")}. Le nom se lit \`écran--thème--largeur.png\`.`,
+    `Chaque écran est photographié à ${LARGEURS_ACTIVES.map((l) => `**${l.largeur} px** (${l.quoi})`).join(", ")}, SAUF le portail (téléphone seul, 375 px) et le prêt (1280 et 375 px) — \`Ecran.largeurs\` le restreint, et la table ci-dessous montre ce qui a été pris pour chacun. Le nom se lit \`écran--thème--largeur.png\`.`,
     "**IL N'Y A PLUS QU'UNE IMAGE PAR ÉCRAN ET PAR LARGEUR, et c'est un RETRAIT, pas une omission.** La prise de vue en faisait deux — « clair » et « sombre » —, et *mesuré le 14/09/2026 par `cmp` sur les 100 images commises : les 50 paires étaient IDENTIQUES, octet pour octet.* `lib/theme/apparence.ts` dit qu'il n'y a **PAS d'apparence sombre** : le viewer basculait un thème qui n'existe pas, et le résultat était rangé sous deux noms. **Une seconde image qui ne peut pas différer de la première a la forme d'une preuve et n'en porte aucune** — le §9 du 06/09, appliqué à un fichier plutôt qu'à une ligne de rapport.",
     "*Le segment `clair` reste dans le nom* : la consigne est retirée **jusqu'à nouvel ordre**, et renommer 50 images couperait leur historique pour le rétablir le jour venu. **Réouverture : le jour où `lib/theme/apparence.ts` déclare une apparence sombre** — `THEMES` reçoit sa seconde entrée, et les paires divergent d'elles-mêmes.",
     "",
