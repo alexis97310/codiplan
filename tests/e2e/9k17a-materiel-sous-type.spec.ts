@@ -224,7 +224,6 @@ test("un modèle choisit le sous-type créé plus haut — relu en base sur la f
 test("captures — Paramètres › Matériel (onglet Sous-types) et la fiche d'un modèle, à 1280 et 375 px", async ({
   page,
 }) => {
-
   await page.setViewportSize({ width: 1280, height: 1200 });
   await page.goto("/parametres/materiel?onglet=sous-types");
   await capturer(page, "sous-types-1280");

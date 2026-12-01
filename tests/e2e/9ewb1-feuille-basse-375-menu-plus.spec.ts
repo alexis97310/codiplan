@@ -48,10 +48,7 @@ import { ouvrirUneSession } from "./setup/session";
  */
 test.describe.configure({ mode: "serial" });
 
-const CHEMIN_SESSION = join(
-  tmpdir(),
-  `e2e-session-9ewb1-${randomUUID()}.json`,
-);
+const CHEMIN_SESSION = join(tmpdir(), `e2e-session-9ewb1-${randomUUID()}.json`);
 test.use({ storageState: CHEMIN_SESSION });
 
 const CLIENT_ID = uuidv7();
