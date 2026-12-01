@@ -4,8 +4,8 @@
 
 | | |
 |---|---|
-| **Commit photographié** | `2f7142bbbc6ed7d7e0aca3a05fc659107b4b8148` (`2f7142b`) — lu dans `git rev-parse HEAD` au moment de la prise, jamais de mémoire |
-| **Date de la prise** | 2026-11-27 11:40 UTC — lue à l'horloge, jamais déduite |
+| **Commit photographié** | `d87975d65cdb609f723d777ec1454d005071e6a2` (`d87975d`) — lu dans `git rev-parse HEAD` au moment de la prise, jamais de mémoire |
+| **Date de la prise** | 2026-12-01 11:20 UTC — lue à l'horloge, jamais déduite |
 | **Base** | un PostgreSQL 16 local et jetable, rempli par `pnpm db:seed` — aucune donnée réelle (I9) |
 | **Compte** | l'identité de démonstration du seed |
 
@@ -45,10 +45,10 @@ AMORCAGE_PREMIER_COMPTE_CONFIRME=oui pnpm exec tsx \
 #    → suivre l'URL imprimée, choisir un mot de passe. Il n'entre dans
 #      aucun fichier du dépôt (I9).
 
-# 4. La prise de vue.
+# 4. La prise de vue. Le compte portail n'est PLUS à fournir : le script
+#    en ouvre un lui-même, sous la session COURRIEL (voir plus bas).
 BASE=http://127.0.0.1:3100 COURRIEL=… MOT_DE_PASSE=… \
-  COURRIEL_PORTAIL=… MOT_DE_PASSE_PORTAIL=… \
-  COURRIEL_MULTI=direction@codima.test MOT_DE_PASSE_MULTI=… \
+  COURRIEL_MULTI=admin.societe@codima.test MOT_DE_PASSE_MULTI=… \
   pnpm exec tsx scripts/captures.mts
 ```
 
@@ -58,9 +58,9 @@ BASE=http://127.0.0.1:3100 COURRIEL=… MOT_DE_PASSE=… \
 
 **Si `DATABASE_URL` porte le rôle propriétaire, le serveur de production ne le dit PAS.** `garantirRoleApplicatif` refuse — à bon droit — et ferme le client dans la foulée, pour que le refus soit un vrai refus de se connecter. Le message juste est émis **une fois**, puis noyé sous des dizaines d'`Engine is not yet connected` qui n'ont plus rien à voir avec la cause. *Mesuré le 10/09/2026 : 48 de ces lignes pour un seul refus lisible, et la conclusion qu'on en tire spontanément est que l'hébergeur réclame le moteur Prisma.* En `next dev`, le même refus s'affiche en clair : **quand le serveur de production devient incompréhensible, le relancer en développement coûte deux minutes et nomme la cause.**
 
-`COURRIEL_PORTAIL` désigne une **seconde identité**, et elle est nécessaire plutôt que commode : un compte portail n'a aucune ligne dans `utilisateur_societe` (D10), donc aucun compte interne n'atteint `/portail`. Sans elle, les quatre images du portail sont refusées et le refus le dit.
+**LE COMPTE PORTAIL S'OUVRE DE LUI-MÊME, DEPUIS 9L86R.** Un compte portail n'a aucune ligne dans `utilisateur_societe` (D10), donc aucun compte interne n'atteint `/portail` — c'est pour cela qu'il faut une AUTRE identité, et non une commodité. Jusqu'au 27/11/2026, rien n'émettait de lien de premier accès pour cette identité : `scripts/amorcage-premier-compte.mts` exige une ligne dans `utilisateur_societe`, qu'un compte portail n'a jamais. `inviterClientAuPortail` (9J02A) ouvre une AUTRE porte — celle que la fiche client emprunte déjà — et ce script l'emprunte à son tour (`ouvrirLePortailDeDemonstration`) : sous la session COURRIEL, il invite le client fixe du semis de démonstration, puis choisit lui-même le mot de passe sur le lien reçu. `COURRIEL_PORTAIL` / `MOT_DE_PASSE_PORTAIL` restent lisibles pour imposer un AUTRE compte, déjà ouvert ailleurs ; sans eux, le script ouvre le sien, et un refus dit pourquoi (session COURRIEL absente, ou son rôle sans `administrer_utilisateurs`).
 
-`COURRIEL_MULTI` désigne une **troisième identité, habilitée sur AU MOINS DEUX sociétés** — sur la base jetable de démonstration, `direction@codima.test`, dont le mot de passe se pose comme celui de `COURRIEL` (étape 3, `scripts/amorcage-premier-compte.mts --reemettre`). Elle sert à la SEULE image « aucune société active » : rien ne garantit que `COURRIEL`, choisi pour le reste de la prise, soit multi-société, et les confondre a déjà produit deux images identiques à l'octet près (99O, constat C-A2). Sans elle, cette seule image est refusée et le refus le dit — jamais un repli silencieux sur `COURRIEL`.
+`COURRIEL_MULTI` désigne une **troisième identité, habilitée sur AU MOINS DEUX sociétés** — sur la base jetable de démonstration, `admin.societe@codima.test`, à qui il faut ajouter EN SQL une seconde habilitation (sur la seule base jetable de la prise, jamais dans `prisma/seed-data.ts`) pour qu'elle le soit ; son mot de passe se pose comme celui de `COURRIEL` (étape 3, `scripts/amorcage-premier-compte.mts --reemettre`). Elle sert à la SEULE image « aucune société active » : rien ne garantit que `COURRIEL`, choisi pour le reste de la prise, soit multi-société, et les confondre a déjà produit deux images identiques à l'octet près (99O, constat C-A2). Sans elle, cette seule image est refusée et le refus le dit — jamais un repli silencieux sur `COURRIEL`.
 
 ## Comment savoir si un écran a changé depuis cette prise
 
@@ -70,12 +70,13 @@ BASE=http://127.0.0.1:3100 COURRIEL=… MOT_DE_PASSE=… \
 pnpm captures:etat
 ```
 
-Elle compare `2f7142b` à `HEAD` sur les chemins ci-dessous et rend l'un de **trois** verdicts. Le troisième est celui qu'on oublie : dans un clone tronqué (`--depth`), l'empreinte photographiée n'existe pas, et *« je ne sais pas » se lirait « rien n'a changé »* — le silence qui a exactement la forme du succès. Elle sort en **1** dans ce cas, et en **0** dès que la question est répondue, quelle que soit la réponse : *un écran qui change entre deux prises est le cours ordinaire du travail, pas une faute, et rougir là-dessus ferait un contrôle qu'on apprend à ne plus lire.*
+Elle compare `d87975d` à `HEAD` sur les chemins ci-dessous et rend l'un de **trois** verdicts. Le troisième est celui qu'on oublie : dans un clone tronqué (`--depth`), l'empreinte photographiée n'existe pas, et *« je ne sais pas » se lirait « rien n'a changé »* — le silence qui a exactement la forme du succès. Elle sort en **1** dans ce cas, et en **0** dès que la question est répondue, quelle que soit la réponse : *un écran qui change entre deux prises est le cours ordinaire du travail, pas une faute, et rougir là-dessus ferait un contrôle qu'on apprend à ne plus lire.*
 
 | Chemin | | Pourquoi un changement ici change l'image |
 |---|---|---|
 | `app/` | déduite | les écrans eux-mêmes — chaque page, chaque mise en page, et le groupe de routes qui décide qu'un écran porte ou non la barre (R2-16) |
 | `components/` | déduite | ce que les écrans assemblent — un tableau, une grille, une pastille de statut : un composant change l'image sans que la page bouge d'une ligne |
+| `lib/prets/` | déduite | le gabarit du bon de prêt (9L62-PRET-3-BON-SIGNE, `lib/prets/bon-pdf.tsx`) — un PDF rendu par `@react-pdf/renderer`, donc du JSX qui RESTITUE au même sens que `components/` : une capture du bon de démonstration en montre directement la mise en page |
 | `lib/i18n/` | déclarée | CHAQUE MOT qu'un humain lit en se servant de l'application (§5 de CLAUDE.md). Aucun fichier n'y porte de marque de rendu — il ne rend rien — et une prise de vue y survivrait à un changement de tous les libellés |
 | `lib/theme/` | déclarée | la charte de la société active et les couleurs des huit statuts (D51) — un code de lecture partagé, pas une préférence : une image prise avant un changement de statut montre une autre couleur |
 | `app/globals.css` | déclarée | la SEULE forme sous laquelle une palette se déclare (D95) — `lib/theme/apparence.ts` n'écrit aucune couleur, il nomme des rôles. Nommé au fichier et non au répertoire : `app/` le couvre déjà, et cette entrée existe pour que le motif soit LU |
@@ -90,14 +91,8 @@ Chaque écran porte un **témoin** : un texte qui doit s'y trouver. Si la page n
 
 ### Refusées à cette prise
 
-- `portail--clair--1280.png : Error: session absente — Error: aucun COURRIEL_PORTAIL / MOT_DE_PASSE_PORTAIL fourni : un compte portail n'a AUCUNE ligne dans `utilisateur_societe` (D10), donc aucun compte interne ne peut atteindre cet écran.
-  Cet écran demande un compte PORTAIL, distinct du compte interne qui sert au reste de la prise de vue : `COURRIEL_PORTAIL` et `MOT_DE_PASSE_PORTAIL`. Sans eux, le refus dit qu'il manque une identité, jamais que l'écran est cassé. ET AUCUN COMPTE PORTAIL NE PEUT EN RECEVOIR AUJOURD'HUI (mesuré le 10/09/2026) : le seul émetteur d'un lien de premier accès est le geste d'amorçage, qui EXIGE une habilitation dans `utilisateur_societe` — et un compte portail n'en a aucune, par D10. Refus littéral : « L'identité portail@example.test n'est pas habilitée sur la société … ». La chaîne d'ENTRÉE du portail est donc murée un cran au-dessus de ce que D92 a ouvert : D92 a rendu le rattachement LISIBLE, rien ne rend le compte CONNECTABLE. C'est un arbitrage, pas un ticket.`
-- `portail--clair--1024.png : Error: session absente — Error: aucun COURRIEL_PORTAIL / MOT_DE_PASSE_PORTAIL fourni : un compte portail n'a AUCUNE ligne dans `utilisateur_societe` (D10), donc aucun compte interne ne peut atteindre cet écran.
-  Cet écran demande un compte PORTAIL, distinct du compte interne qui sert au reste de la prise de vue : `COURRIEL_PORTAIL` et `MOT_DE_PASSE_PORTAIL`. Sans eux, le refus dit qu'il manque une identité, jamais que l'écran est cassé. ET AUCUN COMPTE PORTAIL NE PEUT EN RECEVOIR AUJOURD'HUI (mesuré le 10/09/2026) : le seul émetteur d'un lien de premier accès est le geste d'amorçage, qui EXIGE une habilitation dans `utilisateur_societe` — et un compte portail n'en a aucune, par D10. Refus littéral : « L'identité portail@example.test n'est pas habilitée sur la société … ». La chaîne d'ENTRÉE du portail est donc murée un cran au-dessus de ce que D92 a ouvert : D92 a rendu le rattachement LISIBLE, rien ne rend le compte CONNECTABLE. C'est un arbitrage, pas un ticket.`
-- `portail--clair--390.png : Error: session absente — Error: aucun COURRIEL_PORTAIL / MOT_DE_PASSE_PORTAIL fourni : un compte portail n'a AUCUNE ligne dans `utilisateur_societe` (D10), donc aucun compte interne ne peut atteindre cet écran.
-  Cet écran demande un compte PORTAIL, distinct du compte interne qui sert au reste de la prise de vue : `COURRIEL_PORTAIL` et `MOT_DE_PASSE_PORTAIL`. Sans eux, le refus dit qu'il manque une identité, jamais que l'écran est cassé. ET AUCUN COMPTE PORTAIL NE PEUT EN RECEVOIR AUJOURD'HUI (mesuré le 10/09/2026) : le seul émetteur d'un lien de premier accès est le geste d'amorçage, qui EXIGE une habilitation dans `utilisateur_societe` — et un compte portail n'en a aucune, par D10. Refus littéral : « L'identité portail@example.test n'est pas habilitée sur la société … ». La chaîne d'ENTRÉE du portail est donc murée un cran au-dessus de ce que D92 a ouvert : D92 a rendu le rattachement LISIBLE, rien ne rend le compte CONNECTABLE. C'est un arbitrage, pas un ticket.`
-- `portail--clair--375.png : Error: session absente — Error: aucun COURRIEL_PORTAIL / MOT_DE_PASSE_PORTAIL fourni : un compte portail n'a AUCUNE ligne dans `utilisateur_societe` (D10), donc aucun compte interne ne peut atteindre cet écran.
-  Cet écran demande un compte PORTAIL, distinct du compte interne qui sert au reste de la prise de vue : `COURRIEL_PORTAIL` et `MOT_DE_PASSE_PORTAIL`. Sans eux, le refus dit qu'il manque une identité, jamais que l'écran est cassé. ET AUCUN COMPTE PORTAIL NE PEUT EN RECEVOIR AUJOURD'HUI (mesuré le 10/09/2026) : le seul émetteur d'un lien de premier accès est le geste d'amorçage, qui EXIGE une habilitation dans `utilisateur_societe` — et un compte portail n'en a aucune, par D10. Refus littéral : « L'identité portail@example.test n'est pas habilitée sur la société … ». La chaîne d'ENTRÉE du portail est donc murée un cran au-dessus de ce que D92 a ouvert : D92 a rendu le rattachement LISIBLE, rien ne rend le compte CONNECTABLE. C'est un arbitrage, pas un ticket.`
+- `portail-intervention-bon--clair--375.png : Error: aucune des interventions suivies par ce client n'a de bon RÉELLEMENT disponible (`portail.interventions.bon.refus_non_cloturee`, ou `cloturee_le` manquant en base malgré un statut clôturé) : la capture est refusée plutôt que prise sur l'écran de refus du bon.
+  Cet écran n'existe que si AU MOINS UNE intervention suivie par le client est CLÔTURÉE ET porte `cloturee_le` (`lib/interventions/bon.ts`) — le statut seul ne suffit pas, mesuré en écrivant cette capture (9L86R) sur une ligne du semis qui a l'un sans l'autre. Sur une base sans intervention qui réunisse les deux, le refus est LÉGITIME — il ne se confond pas avec un écran cassé.`
 - `demande-detail--clair--1280.png : Error: le registre ne porte aucun lien de demande : il n'y a rien à détailler, et la capture est refusée plutôt que prise sur une page d'erreur.
   Cet écran n'existe que si le registre porte au moins une demande. Sur une base sans semis de démonstration, le refus est LÉGITIME et dit exactement cela — il ne se confond pas avec un écran cassé.`
 - `demande-detail--clair--1024.png : Error: le registre ne porte aucun lien de demande : il n'y a rien à détailler, et la capture est refusée plutôt que prise sur une page d'erreur.
@@ -107,9 +102,15 @@ Chaque écran porte un **témoin** : un texte qui doit s'y trouver. Si la page n
 - `demande-detail--clair--375.png : Error: le registre ne porte aucun lien de demande : il n'y a rien à détailler, et la capture est refusée plutôt que prise sur une page d'erreur.
   Cet écran n'existe que si le registre porte au moins une demande. Sur une base sans semis de démonstration, le refus est LÉGITIME et dit exactement cela — il ne se confond pas avec un écran cassé.`
 
+### Retirées à cette prise
+
+Ces images ne correspondent plus à aucun écran photographié. **Elles sont supprimées plutôt que laissées** : une image que le README ne décrit plus se relit quand même comme une preuve de ce que l'application affiche.
+
+- `portail-intervention-bon--clair--375.png`
+
 ## Les images
 
-Chaque écran est photographié à **1280 px** (poste de travail), **1024 px** (poste de travail), **390 px** (téléphone), **375 px** (téléphone). Le nom se lit `écran--thème--largeur.png`.
+Chaque écran est photographié à **1280 px** (poste de travail), **1024 px** (poste de travail), **390 px** (téléphone), **375 px** (téléphone), SAUF le portail (téléphone seul, 375 px) et le prêt (1280 et 375 px) — `Ecran.largeurs` le restreint, et la table ci-dessous montre ce qui a été pris pour chacun. Le nom se lit `écran--thème--largeur.png`.
 **IL N'Y A PLUS QU'UNE IMAGE PAR ÉCRAN ET PAR LARGEUR, et c'est un RETRAIT, pas une omission.** La prise de vue en faisait deux — « clair » et « sombre » —, et *mesuré le 14/09/2026 par `cmp` sur les 100 images commises : les 50 paires étaient IDENTIQUES, octet pour octet.* `lib/theme/apparence.ts` dit qu'il n'y a **PAS d'apparence sombre** : le viewer basculait un thème qui n'existe pas, et le résultat était rangé sous deux noms. **Une seconde image qui ne peut pas différer de la première a la forme d'une preuve et n'en porte aucune** — le §9 du 06/09, appliqué à un fichier plutôt qu'à une ligne de rapport.
 *Le segment `clair` reste dans le nom* : la consigne est retirée **jusqu'à nouvel ordre**, et renommer 50 images couperait leur historique pour le rétablir le jour venu. **Réouverture : le jour où `lib/theme/apparence.ts` déclare une apparence sombre** — `THEMES` reçoit sa seconde entrée, et les paires divergent d'elles-mêmes.
 
@@ -129,6 +130,10 @@ Chaque écran est photographié à **1280 px** (poste de travail), **1024 px** (
 | `arrivee-sans-societe--clair--1024.png` | L'arrivée d'un compte habilité sur PLUSIEURS sociétés, avant d'en avoir choisi une : le sélecteur, et aucune société active. — thème clair, poste de travail. |
 | `arrivee-sans-societe--clair--390.png` | L'arrivée d'un compte habilité sur PLUSIEURS sociétés, avant d'en avoir choisi une : le sélecteur, et aucune société active. — thème clair, téléphone. |
 | `arrivee-sans-societe--clair--375.png` | L'arrivée d'un compte habilité sur PLUSIEURS sociétés, avant d'en avoir choisi une : le sélecteur, et aucune société active. — thème clair, téléphone. |
+| `portail--clair--375.png` | Le portail client, en **consultation seule** — le parc du client, son périmètre de sites, et les emplacements TENUS ET DITS VIDES des documents et des VGP. — thème clair, téléphone. |
+| `portail-interventions--clair--375.png` | Les interventions suivies par le client, vues depuis le portail. — thème clair, téléphone. |
+| `portail-intervention-detail--clair--375.png` | Le détail d'une intervention vue du portail — en lecture seule, sans tarif ni montant. — thème clair, téléphone. |
+| `portail-mon-compte--clair--375.png` | Le compte du client sur le portail — son identité, en lecture seule, et son mot de passe. — thème clair, téléphone. |
 | `terrain--clair--1280.png` | La journée du technicien — SES interventions, à lui, aujourd'hui. Aucun montant, aucune grille, aucun collègue. — thème clair, poste de travail. |
 | `terrain--clair--1024.png` | La journée du technicien — SES interventions, à lui, aujourd'hui. Aucun montant, aucune grille, aucun collègue. — thème clair, poste de travail. |
 | `terrain--clair--390.png` | La journée du technicien — SES interventions, à lui, aujourd'hui. Aucun montant, aucune grille, aucun collègue. — thème clair, téléphone. |
@@ -293,6 +298,14 @@ Chaque écran est photographié à **1280 px** (poste de travail), **1024 px** (
 | `forfait-detail--clair--1024.png` | La fiche d'un forfait du catalogue. — thème clair, poste de travail. |
 | `forfait-detail--clair--390.png` | La fiche d'un forfait du catalogue. — thème clair, téléphone. |
 | `forfait-detail--clair--375.png` | La fiche d'un forfait du catalogue. — thème clair, téléphone. |
+| `parametres-prets--clair--1280.png` | Le parc de prêt — les appareils de remplacement, et leur statut : disponible, prêté, ou en révision. — thème clair, poste de travail. |
+| `parametres-prets--clair--375.png` | Le parc de prêt — les appareils de remplacement, et leur statut : disponible, prêté, ou en révision. — thème clair, téléphone. |
+| `intervention-pret-sans--clair--1280.png` | La carte « Prêt » d'une intervention qui n'en a encore aucun — un appareil disponible se prête en un seul geste. — thème clair, poste de travail. |
+| `intervention-pret-sans--clair--375.png` | La carte « Prêt » d'une intervention qui n'en a encore aucun — un appareil disponible se prête en un seul geste. — thème clair, téléphone. |
+| `intervention-pret-en-cours--clair--1280.png` | La carte « Prêt » d'une intervention dont l'appareil est sorti, et pas encore en retard. — thème clair, poste de travail. |
+| `intervention-pret-en-cours--clair--375.png` | La carte « Prêt » d'une intervention dont l'appareil est sorti, et pas encore en retard. — thème clair, téléphone. |
+| `intervention-pret-en-retard--clair--1280.png` | La carte « Prêt » d'une intervention dont le prêt est en retard, découverte depuis le bloc du tableau de bord. — thème clair, poste de travail. |
+| `intervention-pret-en-retard--clair--375.png` | La carte « Prêt » d'une intervention dont le prêt est en retard, découverte depuis le bloc du tableau de bord. — thème clair, téléphone. |
 
 ## Mesure
 
@@ -308,14 +321,18 @@ Chaque écran est photographié à **1280 px** (poste de travail), **1024 px** (
 | `arrivee-sans-societe` | 1024 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `arrivee-sans-societe` | 390 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `arrivee-sans-societe` | 375 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `terrain` | 1280 | 0 | 0 | 0 | 1 | 0 | 0 | 17 |
-| `terrain` | 1024 | 0 | 0 | 0 | 1 | 0 | 0 | 17 |
-| `terrain` | 390 | 0 | 1 | 0 | 1 | 0 | 0 | 17 |
-| `terrain` | 375 | 0 | 1 | 0 | 1 | 0 | 0 | 17 |
-| `terrain-intervention` | 1280 | 0 | 0 | 0 | 2 | 1 | 0 | 18 |
-| `terrain-intervention` | 1024 | 0 | 0 | 0 | 2 | 1 | 0 | 18 |
-| `terrain-intervention` | 390 | 0 | 4 | 0 | 2 | 1 | 0 | 18 |
-| `terrain-intervention` | 375 | 0 | 4 | 0 | 2 | 1 | 0 | 18 |
+| `portail` | 375 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `portail-interventions` | 375 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `portail-intervention-detail` | 375 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `portail-mon-compte` | 375 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `terrain` | 1280 | 0 | 0 | 0 | 0 | 0 | 0 | 20 |
+| `terrain` | 1024 | 0 | 0 | 0 | 0 | 0 | 0 | 20 |
+| `terrain` | 390 | 0 | 1 | 0 | 0 | 0 | 0 | 20 |
+| `terrain` | 375 | 0 | 1 | 0 | 0 | 0 | 0 | 20 |
+| `terrain-intervention` | 1280 | 0 | 0 | 0 | 1 | 1 | 0 | 18 |
+| `terrain-intervention` | 1024 | 0 | 0 | 0 | 0 | 1 | 0 | 18 |
+| `terrain-intervention` | 390 | 0 | 4 | 0 | 0 | 1 | 0 | 18 |
+| `terrain-intervention` | 375 | 0 | 4 | 0 | 0 | 1 | 0 | 18 |
 | `connexion-code` | 1280 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `connexion-code` | 1024 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `connexion-code` | 390 | 0 | 1 | 0 | 0 | 0 | 0 | 0 |
@@ -350,8 +367,8 @@ Chaque écran est photographié à **1280 px** (poste de travail), **1024 px** (
 | `planning-jour` | 375 | 0 | 9 | 0 | 0 | 0 | 0 | 0 |
 | `tableau-de-bord` | 1280 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `tableau-de-bord` | 1024 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `tableau-de-bord` | 390 | 0 | 13 | 0 | 0 | 0 | 0 | 0 |
-| `tableau-de-bord` | 375 | 0 | 13 | 0 | 0 | 0 | 0 | 0 |
+| `tableau-de-bord` | 390 | 0 | 10 | 0 | 0 | 0 | 0 | 0 |
+| `tableau-de-bord` | 375 | 0 | 10 | 0 | 0 | 0 | 0 | 0 |
 | `interventions` | 1280 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `interventions` | 1024 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `interventions` | 390 | 0 | 7 | 0 | 0 | 0 | 0 | 0 |
@@ -386,8 +403,8 @@ Chaque écran est photographié à **1280 px** (poste de travail), **1024 px** (
 | `client-creation` | 375 | 0 | 3 | 0 | 0 | 0 | 0 | 0 |
 | `client-detail` | 1280 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `client-detail` | 1024 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `client-detail` | 390 | 0 | 7 | 0 | 0 | 0 | 0 | 0 |
-| `client-detail` | 375 | 0 | 7 | 0 | 0 | 0 | 0 | 0 |
+| `client-detail` | 390 | 0 | 9 | 0 | 0 | 0 | 0 | 0 |
+| `client-detail` | 375 | 0 | 9 | 0 | 0 | 0 | 0 | 0 |
 | `absences` | 1280 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `absences` | 1024 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `absences` | 390 | 0 | 4 | 0 | 0 | 0 | 0 | 0 |
@@ -470,8 +487,16 @@ Chaque écran est photographié à **1280 px** (poste de travail), **1024 px** (
 | `agence-creation` | 375 | 0 | 2 | 0 | 0 | 0 | 0 | 0 |
 | `forfait-detail` | 1280 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `forfait-detail` | 1024 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `forfait-detail` | 390 | 0 | 3 | 0 | 0 | 0 | 0 | 0 |
+| `forfait-detail` | 390 | 0 | 3 | 0 | 1 | 0 | 0 | 0 |
 | `forfait-detail` | 375 | 0 | 3 | 0 | 0 | 0 | 0 | 0 |
+| `parametres-prets` | 1280 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| `parametres-prets` | 375 | 0 | 1 | 0 | 0 | 0 | 0 | 0 |
+| `intervention-pret-sans` | 1280 | 0 | 0 | 0 | 0 | 0 | 28 | 0 |
+| `intervention-pret-sans` | 375 | 0 | 2 | 0 | 0 | 0 | 28 | 0 |
+| `intervention-pret-en-cours` | 1280 | 0 | 0 | 0 | 0 | 0 | 18 | 0 |
+| `intervention-pret-en-cours` | 375 | 0 | 3 | 0 | 0 | 0 | 18 | 0 |
+| `intervention-pret-en-retard` | 1280 | 0 | 0 | 0 | 0 | 0 | 28 | 0 |
+| `intervention-pret-en-retard` | 375 | 0 | 3 | 0 | 0 | 0 | 28 | 0 |
 
 **`enrolement` à 390 px — cibles sous le seuil (5 premières) :**
 
@@ -481,11 +506,6 @@ Chaque écran est photographié à **1280 px** (poste de travail), **1024 px** (
 
   - button.text-muted-foreground.hover:text-foreground — 108×20px — « Se déconnecter »
 
-**`terrain` à 1280 px — erreurs de console (5 premières) :**
-
-  - Refused to frame 'http://127.0.0.1:3100/' because an ancestor violates the following Content Security Policy directive: "frame-ancestors 'none'".
-
-
 **`terrain` à 1280 px — textes du terrain sous 16 px (5 premiers) :**
 
   - span.text-app-encre-faible.block — 12px — « SAV »
@@ -493,11 +513,6 @@ Chaque écran est photographié à **1280 px** (poste de travail), **1024 px** (
   - button.text-app-encre-faible.hover:bg-app-fond — 13px — « Se déconnecter »
   - span.bg-app-marque.text-app-marque-encre — 12px — « DG »
   - span.inline-flex.shrink-0 — 13px — « En ligne »
-
-**`terrain` à 1024 px — erreurs de console (5 premières) :**
-
-  - Refused to frame 'http://127.0.0.1:3100/' because an ancestor violates the following Content Security Policy directive: "frame-ancestors 'none'".
-
 
 **`terrain` à 1024 px — textes du terrain sous 16 px (5 premiers) :**
 
@@ -511,11 +526,6 @@ Chaque écran est photographié à **1280 px** (poste de travail), **1024 px** (
 
   - a.flex.flex-shrink-0 — 123×38px — « CODIPLAN SAV »
 
-**`terrain` à 390 px — erreurs de console (5 premières) :**
-
-  - Refused to frame 'http://127.0.0.1:3100/' because an ancestor violates the following Content Security Policy directive: "frame-ancestors 'none'".
-
-
 **`terrain` à 390 px — textes du terrain sous 16 px (5 premiers) :**
 
   - span.text-app-encre-faible.block — 12px — « SAV »
@@ -528,11 +538,6 @@ Chaque écran est photographié à **1280 px** (poste de travail), **1024 px** (
 
   - a.flex.flex-shrink-0 — 123×38px — « CODIPLAN SAV »
 
-**`terrain` à 375 px — erreurs de console (5 premières) :**
-
-  - Refused to frame 'http://127.0.0.1:3100/' because an ancestor violates the following Content Security Policy directive: "frame-ancestors 'none'".
-
-
 **`terrain` à 375 px — textes du terrain sous 16 px (5 premiers) :**
 
   - span.text-app-encre-faible.block — 12px — « SAV »
@@ -543,10 +548,7 @@ Chaque écran est photographié à **1280 px** (poste de travail), **1024 px** (
 
 **`terrain-intervention` à 1280 px — erreurs de console (5 premières) :**
 
-  - Refused to frame 'http://127.0.0.1:3100/' because an ancestor violates the following Content Security Policy directive: "frame-ancestors 'none'".
-
-  - Refused to frame 'http://127.0.0.1:3100/' because an ancestor violates the following Content Security Policy directive: "frame-ancestors 'none'".
-
+  - Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.
 
 **`terrain-intervention` à 1280 px — textes hors échelle (5 premiers) :**
 
@@ -559,13 +561,6 @@ Chaque écran est photographié à **1280 px** (poste de travail), **1024 px** (
   - button.text-app-encre-faible.hover:bg-app-fond — 13px — « Se déconnecter »
   - span.bg-app-marque.text-app-marque-encre — 12px — « DG »
   - span.inline-grid.h-[22px] — 12px — « P1 — critique »
-
-**`terrain-intervention` à 1024 px — erreurs de console (5 premières) :**
-
-  - Refused to frame 'http://127.0.0.1:3100/' because an ancestor violates the following Content Security Policy directive: "frame-ancestors 'none'".
-
-  - Refused to frame 'http://127.0.0.1:3100/' because an ancestor violates the following Content Security Policy directive: "frame-ancestors 'none'".
-
 
 **`terrain-intervention` à 1024 px — textes hors échelle (5 premiers) :**
 
@@ -586,13 +581,6 @@ Chaque écran est photographié à **1280 px** (poste de travail), **1024 px** (
   - input#_R_ip5bsnpfebrb_.sr-only — 1×1px — «  »
   - input#_R_ip5bsnpfebrbH1_.sr-only — 1×1px — «  »
 
-**`terrain-intervention` à 390 px — erreurs de console (5 premières) :**
-
-  - Refused to frame 'http://127.0.0.1:3100/' because an ancestor violates the following Content Security Policy directive: "frame-ancestors 'none'".
-
-  - Refused to frame 'http://127.0.0.1:3100/' because an ancestor violates the following Content Security Policy directive: "frame-ancestors 'none'".
-
-
 **`terrain-intervention` à 390 px — textes hors échelle (5 premiers) :**
 
   - h1.text-app-encre.truncate — 17px — « Atelier Ducos »
@@ -611,13 +599,6 @@ Chaque écran est photographié à **1280 px** (poste de travail), **1024 px** (
   - button.text-app-terrain-encre-secondaire.self-start — 106×23px — « Phrases types »
   - input#_R_ip5bsnpfebrb_.sr-only — 1×1px — «  »
   - input#_R_ip5bsnpfebrbH1_.sr-only — 1×1px — «  »
-
-**`terrain-intervention` à 375 px — erreurs de console (5 premières) :**
-
-  - Refused to frame 'http://127.0.0.1:3100/' because an ancestor violates the following Content Security Policy directive: "frame-ancestors 'none'".
-
-  - Refused to frame 'http://127.0.0.1:3100/' because an ancestor violates the following Content Security Policy directive: "frame-ancestors 'none'".
-
 
 **`terrain-intervention` à 375 px — textes hors échelle (5 premiers) :**
 
@@ -926,17 +907,17 @@ Chaque écran est photographié à **1280 px** (poste de travail), **1024 px** (
 **`parametres-agences` à 390 px — cibles sous le seuil (5 premières) :**
 
   - a.focus:bg-app-surface.focus:text-app-marque — 1×1px — « Aller au contenu »
-  - input#pas-carte-01a21ccd-b822-73ad-9a0b-26e938644d11.border-app-bord.bg-app-surface — 80×29px — «  »
+  - input#pas-carte-01a23155-93d1-7c4a-b6cc-a8cb0c76dd94.border-app-bord.bg-app-surface — 80×29px — «  »
   - a.text-app-marque.underline — 324×20px — « Modifier »
-  - input#pas-carte-01a21ccd-b822-73ad-9a0b-26e938644d11.border-app-bord.bg-app-surface — 80×29px — «  »
+  - input#pas-carte-01a23155-93d1-7c4a-b6cc-a8cb0c76dd94.border-app-bord.bg-app-surface — 80×29px — «  »
   - a.text-app-marque.underline — 324×20px — « Modifier »
 
 **`parametres-agences` à 375 px — cibles sous le seuil (5 premières) :**
 
   - a.focus:bg-app-surface.focus:text-app-marque — 1×1px — « Aller au contenu »
-  - input#pas-carte-01a21ccd-b822-73ad-9a0b-26e938644d11.border-app-bord.bg-app-surface — 80×29px — «  »
+  - input#pas-carte-01a23155-93d1-7c4a-b6cc-a8cb0c76dd94.border-app-bord.bg-app-surface — 80×29px — «  »
   - a.text-app-marque.underline — 309×20px — « Modifier »
-  - input#pas-carte-01a21ccd-b822-73ad-9a0b-26e938644d11.border-app-bord.bg-app-surface — 80×29px — «  »
+  - input#pas-carte-01a23155-93d1-7c4a-b6cc-a8cb0c76dd94.border-app-bord.bg-app-surface — 80×29px — «  »
   - a.text-app-marque.underline — 309×20px — « Modifier »
 
 **`parametres-forfaits` à 390 px — cibles sous le seuil (5 premières) :**
@@ -1082,16 +1063,16 @@ Chaque écran est photographié à **1280 px** (poste de travail), **1024 px** (
   - a.focus:bg-app-surface.focus:text-app-marque — 1×1px — « Aller au contenu »
   - a.text-app-marque.text-13 — 121×19px — « Affiche à imprimer »
   - summary.cursor-pointer.text-[13px] — 316×19px — « Modifier — D. Garnier »
-  - select#01a21ccd-ba16-7e76-90fe-8e67eeadfe12-agence.border-app-bord.bg-app-surface — 239×28px — «  »
-  - select#01a21ccd-ba16-7e76-90fe-8e67eeadfe12-statut.border-app-bord.bg-app-surface — 176×28px — «  »
+  - select#01a23155-974e-71d1-a826-85d58e08c43e-agence.border-app-bord.bg-app-surface — 239×28px — «  »
+  - select#01a23155-974e-71d1-a826-85d58e08c43e-statut.border-app-bord.bg-app-surface — 176×28px — «  »
 
 **`parametres-equipe` à 375 px — cibles sous le seuil (5 premières) :**
 
   - a.focus:bg-app-surface.focus:text-app-marque — 1×1px — « Aller au contenu »
   - a.text-app-marque.text-13 — 121×19px — « Affiche à imprimer »
   - summary.cursor-pointer.text-[13px] — 301×19px — « Modifier — D. Garnier »
-  - select#01a21ccd-ba16-7e76-90fe-8e67eeadfe12-agence.border-app-bord.bg-app-surface — 239×28px — «  »
-  - select#01a21ccd-ba16-7e76-90fe-8e67eeadfe12-statut.border-app-bord.bg-app-surface — 176×28px — «  »
+  - select#01a23155-974e-71d1-a826-85d58e08c43e-agence.border-app-bord.bg-app-surface — 239×28px — «  »
+  - select#01a23155-974e-71d1-a826-85d58e08c43e-statut.border-app-bord.bg-app-surface — 176×28px — «  »
 
 **`parametres-materiel` à 390 px — cibles sous le seuil (5 premières) :**
 
@@ -1140,18 +1121,18 @@ Chaque écran est photographié à **1280 px** (poste de travail), **1024 px** (
 **`agence-detail` à 390 px — cibles sous le seuil (5 premières) :**
 
   - a.focus:bg-app-surface.focus:text-app-marque — 1×1px — « Aller au contenu »
-  - input#debut-01a21ccd-b823-72f0-ae82-4db222571b94.border-app-bord.bg-app-surface — 112×30px — «  »
-  - input#fin-01a21ccd-b823-72f0-ae82-4db222571b94.border-app-bord.bg-app-surface — 112×30px — «  »
-  - input#debut-01a21ccd-b824-744a-80db-55646b798a46.border-app-bord.bg-app-surface — 112×30px — «  »
-  - input#fin-01a21ccd-b824-744a-80db-55646b798a46.border-app-bord.bg-app-surface — 112×30px — «  »
+  - input#debut-01a23155-93d3-794b-be72-b29f85d7f20f.border-app-bord.bg-app-surface — 112×30px — «  »
+  - input#fin-01a23155-93d3-794b-be72-b29f85d7f20f.border-app-bord.bg-app-surface — 112×30px — «  »
+  - input#debut-01a23155-93d6-736d-9630-0408f8b1570a.border-app-bord.bg-app-surface — 112×30px — «  »
+  - input#fin-01a23155-93d6-736d-9630-0408f8b1570a.border-app-bord.bg-app-surface — 112×30px — «  »
 
 **`agence-detail` à 375 px — cibles sous le seuil (5 premières) :**
 
   - a.focus:bg-app-surface.focus:text-app-marque — 1×1px — « Aller au contenu »
-  - input#debut-01a21ccd-b823-72f0-ae82-4db222571b94.border-app-bord.bg-app-surface — 112×30px — «  »
-  - input#fin-01a21ccd-b823-72f0-ae82-4db222571b94.border-app-bord.bg-app-surface — 112×30px — «  »
-  - input#debut-01a21ccd-b824-744a-80db-55646b798a46.border-app-bord.bg-app-surface — 112×30px — «  »
-  - input#fin-01a21ccd-b824-744a-80db-55646b798a46.border-app-bord.bg-app-surface — 112×30px — «  »
+  - input#debut-01a23155-93d3-794b-be72-b29f85d7f20f.border-app-bord.bg-app-surface — 112×30px — «  »
+  - input#fin-01a23155-93d3-794b-be72-b29f85d7f20f.border-app-bord.bg-app-surface — 112×30px — «  »
+  - input#debut-01a23155-93d6-736d-9630-0408f8b1570a.border-app-bord.bg-app-surface — 112×30px — «  »
+  - input#fin-01a23155-93d6-736d-9630-0408f8b1570a.border-app-bord.bg-app-surface — 112×30px — «  »
 
 **`agence-creation` à 390 px — cibles sous le seuil (5 premières) :**
 
@@ -1169,8 +1150,81 @@ Chaque écran est photographié à **1280 px** (poste de travail), **1024 px** (
   - input — 13×13px — «  »
   - button.bg-app-marque.text-app-marque-encre — 109×31px — « Enregistrer »
 
+**`forfait-detail` à 390 px — erreurs de console (5 premières) :**
+
+  - Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.
+
 **`forfait-detail` à 375 px — cibles sous le seuil (5 premières) :**
 
   - a.focus:bg-app-surface.focus:text-app-marque — 1×1px — « Aller au contenu »
   - input — 13×13px — «  »
   - button.bg-app-marque.text-app-marque-encre — 109×31px — « Enregistrer »
+
+**`parametres-prets` à 375 px — cibles sous le seuil (5 premières) :**
+
+  - a.focus:bg-app-surface.focus:text-app-marque — 1×1px — « Aller au contenu »
+
+**`intervention-pret-sans` à 1280 px — petits textes légers (5 premiers) :**
+
+  - span.font-normal — 13px/400 — « Priorité critique. »
+  - a.text-app-marque.underline — 13px/600 — « Atelier Ducos »
+  - a.text-app-marque.underline — 13px/600 — « Atelier principal »
+  - dd.font-semibold.break-words — 13px/600 — « Nouméa »
+  - dd.font-semibold.break-words — 13px/600 — « — »
+
+**`intervention-pret-sans` à 375 px — cibles sous le seuil (5 premières) :**
+
+  - a.focus:bg-app-surface.focus:text-app-marque — 1×1px — « Aller au contenu »
+  - a.text-app-encre-faible.text-13 — 181×19px — « ← Retour aux interventions »
+
+**`intervention-pret-sans` à 375 px — petits textes légers (5 premiers) :**
+
+  - span.font-normal — 13px/400 — « Priorité critique. »
+  - a.text-app-marque.underline — 13px/600 — « Atelier Ducos »
+  - a.text-app-marque.underline — 13px/600 — « Atelier principal »
+  - dd.font-semibold.break-words — 13px/600 — « Nouméa »
+  - dd.font-semibold.break-words — 13px/600 — « — »
+
+**`intervention-pret-en-cours` à 1280 px — petits textes légers (5 premiers) :**
+
+  - a.text-app-marque.underline — 13px/600 — « Atelier Ducos »
+  - a.text-app-marque.underline — 13px/600 — « Atelier sous contrat (démonstration) »
+  - dd.font-semibold.break-words — 13px/600 — « Nouméa »
+  - dd.font-semibold.break-words — 13px/600 — « — »
+  - dd.font-semibold.break-words — 13px/600 — « Local-000009 »
+
+**`intervention-pret-en-cours` à 375 px — cibles sous le seuil (5 premières) :**
+
+  - a.focus:bg-app-surface.focus:text-app-marque — 1×1px — « Aller au contenu »
+  - a.text-app-encre-faible.text-13 — 181×19px — « ← Retour aux interventions »
+  - input — 13×13px — «  »
+
+**`intervention-pret-en-cours` à 375 px — petits textes légers (5 premiers) :**
+
+  - a.text-app-marque.underline — 13px/600 — « Atelier Ducos »
+  - a.text-app-marque.underline — 13px/600 — « Atelier sous contrat (démonstration) »
+  - dd.font-semibold.break-words — 13px/600 — « Nouméa »
+  - dd.font-semibold.break-words — 13px/600 — « — »
+  - dd.font-semibold.break-words — 13px/600 — « Local-000009 »
+
+**`intervention-pret-en-retard` à 1280 px — petits textes légers (5 premiers) :**
+
+  - span.font-normal — 13px/400 — « CMP-4417-B, disponible le 09/12. »
+  - a.text-app-marque.underline — 13px/600 — « Atelier Ducos »
+  - a.text-app-marque.underline — 13px/600 — « Atelier principal »
+  - dd.font-semibold.break-words — 13px/600 — « Nouméa »
+  - dd.font-semibold.break-words — 13px/600 — « — »
+
+**`intervention-pret-en-retard` à 375 px — cibles sous le seuil (5 premières) :**
+
+  - a.focus:bg-app-surface.focus:text-app-marque — 1×1px — « Aller au contenu »
+  - a.text-app-encre-faible.text-13 — 142×19px — « ← Retour au planning »
+  - input — 13×13px — «  »
+
+**`intervention-pret-en-retard` à 375 px — petits textes légers (5 premiers) :**
+
+  - span.font-normal — 13px/400 — « CMP-4417-B, disponible le 09/12. »
+  - a.text-app-marque.underline — 13px/600 — « Atelier Ducos »
+  - a.text-app-marque.underline — 13px/600 — « Atelier principal »
+  - dd.font-semibold.break-words — 13px/600 — « Nouméa »
+  - dd.font-semibold.break-words — 13px/600 — « — »
