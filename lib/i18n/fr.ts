@@ -99,17 +99,13 @@ export const fr = {
   "connexion.mot_de_passe": "Mot de passe",
   "connexion.valider": "Se connecter",
   "connexion.code": "Code à six chiffres",
-  "connexion.code.accroche":
-    "Saisissez le code affiché par votre application d'authentification.",
   "connexion.code.valider": "Valider le code",
   // LA SAISIE D'UN CODE DE SECOURS (TR-34, 9CW-TP-S6) — second chemin de
   // l'étape, pour qui a perdu son application d'authentification mais a
   // noté ses codes à l'enrôlement (`enrolement.codes_secours.aide`). Format
   // mesuré sur la bibliothèque : dix caractères alphanumériques, un tiret
   // après le cinquième (`generateBackupCodesFn`, better-auth).
-  "connexion.code.secours.lien": "Utiliser un code de secours",
   "connexion.code.secours.champ": "Code de secours",
-  "connexion.code.secours.valider": "Valider le code de secours",
   "connexion.apres_enrolement":
     "Votre second facteur est actif. Reconnectez-vous en présentant votre code : la session qui porte vos droits est celle qui a présenté le facteur.",
 
@@ -128,11 +124,6 @@ export const fr = {
     "Une exception ne se pose jamais sans sa raison : écrivez le motif, pour que quelqu'un puisse la rejuger.",
   "vgp.motif_orphelin":
     "Ce motif n'explique aucune exception. Posez l'exception, ou retirez le motif.",
-  "vgp.a_determiner":
-    "À déterminer — personne n'a encore examiné si cette machine est soumise.",
-  "vgp.hors_registre": "Hors registre",
-  "vgp.sans_information": "Sans information",
-  "vgp.information_recue": "Dernière information reçue",
 
   // Portail client — CONSULTATION SEULE (L2-12, D92).
   "portail.titre": "Votre parc",
@@ -286,10 +277,6 @@ export const fr = {
   "portail.tarifs.regle_titre": "Règle de comptage du temps facturé",
   "portail.tarifs.forfaits_titre": "Forfaits",
   "portail.tarifs.forfaits_vide": "Aucun forfait n'est actif pour l'instant.",
-  "portail.tarifs.forfait_colonne_forfait": "Forfait",
-  "portail.tarifs.forfait_colonne_categorie": "Catégorie",
-  "portail.tarifs.forfait_colonne_conditions": "S'applique à",
-  "portail.tarifs.forfait_colonne_montant": "Montant HT",
 
   // Premier accès — l'écran où l'on CHOISIT son mot de passe (D65).
   // L'amorçage redirigeait ici depuis le 09/09 ; l'écran n'existait pas, et la
@@ -550,8 +537,6 @@ export const fr = {
   // compteur qu'on regarde sans jamais agir dessus apprend à ne plus lire les
   // compteurs* (§9, 11/09).
   "clients.sans_code_titre": "Sans",
-  "clients.sans_code_aide":
-    "Ces fiches n'ont pas de code de rapprochement\u00a0: un import ne saura pas les reconna\u00eetre et les recr\u00e9era. Le compteur porte sur toute la recherche, et non sur les seules lignes affich\u00e9es.",
   // L'AIDE DU CHAMP N'EST PAS L'AIDE DU COMPTEUR (constaté À L'IMAGE le
   // 14/09/2026). Le formulaire de création reprenait `clients.sans_code_aide`,
   // qui se termine par « Le compteur porte sur toute la recherche » — une
@@ -561,8 +546,6 @@ export const fr = {
   // l'image montre que l'une d'elles parle d'un écran qu'on ne regarde pas.
   "clients.code_externe.aide":
     "La cl\u00e9 par laquelle un import reconna\u00eet cette fiche. Sans elle, un import ne saura pas la rapprocher et cr\u00e9era un doublon. Elle est unique dans votre soci\u00e9t\u00e9, et peut rester vide.",
-  "clients.sans_code_aucune":
-    "Toutes les fiches de cette recherche portent un code de rapprochement.",
   // LA CARTE CLIENT (D123, N-08) — *elle dit où l'on intervient chez ce
   // client, et c'est la question qu'on se pose en ouvrant la liste.*
   // PASTILLES-1 (23/09/2026) : le libellé « lieu »/« lieux » de ce compteur
@@ -592,10 +575,6 @@ export const fr = {
   // LE BLOC « CONTACTS » (CONTACTS-1) — la fiche montre tous les
   // interlocuteurs du client, qu'ils soient du client (`site_id` nul) ou d'un
   // de ses sites. Le formulaire de création vit dans ce même bloc.
-  "clients.fiche.contacts": "Contacts",
-  "clients.fiche.contacts_vide":
-    "Aucun interlocuteur n'est enregistr\u00e9 pour ce client.",
-  "clients.action.creer": "Cr\u00e9er la fiche",
   "clients.action.modifier": "Enregistrer",
   "clients.cree": "La fiche client est cr\u00e9\u00e9e.",
   "clients.modifie": "La fiche client est enregistr\u00e9e.",
@@ -699,8 +678,6 @@ export const fr = {
     "Une ligne libre, en plus de la commune. Elle figure sur le bon.",
   "site.commune": "Commune",
   "site.zone_geo": "Zone géographique",
-  "site.latitude": "Latitude",
-  "site.longitude": "Longitude",
   // Décisives pour les sites miniers : badge, EPI, induction sécurité,
   // autorisation préalable (chapitre 2.9).
   "site.consignes_acces": "Consignes d'accès et de sécurité",
@@ -834,7 +811,6 @@ export const fr = {
     "interventions, celles qui restent \u00e0 planifier en t\u00eate ; la plus r\u00e9cente ensuite.",
   "sites.fiche.interventions_vide_prefixe":
     "Aucune intervention n'est enregistr\u00e9e pour ce",
-  "sites.action.creer": "Créer",
   "sites.retour_prefixe": "← Tous les",
   "sites.cree_prefixe": "Le",
   "sites.cree_suffixe": "a été créé.",
@@ -996,8 +972,6 @@ export const fr = {
   "import.anomalie.nombre_point_decimal":
     "Ce nombre utilise le point comme séparateur décimal. Utilisez la virgule : 1234,56 et non 1234.56.",
   "import.anomalie.cellule_vide": "Cette cellule est vide.",
-  "import.avertissement.colonne_inconnue":
-    "Cette colonne ne fait pas partie du modèle : elle est ignorée, et n'empêche pas l'import.",
 
   // ── L'ÉCRAN D'IMPORT (L1-11 ; I6, RG-IMP-01 à 05, D31, D54) ─────────────
   //
@@ -1117,7 +1091,6 @@ export const fr = {
   // autres).
   "imports.disponibles_reserve": "Réservé à d'autres rôles",
 
-  "imports.journal_titre": "Journal des chargements",
   "imports.journal_aide":
     "Les derniers lots contrôlés, du plus récent au plus ancien.",
   "imports.journal_vide": "Aucun fichier n'a encore été contrôlé.",
@@ -1284,10 +1257,6 @@ export const fr = {
   // D238 (ticket 9K17A-MATERIEL-SOUS-TYPE, 10/11/2026) — le sous-type d'un
   // modèle. « Introuvable » couvre AUSSI un sous-type d'une autre famille que
   // celle de la ligne : les distinguer ferait un oracle (D35, D50).
-  "imports.motif.sous_type_introuvable":
-    "Aucun sous-type de cette famille ne porte ce code. La correction est dans le référentiel des sous-types, ou dans la cellule qui le nomme.",
-  "imports.motif.sous_type_inactif":
-    "Ce sous-type existe mais a été désactivé : un import ne peut pas y rattacher un modèle. Réactivez-le dans son référentiel, ou laissez la cellule vide.",
   // 9K29, D243 — un libellé qui ne désigne aucun type d'intervention du
   // dictionnaire. Refusé ligne par ligne (I6), jamais résolu par
   // approximation vers « tous les types ».
@@ -1424,15 +1393,11 @@ export const fr = {
 
   // ── Le planning et les interventions (lot 2, D84) ────────────────────────
   "planning.titre": "Planning des techniciens",
-  "planning.sous_titre":
-    "Ce qui est posé, ce qui attend d'être posé, et ce qui a été fait.",
   "planning.file_attente": "À planifier",
-  "planning.vide": "Aucune intervention sur cette période.",
   "planning.creer": "Créer une intervention",
   // La flèche fait partie du LIBELLÉ lu à voix haute : elle est ici, comme
   // tout ce qu'un humain lit (L0-11), et non écrite en dur dans le composant.
   "planning.retour_fleche": "← Retour au planning",
-  "planning.periode": "Période affichée",
 
   // ── L'ÉCRAN « INTERVENTIONS » (N-01, 16/09/2026) ─────────────────────────
   //
@@ -1483,9 +1448,6 @@ export const fr = {
   // `interventions()` de la maquette en pose trois ; voir `kpiDuRegistre`
   // (`app/(back-office)/interventions/page.tsx`) pour ce que chacun compte
   // RÉELLEMENT — jamais les valeurs illustratives de la maquette (27, 2, 5).
-  "interventions.kpi_semaine": "Planifiées cette semaine",
-  "interventions.kpi_en_cours": "En cours",
-  "interventions.kpi_en_attente": "En attente",
   // « EN COURS » ET « EN ATTENTE » MÈNENT À L'ONGLET QU'ELLES COMPTENT, PAR
   // LA TUILE ELLE-MÊME (99V-GR6-TUILES, audit du 26/09/2026, constat G7) : le
   // lien texte qui doublait la tuile cliquable a été retiré (décision
@@ -1494,7 +1456,6 @@ export const fr = {
   // PG-C1c-EN-RETARD-REGISTRE, décision M1 du 27/09/2026) — un lien NU,
   // jamais composé avec les AUTRES filtres actifs (`hrefOnglet`) : sa portée
   // reste FIXE, quelle que soit la recherche en cours.
-  "interventions.lien_kpi_semaine": "Voir les interventions à venir →",
   "interventions.filtre_periode_du": "Depuis le",
   "interventions.filtre_periode_au": "Jusqu'au",
   // RG-PLA-08 (D129, 19/09/2026) : un client inactif ne s'affiche plus ici
@@ -1551,7 +1512,6 @@ export const fr = {
   "interventions.puce_tout_effacer": "Tout effacer",
   "interventions.puce_signe_retrait": "✕",
   "interventions.puce_bandeau_aria": "Filtres actifs",
-  "interventions.kpi_detail_filtre_actif": "sur tout le registre",
 
   // ── LES ONGLETS DU REGISTRE (52-REGISTRE-1, SAV-07) ──────────────────────
   // « Toutes » rend le comportement d'avant ce ticket ; les six autres
@@ -1937,7 +1897,6 @@ export const fr = {
   // (chantier 2.1) ou du mini-formulaire de la fiche (chantier 2.2).
   "intervention.machine.aucune_au_site":
     "Aucune machine n'est déclarée pour ce lieu d'intervention.",
-  "intervention.machine.ajouter_titre": "Ajouter une machine",
   "intervention.machine.ajouter_action": "Ajouter",
   // L'OPTION VIDE DU SÉLECTEUR DE MACHINE (PARCOURS-1) — distincte de
   // `intervention.machine.aucune_au_site`, qui dit qu'AUCUNE machine
@@ -2218,7 +2177,6 @@ export const fr = {
   // avant cette transmission.
   "intervention.action.transmettre": "Transmettre au technicien",
   "intervention.action.deplacer": "Déplacer",
-  "intervention.action.planifier": "Planifier",
   "intervention.action.cloturer": "Clôturer",
   // RG-INT-03 (D278, 9H1).
   "intervention.action.valider_rapport": "Valider le rapport",
@@ -2413,11 +2371,9 @@ export const fr = {
   "intervention.refus.etat_machine_hors_perimetre":
     "Vous ne pouvez pas changer l'état de cette machine.",
 
-  "intervention.cloture.temps_mesure": "Temps mesuré par le compteur",
   "intervention.cloture.temps_valide": "Temps validé",
   "intervention.cloture.temps_valide_saisie":
     "Temps validé (en minutes — ex. 90 = 1 h 30)",
-  "intervention.cloture.sans_compteur": "Aucun compteur n'a tourné",
   // GÉNÉRALISÉS (9I8A1-REPRISE-9I8A, décision d'Alexis du 29/10/2026) — ces
   // deux libellés disaient « au quart d'heure » et « d'une heure », vrai
   // seulement de l'ANCIENNE règle. La règle est désormais réglable PAR
@@ -2729,15 +2685,10 @@ export const fr = {
   // ── LA SUSPENSION ET LA FILE « EN ATTENTE DE PIÈCE » (L2-10, RG-INT-06) ──
   "intervention.suspension.titre": "Suspendre l'intervention",
   "intervention.suspension.motif": "Motif de la suspension",
-  "intervention.suspension.motif_aide":
-    "Obligatoire. Une intervention arrêtée sans qu'on sache pourquoi est une intervention perdue : celui qui la retrouvera dans trois semaines n'aura personne à qui demander.",
   "intervention.suspension.piece": "Référence de la pièce attendue",
   "intervention.suspension.date_dispo": "Disponibilité prévue",
   "intervention.suspension.piece_aide":
     "Pour une attente de pièce seulement, et les deux vont ensemble : une référence sans date de disponibilité fait une file d'attente qu'on ne sait pas trier.",
-  "intervention.suspension.depuis": "Suspendue depuis",
-  "intervention.suspension.horizon_depasse":
-    "La date de disponibilité annoncée est passée.",
   "intervention.action.suspendre": "Suspendre",
   "intervention.action.reprendre": "Reprendre",
   "intervention.refus.deja_suspendue":
@@ -2845,7 +2796,6 @@ export const fr = {
   "intervention.saisies_apres_cloture.type.photo": "Photo",
   "intervention.saisies_apres_cloture.type.machine": "Machine",
   "intervention.pauses.en_cours": "En cours",
-  "intervention.pauses.duree": "Durée",
   "intervention.pauses.motif": "Motif",
   "intervention.pauses.ouverte_par": "Ouverte par",
   "intervention.pauses.fermee_par": "Fermée par",
@@ -2907,8 +2857,6 @@ export const fr = {
   "intervention.bon.date_bon": "Date",
   "intervention.bon.retour_fiche": "← Fiche",
   "intervention.bon.imprimer": "Imprimer le bon",
-  "intervention.bon.refus.acces":
-    "Votre rôle ne permet pas de consulter le bon de cette intervention.",
   // LE BON N'EXISTE QUE POUR UN TRAVAIL FAIT (AFFICHAGE-MATERIEL-1,
   // 23/09/2026) — *mesuré en production le 23/09/2026 : le lien « Bon
   // d'intervention » était proposé sur une intervention encore `planifiee`.*
@@ -2998,7 +2946,6 @@ export const fr = {
   // jamais ici : cette clé ne porte que le mot seul.
   "demande.fiche.titre": "Demande",
   "demande.source": "Origine",
-  "demande.urgence": "Urgence",
   "demande.description": "Symptôme décrit",
   "demande.machine_arretee": "Machine à l'arrêt",
   "demande.date_souhaitee": "Date souhaitée",
@@ -3082,11 +3029,8 @@ export const fr = {
   // que L2-06 nommait manquants restent manquants nulle part ailleurs : ce
   // ticket les écrit, et se sert des clés ci-dessus sans en redéfinir le
   // sens.
-  "demandes.sous_titre":
-    "Les demandes ouvertes, de la plus ancienne à la plus récente.",
   "demandes.vide":
     "Aucune demande en attente de qualification : la file est à jour.",
-  "demande.colonne_statut": "Statut",
   "demande.colonne_deposee_le": "Déposée le",
   // ── ONGLETS « À TRAITER » / « TRAITÉES » (TP-DEM, IN-40 ; D164) ──────────
   "demandes.onglet.a_traiter": "À traiter",
@@ -3108,11 +3052,7 @@ export const fr = {
   "demande.total": "demandes",
   "demandes.ordre_ancienne": "la plus ancienne d'abord",
   "demandes.ordre_recente": "la plus récente d'abord",
-  "demandes.traitees.sous_titre":
-    "Les demandes transformées ou closes sans suite, de la plus récente à la plus ancienne.",
   "demandes.traitees.vide_titre": "Aucune demande traitée",
-  "demandes.traitees.vide":
-    "Les demandes transformées ou closes sans suite apparaîtront ici.",
   "demande.sans_interlocuteur": "Aucun interlocuteur renseigné.",
   "demande.sans_valeur": "—",
   "demande.machine_arretee_oui": "Oui, à l'arrêt",
@@ -3232,7 +3172,6 @@ export const fr = {
   "terrain.reserve.description":
     "Cette application est réservée aux comptes techniciens. Votre planning habituel reste accessible depuis le lien ci-dessous.",
   "terrain.reserve.retour": "Retour au planning",
-  "terrain.date": "Date",
   "terrain.creneau": "Créneau",
   // ITINÉRAIRE (9K11-LIBELLES-SUITES-ITINERAIRE) — un lien `geo:` générique
   // (`lienItineraire`, `components/terrain/presentation.ts`) : l'appareil
@@ -3284,7 +3223,6 @@ export const fr = {
   "terrain.minutes": "min",
 
   // LA FICHE, LES CHAMPS AJOUTÉS (9DI-TP-TER1-JOURNEE-FICHE, QE-11)
-  "terrain.sur_place": "Sur place",
   "terrain.contact_sans_numero": "Aucun numéro enregistré.",
 
   // LA BARRE BASSE DU TERRAIN (QE-11, D161) — deux entrées seulement.
@@ -3393,10 +3331,8 @@ export const fr = {
     "La photo est trop volumineuse (1 Mo maximum).",
   "terrain.photos.reduction_impossible":
     "La photo n'a pas pu être réduite sur ce téléphone. Réessayez.",
-  "terrain.photos.apercu": "Aperçu de la photo réduite",
   "terrain.photos.envoi": "Envoi…",
   "terrain.photos.enregistree": "Photo enregistrée.",
-  "terrain.photos.echec": "Échec : réessayez.",
   "terrain.photos.sans_legende": "Sans légende",
   "terrain.photos.etat_envoyee": "Envoyée",
   "terrain.photos.etat_en_attente": "En attente du réseau",
@@ -3418,8 +3354,6 @@ export const fr = {
   "terrain.photos.supprimer_confirmation":
     "Supprimer cette photo ? Cette action est définitive.",
   "terrain.photos.supprimer_confirmer": "Supprimer",
-  "terrain.photos.supprimer_echec":
-    "La photo n'a pas pu être supprimée. Réessayez.",
   "terrain.photos.retirer_de_la_file": "Retirer cette photo",
   "terrain.photos.retirer_de_la_file_confirmation":
     "Retirer cette photo ? Elle ne sera pas envoyée.",
@@ -3479,8 +3413,6 @@ export const fr = {
   "terrain.signature.motif_placeholder": "Raison de l'absence ou du refus…",
   "terrain.signature.motif_manquant":
     "Le motif est obligatoire pour enregistrer une absence ou un refus de signer.",
-  "terrain.signature.option_manquante":
-    "Choisissez une option avant d'enregistrer : signature, absence ou refus.",
   // LA QUALITÉ EN SEGMENTS (point 2, 9L04H-TERRAIN-RECAPITULATIF-SIGNATURE,
   // décision d'Alexis du 13/11/2026) — `signataire_qualite` reste un champ
   // texte libre en base (aucune migration) : ces trois libellés ne sont que
@@ -3540,8 +3472,6 @@ export const fr = {
     "Cette fiche n'est pas dans la copie de ce téléphone.",
   "terrain.hors_reseau.photo_singulier": "photo — visible avec le réseau",
   "terrain.hors_reseau.photos_pluriel": "photos — visibles avec le réseau",
-  "terrain.hors_reseau.terminer_disponible":
-    "Peut être terminée dès le retour du réseau.",
   "terrain.bandeau.prefixe": "Hors connexion — copie du",
   "terrain.bandeau.suffixe": ", lecture seule",
   // LA FICHE DE TRAVAIL N'EST PAS EN LECTURE SEULE (9F4H6, point 4) — au-
@@ -3741,7 +3671,6 @@ export const fr = {
   //
   // Le catalogue naissait vide PAR DÉCISION, et il le restait : aucun chemin
   // ne permettait d'y mettre une ligne autrement qu'en SQL.
-  "forfaits.creer": "Ajouter un forfait",
   "forfaits.modifier": "Modifier",
   "forfaits.enregistrer": "Enregistrer",
   "forfaits.champ.code": "Code",
@@ -3752,9 +3681,6 @@ export const fr = {
   "forfaits.champ.actif": "Actif",
   "forfaits.champ.zone": "Zone géographique",
   "forfaits.champ.zone_aucune": "Toutes les zones",
-  "forfaits.actions": "Actions",
-  "forfaits.activer": "Activer",
-  "forfaits.desactiver": "Désactiver",
   // Un forfait ne se SUPPRIME pas : une intervention le désigne, et une facture
   // émise sous un forfait disparu ne s'explique plus.
   "forfaits.desactiver_explication":
@@ -3778,17 +3704,11 @@ export const fr = {
   "forfaits.refus.sans_devise":
     "Cette société ne porte aucune devise : un forfait ne peut pas être créé tant qu'elle n'en a pas.",
   "forfaits.titre": "Forfaits applicables",
-  "forfaits.sous_titre":
-    "Pour une zone donnée, quels forfaits s'appliquent et dans quel ordre.",
   "forfaits.zone": "Zone géographique",
   "forfaits.voir": "Voir",
-  "forfaits.vide":
-    "Le catalogue est vide. Aucun forfait ne se facture tant qu'aucun n'est saisi.",
   "forfaits.rang": "Rang",
   // ARBITRAGE D128 (18/09/2026) — la nature du forfait, exposée en colonne à
   // côté du regroupement qu'elle sert déjà (voir `Nature` dans forfaits/page.tsx).
-  "parametres.forfaits_categorie": "Catégorie",
-  "forfaits.code": "Forfait",
   "forfaits.montant": "Montant",
   "forfaits.conditions": "Conditions",
   "forfaits.verdict": "Pour cette zone",
@@ -3807,8 +3727,6 @@ export const fr = {
   "forfaits.actif": "Actif",
   "forfaits.inactif": "Inactif",
   "forfaits.non_applique": "Non appliqué par le calcul aujourd'hui",
-  "forfaits.explication_rang":
-    "Le plus petit rang l'emporte. Deux forfaits de même nature ne peuvent pas partager un rang : la base le refuse, pour que deux interventions identiques ne se facturent jamais différemment selon l'ordre où les forfaits ont été saisis.",
   // PA-19 (audit du 28/09/2026), D11 (docs/arbitrages.md) — sans forfait de
   // déplacement pour la zone, le déplacement n'est pas facturé ; la phrase le
   // dit plutôt que de laisser la section disparaître en silence. Voir
@@ -3822,8 +3740,6 @@ export const fr = {
   // en service, qui refuse dès qu'une société porte déjà un taux. Un tarif
   // qui change (hausse, correction) n'avait nulle part où aller.
   "taux_horaire.titre": "Taux horaire",
-  "taux_horaire.sous_titre":
-    "Le taux horaire de main-d'œuvre, et son historique. Un taux ne se modifie jamais : il se succède, à une date d'effet, sans changer aucune intervention déjà valorisée.",
   // 9EWE1-TARIFS-SOLDE, point 2 — « En vigueur aujourd'hui » devenait
   // trompeur une fois qu'un taux futur porte son propre badge « À partir
   // du … » juste à côté : le taux courant n'a plus besoin de dire
@@ -3841,7 +3757,6 @@ export const fr = {
   "taux_horaire.champ.montant": "Montant, en unités mineures",
   "taux_horaire.champ.date_effet": "Date d'effet",
   "taux_horaire.continuer": "Continuer",
-  "taux_horaire.confirmer.titre": "Confirmer le nouveau taux",
   "taux_horaire.confirmer.explication":
     "Ce taux s'appliquera à compter de la date d'effet indiquée, à toute intervention valorisée à partir de ce jour. Il ne change aucune intervention déjà valorisée.",
   "taux_horaire.confirmer.montant": "Montant",
@@ -3951,7 +3866,6 @@ export const fr = {
   "parametres.horaires": "Horaires",
   "parametres.pas": "Pas des créneaux (minutes)",
   "parametres.pas_enregistrer": "Enregistrer le pas",
-  "parametres.creneaux_exemple": "Créneaux proposés un jour ouvré",
   "parametres.sans_calendrier":
     "Aucun calendrier n'est rattaché : aucun créneau ne peut être proposé.",
   // ── LES COLONNES DU TABLEAU DENSE (R2-05) ────────────────────────────────
@@ -3969,10 +3883,6 @@ export const fr = {
   // « site » depuis N-10, si bien qu'aucune composition par
   // `motDansUnePhrase` n'est plus nécessaire ici (D5, D47 restent respectés :
   // le mot n'apparaît simplement plus dans cette phrase).
-  "parc.sous_titre":
-    "Recherche sur l’identifiant, le numéro de série, la désignation et le client.",
-  "parc.recherche_champ":
-    "Rechercher un identifiant, un numéro de série, une désignation ou un client",
   "parc.recherche_action": "Rechercher",
   "parc.filtre_statut.libelle": "Filtrer par statut",
   // LE LIBELLÉ DU FILTRE EST DÉJÀ AU-DESSUS (9EWA-RENDU-VISUEL-1, point 4) —
@@ -3996,8 +3906,6 @@ export const fr = {
   // pouvait le dire — le cas n'existe que sur un parc qui porte exactement une
   // fiche incomplète.
   "parc.total_un": "machine",
-  "parc.incompletes": "fiches à compléter",
-  "parc.incompletes_un": "fiche à compléter",
   "parc.a_completer": "À compléter",
   "parc.famille": "Famille",
   // LES QUATRE CLÉS QUI SUIVENT NE SERVENT PLUS QUE LA FICHE MACHINE
@@ -4005,23 +3913,14 @@ export const fr = {
   // devenue un maître-détail (N-10, D125) et ne rend plus de `<th>`. Ce
   // ticket ne touche pas la fiche — « une proposition à la fois » — donc ces
   // quatre clés restent, à l'identique.
-  "parc.colonne_serie": "N° de série",
-  "parc.colonne_lieu": "Client / lieu",
-  "parc.colonne_mise_en_service": "Mise en service",
-  "parc.colonne_statut": "Statut",
   // ── LES TROIS KPI DU BANDEAU — libellés de `parc()`, mesurés N-10 (D125) ──
   "parc.kpi_affichees": "Machines affichées",
   "parc.kpi_garantie": "Garanties < 90 jours",
   "parc.kpi_en_panne": "En panne ou arrêtées",
-  "parc.kpi_sur": "sur",
-  "parc.kpi_affichees_total": "au total",
-  "parc.kpi_en_panne_detail_panne": "en panne",
   // Accordé via `decompte()` depuis le lot AV-14 (19/09/2026) — « 1 arrêtées »
   // était l'un des cinq pluriels invariants mesurés à demeure.
   // `kpi_en_panne_detail_panne` ci-dessus reste invariant : « en panne » ne
   // s'accorde pas.
-  "parc.kpi_en_panne_detail_arretee_un": "arrêtée",
-  "parc.kpi_en_panne_detail_arretees": "arrêtées",
   // LE DÉCOMPTE QUI OCCUPAIT L'EN-TÊTE (§1 du ticket N-10) — « quitte
   // l'en-tête, devient le détail du premier KPI » : la maquette n'y place que
   // des boutons, tous deux des écarts nommés ici (lib/machines/
@@ -4050,7 +3949,6 @@ export const fr = {
   "parc.export_colonne_reference_modele": "Référence du modèle",
   "parc.export_colonne_annee_vente": "Année de vente",
   "parc.export_colonne_statut": "Statut",
-  "parc.kv_contrat": "Contrat",
   // LE SYMBOLE DE `.machine-symbol` — une seule lettre, décorative, mais
   // visible à l'écran : elle passe par le dictionnaire comme tout le reste
   // (L0-11), pas parce qu'elle se traduirait un jour, mais parce que le
@@ -4357,7 +4255,6 @@ export const fr = {
   // banni\u00e8re : le surtitre nomme la r\u00e9f\u00e9rence, le titre nomme l'objet
   // (famille \u00b7 marque r\u00e9f\u00e9rence), compos\u00e9 une seule fois par `titreMachine`.
   "machine.fiche.surtitre_machine": "Machine",
-  "machine.fiche.sous_titre_separateur": "\u00b7",
   // 9I5-ECRANS-INCOMPLETS-LE-DISENT \u2014 ce que cette fiche ne montre pas
   // encore. Source : D192 (QT-12) \u2014 \u00ab La carte \u00ab VGP \u00bb s\u00e9par\u00e9e, l'emplacement
   // des gestes sur la machine (\u2026) et l'historique des \u00e9tats et des
@@ -4466,7 +4363,6 @@ export const fr = {
   // l'ORDRE — famille, marque, référence, numéro de série, année de vente —
   // avant les champs facultatifs (RG-PAR-02 : quatre obligatoires, le reste
   // se complète plus tard).
-  "machine.action.modifier": "Modifier",
   // CRÉATIONS-2 (9EK-TP-UX5-2-CREATIONS-2, D184) — « Enregistrer » restait
   // dupliquée sous deux clés sans qu'aucun écran ne lise celle-ci : le gabarit
   // du 28/09 lui donne son propre texte, « Enregistrer » restant celui de la
@@ -4562,9 +4458,6 @@ export const fr = {
   "machine.garantie.non_renseignee": "Non renseignée",
   "machine.champ.statut": "Statut",
   "machine.champ.criticite": "Criticité",
-  "machine.champ.aucun_modele": "Aucun modèle actif dans cette société.",
-  "machine.champ.aucun_client": "Aucun client actif dans cette société.",
-  "machine.champ.aucun_site": "Choisissez d'abord un client.",
   "criticite_machine.bloquante": "Bloquante",
   "criticite_machine.importante": "Importante",
   "criticite_machine.normale": "Normale",
@@ -4678,7 +4571,6 @@ export const fr = {
   "parametres.colonne_creneaux": "Créneaux",
   "parametres.aucune_agence":
     "Aucun établissement n'est enregistré pour cette société.",
-  "parametres.sans_calendrier_court": "Aucun calendrier",
   "parametres.refus_pas":
     "Le pas des créneaux se règle en minutes entières, entre 1 et 480.",
 
@@ -4709,8 +4601,6 @@ export const fr = {
   "calendrier.pas_courant": "Pas des créneaux",
   "calendrier.creneaux_du_jour": "Créneaux proposés",
   "calendrier.aucun_creneau": "Aucun créneau",
-  "calendrier.introuvable":
-    "Ce calendrier n'est pas lisible sous la société active.",
   // ── CE QUI SE RECALCULE QUAND ON CHANGE UN HORAIRE (R3-13, question 1) ────
   //
   // L'effet rétroactif n'est pas empêchable ici : rien n'est matérialisé, et le
@@ -4841,7 +4731,6 @@ export const fr = {
   // en tête d'un `<select>` requis (TP-A6-TRIS-MISE-EN-PAGE, 30/09/2026).
   "absences.choisir_personne": "Choisir un technicien…",
   "absences.obligatoire": "(obligatoire)",
-  "absences.periode": "Période",
   "absences.du": "Du",
   "absences.au": "Au",
   // ── L'ACTION DE LA COLONNE — DÉPEND DE L'ÉTAT DE LA LIGNE (QT-15, D136) ───
@@ -5216,8 +5105,6 @@ export const fr = {
   "materiel.aucun_sous_type": "Aucun sous-type n’est encore déclaré.",
   "materiel.sous_type_sans_famille":
     "Déclarez d’abord une famille : un sous-type en désigne une, et la base le refuse sans elle.",
-  "materiel.sous_types_compte": "sous-types",
-  "materiel.sous_types_compte_un": "sous-type",
   "materiel.recherche_sous_types": "Code ou libellé",
   "materiel.refus.code_pris_sous_type":
     "Ce code de sous-type est déjà pris dans cette famille.",
@@ -5346,7 +5233,6 @@ export const fr = {
   "intervention.pret.champ_etat_depart": "État au départ",
   "intervention.pret.champ_observations": "Observations",
   "intervention.pret.preter_action": "Prêter un appareil",
-  "intervention.pret.en_cours_titre": "Prêt en cours",
   "intervention.pret.en_retard": "En retard",
   "intervention.pret.champ_date_retour": "Date de retour",
   "intervention.pret.champ_etat_retour": "État au retour",
@@ -5398,7 +5284,6 @@ export const fr = {
   // ── « PRÊTS EN RETARD » AU TABLEAU DE BORD ───────────────────────────────
   "tableau_de_bord.prets_en_retard.titre": "Prêts en retard",
   "tableau_de_bord.prets_en_retard.vide": "Aucun prêt en retard.",
-  "tableau_de_bord.prets_en_retard.voir": "Voir l’intervention",
 
   // ── LES MODÈLES DE CHECKLIST (9K19-CHECKLIST-PARAMETRAGE, CK3) ───────────
   "checklist.parametrage.titre": "Modèles de checklist",
@@ -5441,7 +5326,6 @@ export const fr = {
     "Ajoutez un modèle, puis publiez sa première version.",
   "checklist.parametrage.creer_modele": "Ajouter un modèle",
   "checklist.parametrage.creer_action": "Ajouter",
-  "checklist.parametrage.enregistrer": "Enregistrer",
   "checklist.parametrage.annuler": "Annuler",
   "checklist.parametrage.publier": "Publier une version",
   "checklist.parametrage.version_numero_prefixe": "Version",
@@ -5481,7 +5365,6 @@ export const fr = {
 
   // ── L'ÉDITEUR DE VERSION (9K19-CHECKLIST-PARAMETRAGE, CK3) ───────────────
   "checklist.parametrage.version_titre": "Publier une version",
-  "checklist.parametrage.retour": "Retour",
   "checklist.parametrage.point_section": "Section",
   "checklist.parametrage.point_ordre": "Ordre",
   "checklist.parametrage.point_libelle": "Libellé du point",
@@ -5520,8 +5403,6 @@ export const fr = {
   // dessous). Le même mot sert aussi au terrain, aux bons (CK8) et à la
   // fiche bureau (CK9), qui lisent cette même clé.
   "checklist.terrain.non_conforme": "Non conforme",
-  "checklist.terrain.afficher_detail": "Afficher le détail",
-  "checklist.terrain.masquer_detail": "Masquer le détail",
   "checklist.terrain.option_conforme": "Conforme",
   "checklist.terrain.option_sans_objet": "Sans objet",
   "checklist.terrain.choisir": "Choisir…",
@@ -5915,7 +5796,6 @@ export const fr = {
   "tableau_de_bord.priorites_filtre_tous": "Tous les besoins",
   "tableau_de_bord.priorites_filtrer_action": "Filtrer",
   "tableau_de_bord.priorites_vide": "Aucune priorité dans ce filtre.",
-  "tableau_de_bord.priorites_ouvrir": "Ouvrir",
   "tableau_de_bord.priorites_pied_prefixe": "Les",
   "tableau_de_bord.priorites_pied_suffixe": "plus urgentes, sur",
   "tableau_de_bord.categorie_urgent": "Urgences",
@@ -6112,7 +5992,6 @@ export const fr = {
   // D88, appliquée à une identité.
   "planning.nom_non_demande": "Technicien (anomalie : nom non demandé)",
   "planning.semaine": "Semaine",
-  "planning.du": "du",
   "planning.au": "au",
   "planning.semaine_avant": "← Semaine précédente",
   "planning.semaine_apres": "Semaine suivante →",
@@ -6192,8 +6071,6 @@ export const fr = {
   // (lot AV-14, 19/09/2026) : « 1 dossiers » était l'un des cinq pluriels
   // invariants mesurés à demeure, avec `planning.creneaux_libres` juste
   // au-dessus dans ce fichier.
-  "planning.file_attente_dossier_un": "intervention",
-  "planning.file_attente_dossiers": "interventions",
   // ── LA COLONNE « À TRAITER », À ONGLETS (PG-C2-FILE-ONGLETS) ────────────
   //
   // Remplace le titre unique « À planifier » : quatre onglets, chacun sa
@@ -6337,9 +6214,6 @@ export const fr = {
   "planning.creneau_libre_un": "créneau libre",
   "planning.creneaux_libres": "créneaux libres",
   "planning.pas": "pas de",
-  "planning.jour_occupe": "Occupé",
-  "planning.jour_libre": "Libre",
-  "planning.jour_hors_ouverture": "Hors ouverture",
   // L'EN-TÊTE DE LA GRILLE SEMAINE DIT LE FÉRIÉ (PG-A1-FERIES-GRILLE,
   // 28/09/2026) — un jour fermé par un férié ou un pont alors que son jour de
   // semaine est ordinairement travaillé, jamais un simple jour de repos.
@@ -6637,7 +6511,6 @@ export const fr = {
   "sante.comptes": "Comptes enregistrés",
   "sante.oui": "oui",
   "sante.non": "non",
-  "sante.inconnu": "inconnu",
   "sante.non_lisible": "non lisible d’ici",
   "sante.tout_va_bien": "L'installation répond et paraît complète.",
   "sante.quelque_chose_cloche":
@@ -6745,7 +6618,6 @@ export const fr = {
   // Composé avec `mot("agence")` au point d'usage : « Agence de rattachement ».
   "equipe.agence_suffixe": "de rattachement",
   "equipe.choisir_rattachement": "Sélectionner un rattachement",
-  "equipe.activite": "Activité",
   "equipe.actif": "Actif",
   "equipe.inactif": "Inactif",
   // SALARIÉ OU PATENTÉ (QG-9, 27/09/2026 ; précisions du pilote du 03/10/2026,
@@ -6930,7 +6802,6 @@ export const fr = {
   "contact.role.comptabilite": "Comptabilité",
   "contact.rattachement": "Rattachement",
   "contact.rattachement.client": "Contact du client (aucun lieu associé)",
-  "contact.actif": "Actif",
   "contact.inactif": "Inactif",
 
   // LE BLOC DES INTERLOCUTEURS, AU GABARIT DE FICHE (QE-9, QE-13a ;
@@ -6974,8 +6845,6 @@ export const fr = {
 
   // Depuis la fiche d'un site (`/sites/[id]`).
   "sites.fiche.contacts": "Interlocuteurs",
-  "sites.fiche.contacts_vide_prefixe":
-    "Aucun interlocuteur n'est enregistré pour ce",
 
   // ── FIXTURES DE L'ÉPREUVE DE BOUT EN BOUT (tests/e2e/contacts.spec.ts) ────
   //
@@ -7146,10 +7015,8 @@ export const fr = {
   "clients.action.ajouter_intervention": "+ Intervention",
   "clients.fiche.sites.equipements": "Machines",
 
-  "sites.fiche.synthese.equipements": "Machines",
   "sites.fiche.synthese.interventions_ouvertes": "Interventions ouvertes",
   "sites.fiche.synthese.derniere_intervention": "Dernière intervention",
-  "sites.fiche.synthese.vgp_prochaine": "Prochaine VGP due",
   // TP-A2 (29/09/2026) — la tuile peut n'avoir AUCUNE échéance connue tout en
   // portant des machines soumises jamais informées : le dire évite que ce
   // site se lise comme « rien à prévoir » (D88).
@@ -7158,7 +7025,6 @@ export const fr = {
   "sites.action.ajouter_machine": "+ Machine",
 
   // ── LE BLOC « ÉQUIPEMENTS DU SITE » (FICHE-360-1) ───────────────────────
-  "sites.fiche.equipements": "Machines enregistrées",
   "sites.fiche.equipements_vide_prefixe":
     "Aucune machine n'est enregistrée pour ce",
   "sites.fiche.equipements.colonne_famille": "Famille",
