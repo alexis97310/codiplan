@@ -23,13 +23,18 @@ import { ouvrirUneSession } from "./setup/session";
  * mot plus long que celui de la scène actuelle y rendrait la différence
  * visible, et ce lot ne la fabrique pas pour ce seul besoin de capture.
  */
-test.skip(!process.env.CAPTURES_9L87R, "hors dépôt par défaut (CAPTURES_9L87R)");
+test.skip(
+  !process.env.CAPTURES_9L87R,
+  "hors dépôt par défaut (CAPTURES_9L87R)",
+);
 
 const VIEWPORT_375 = { width: 375, height: 812 };
 const PHASE = process.env.CAPTURES_9L87R_PHASE === "apres" ? "apres" : "avant";
 
 function admin(): PrismaClient {
-  return new PrismaClient({ datasources: { db: { url: urlAdministration() } } });
+  return new PrismaClient({
+    datasources: { db: { url: urlAdministration() } },
+  });
 }
 
 test("demande — fiche, 375 px", async ({ page }) => {
