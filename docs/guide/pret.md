@@ -2,11 +2,11 @@
 
 Il arrive qu'un client ait besoin d'un appareil de remplacement en attendant une pièce ou une réparation. CODIPLAN suit ce prêt depuis l'intervention concernée.
 
-*Aucune capture d'écran dédiée n'est disponible dans `docs/captures/` pour cette fonctionnalité ; elle apparaît sous forme de carte dans des écrans déjà illustrés ailleurs dans ce guide (fiche intervention, fiche client, tableau de bord).*
-
 ## Le parc de prêt
 
-Les appareils disponibles pour le prêt sont réglés dans **Paramètres > Prêts**, réservé au bureau. Chaque appareil a une désignation, une marque, un modèle, un numéro de série, et un statut : disponible, prêté, ou en révision. Un appareil déjà prêté ne peut pas changer de statut à la main — seul l'enregistrement de son retour le débloque. On ne supprime jamais un appareil, on le désactive.
+Les appareils disponibles pour le prêt ont un écran dédié, **Paramètres > Prêts**, réservé au bureau. Chaque appareil a une désignation, une marque, un modèle, un numéro de série, et un statut : disponible, prêté, ou en révision. Un appareil déjà prêté ne peut pas changer de statut à la main — seul l'enregistrement de son retour le débloque. On ne supprime jamais un appareil, on le désactive.
+
+![Le parc de prêt](../captures/parametres-prets--clair--1280.png)
 
 ## Prêter un appareil
 
@@ -16,6 +16,12 @@ Depuis la fiche d'une intervention, la carte **Prêt** permet de prêter un appa
 2. Faire signer le client sur l'écran (signature tactile, avec son nom et, si besoin, sa qualité) — **ou**, si le client ne peut pas signer, indiquer le motif (absent, refuse de signer...). L'un des deux est obligatoire, jamais les deux à la fois, jamais aucun des deux.
 
 Ce geste crée le prêt et marque l'appareil comme prêté.
+
+![La carte « Prêt » sans appareil prêté](../captures/intervention-pret-sans--clair--1280.png)
+
+Une fois le prêt en cours, la carte montre l'appareil et sa date de retour prévue :
+
+![La carte « Prêt » avec un appareil en cours](../captures/intervention-pret-en-cours--clair--1280.png)
 
 ## Le bon de prêt
 
@@ -37,3 +43,5 @@ Un prêt est en retard dès que sa date de retour prévue est dépassée et qu'i
 - sur le **tableau de bord**, dans un bloc dédié listant chaque prêt en retard avec un lien vers son intervention ;
 - sur la **fiche du client**, dans la liste de ses prêts, avec un badge « en retard » bien visible ;
 - directement sur la carte **Prêt** de l'intervention concernée.
+
+![La carte « Prêt » d'un appareil en retard](../captures/intervention-pret-en-retard--clair--1280.png)
