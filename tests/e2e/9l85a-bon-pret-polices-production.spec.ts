@@ -25,6 +25,14 @@ import { expect, test } from "@playwright/test";
  * `app/api/prets/[id]/bon` — la seconde ne l'appelle pas elle-même, mais son
  * `.nft.json` embarquait déjà tout le graphe de `@react-pdf/renderer` avant
  * ce lot, mesuré).
+ *
+ * COMPLÉTÉ PAR 9L91-GARDIEN-PARCOURS-BUILD-PRODUCTION : chaque police
+ * standard requiert elle-même, par un chemin relatif, un fichier de glyphes
+ * sous `standard-fonts/chunks/` (`standardGlyphNames-<hash>.cjs`) — absent
+ * lui aussi du paquet tracé avant ce lot (mesuré en servant le paquet
+ * AUTONOME, hors du dépôt, avec `scripts/servir-production-isolee.mts` :
+ * `next start` en local ne le voit jamais, le vrai `node_modules` masquant
+ * l'absence, comme pour les 14 fichiers directs ci-dessous).
  */
 
 const POLICES_STANDARD_PDFKIT = [
@@ -62,5 +70,14 @@ for (const routeNft of ROUTES_A_GARANTIR) {
         ),
       ).toBe(true);
     }
+    // LE FICHIER DE GLYPHES, UN NIVEAU PLUS BAS (9L91) — chaque police
+    // standard le requiert elle-même par un chemin relatif
+    // (`standard-fonts/chunks/standardGlyphNames-<hash>.cjs`) ; son hash
+    // suit la version de `pdfkit`, jamais figé ici.
+    expect(
+      contenu.files.some((fichier) =>
+        /standard-fonts\/chunks\/standardGlyphNames-.+\.cjs$/.test(fichier),
+      ),
+    ).toBe(true);
   });
 }

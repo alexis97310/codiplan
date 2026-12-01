@@ -19,7 +19,33 @@ import type { NextConfig } from "next";
  * qu'aucune restitution ni aucun lien externe connu ne vise encore
  * `/planning/{id}` ou `/planning/nouvelle`.
  */
+/**
+ * LE PAQUET AUTONOME (`output: "standalone"`) — RÉSERVÉ AU GARDIEN
+ * 9L91-GARDIEN-PARCOURS-BUILD-PRODUCTION, derrière une variable que seul lui
+ * positionne (`GARDIEN_PARCOURS_PRODUCTION_STANDALONE=1`).
+ *
+ * MESURÉ (9L91) : un `next build` + `next start` ordinaire, même avec
+ * `serverExternalPackages` retiré à la main, NE REPRODUIT PAS le défaut
+ * constaté en production par 9L85A — le vrai `node_modules` du dépôt est à
+ * côté sur le disque, et tout `require` y résout quand même, qu'il ait été
+ * TRACÉ ou non. Vercel, lui, ne déploie QUE le paquet TRACÉ. `standalone`
+ * reproduit cette même restriction en LOCAL : Next.js copie, dans
+ * `.next/standalone`, un `node_modules` qui ne contient QUE les paquets que
+ * le traçage a retenus — exactement ce que Vercel sert. Server CE dossier,
+ * déplacé hors de l'arborescence du dépôt (aucun `node_modules` ancêtre), est
+ * le seul moyen mesuré de faire échouer, en local, le même défaut que
+ * 9L85A — voir `scripts/servir-production-isolee.mts`.
+ *
+ * Laissé à `undefined` pour `pnpm build` (Vercel, `verify`) : Vercel fait son
+ * propre traçage et n'a pas besoin de ce dossier, et le produire à chaque
+ * build ajouterait du temps et du disque pour un usage qu'un seul gardien
+ * fait.
+ */
+const PAQUET_AUTONOME_DU_GARDIEN =
+  process.env.GARDIEN_PARCOURS_PRODUCTION_STANDALONE === "1";
+
 const nextConfig: NextConfig = {
+  ...(PAQUET_AUTONOME_DU_GARDIEN ? { output: "standalone" as const } : {}),
   // `pnpm build` vérifie les types par son PROPRE programme TypeScript,
   // construit sur `include` du tsconfig visé — jamais seulement les fichiers
   // du graphe de build (9L72-BUILD-MEMOIRE-MARGE, mesuré dans
@@ -76,14 +102,27 @@ const nextConfig: NextConfig = {
    * du `.nft.json` des deux routes même après `serverExternalPackages` seul.
    * `outputFileTracingIncludes` les ajoute donc à la main, par un glob qui ne
    * fige pas le numéro de version pnpm de `pdfkit` dans le chemin.
+   *
+   * `**​/*.cjs`, PAS `*.cjs` (9L91-GARDIEN-PARCOURS-BUILD-PRODUCTION, MESURÉ) —
+   * chaque police standard requiert elle-même, par un chemin relatif, un
+   * fichier de GLYPHES sous un sous-répertoire `standard-fonts/chunks/`
+   * (`standardGlyphNames-<hash>.cjs`) : absent, lui aussi, du paquet TRACÉ
+   * — le défaut EXACT de 9L85A, un niveau plus bas, invisible à
+   * `next build` + `next start` en local (le vrai `node_modules` du dépôt
+   * masque l'absence), révélé seulement en servant le paquet AUTONOME
+   * (`output: "standalone"`) hors du dépôt — voir
+   * `scripts/servir-production-isolee.mts`. 9L85A n'avait vérifié que les
+   * 14 fichiers directs de `standard-fonts/`, jamais ce sous-répertoire :
+   * la production aurait rencontré CE défaut au premier prêt signé après
+   * son propre correctif.
    */
   serverExternalPackages: ["@react-pdf/renderer", "pdfkit"],
   outputFileTracingIncludes: {
     "/api/interventions/[id]/preter": [
-      "./node_modules/.pnpm/pdfkit@*/node_modules/pdfkit/js/standard-fonts/*.cjs",
+      "./node_modules/.pnpm/pdfkit@*/node_modules/pdfkit/js/standard-fonts/**/*.cjs",
     ],
     "/api/prets/[id]/bon": [
-      "./node_modules/.pnpm/pdfkit@*/node_modules/pdfkit/js/standard-fonts/*.cjs",
+      "./node_modules/.pnpm/pdfkit@*/node_modules/pdfkit/js/standard-fonts/**/*.cjs",
     ],
   },
   // `images.unoptimized` seul ne suffit pas : Next.js trace `sharp`/`libvips`

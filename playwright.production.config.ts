@@ -41,12 +41,19 @@ export const BASE_URL = process.env.BASE_URL ?? `http://127.0.0.1:${PORT}`;
  * ## Ce qu'il réutilise, et ce qu'il n'invente pas
  *
  * `globalSetup` est EXACTEMENT celui de `tests/e2e/setup/global.ts` — même
- * base jetable (`E2E_DATABASE_URL`), même semis, même scène. Le serveur est
- * un vrai `next build` + `next start` (jamais `next dev`) : c'est celui que
- * `pnpm verify` (`pnpm build`) et `pnpm test:e2e` viennent, dans le même job,
- * de construire — le cache de Next (`.next/cache`) rend cette reconstruction
- * quasi immédiate quand rien n'a changé depuis (même remarque que
- * `playwright.config.ts`).
+ * base jetable (`E2E_DATABASE_URL`), même semis, même scène.
+ *
+ * ## Le serveur — un VRAI paquet autonome, isolé du dépôt
+ *
+ * MESURÉ (9L91) : un `next build` + `next start` ordinaire, même avec
+ * `serverExternalPackages` retiré à la main, NE REPRODUIT PAS le défaut que
+ * 9L85A a constaté en production — le vrai `node_modules` du dépôt reste à
+ * côté sur le disque, et un `require` non tracé s'y résout quand même.
+ * `scripts/servir-production-isolee.mts` reconstruit avec
+ * `output: "standalone"` (voir `next.config.ts`), puis sert le résultat
+ * depuis un dossier HORS du dépôt, sans aucun `node_modules` ancêtre — la
+ * même restriction que celle que Vercel applique réellement. Voir le
+ * docblock de ce script pour le détail.
  */
 function environnementDuServeur(): Record<string, string> {
   const base = process.env.E2E_DATABASE_URL;
@@ -125,10 +132,10 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: `pnpm run build && pnpm exec next start --port ${PORT}`,
+    command: `pnpm exec tsx scripts/servir-production-isolee.mts`,
     url: BASE_URL,
     reuseExistingServer: !process.env.CI,
     timeout: 240_000,
-    env: environnementDuServeur(),
+    env: { ...environnementDuServeur(), PORT: String(PORT), HOSTNAME: "127.0.0.1" },
   },
 });
