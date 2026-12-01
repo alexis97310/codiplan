@@ -747,8 +747,8 @@ function ChampsLectureSeule({
 function LigneLectureSeule({ dt, dd }: Readonly<{ dt: string; dd: string }>) {
   return (
     <>
-      <dt className="text-app-encre-faible">{dt}</dt>
-      <dd className="font-semibold">{dd}</dd>
+      <dt className="text-app-encre-faible min-w-0">{dt}</dt>
+      <dd className="min-w-0 wrap-anywhere font-semibold">{dd}</dd>
     </>
   );
 }

@@ -65,7 +65,7 @@ export function FilAriane({
       {parent === undefined || parent.href === undefined ? null : (
         <Link
           href={parent.href}
-          className={`${CLASSES_LIEN} before:content-['‹'] inline-flex min-h-[32px] items-center gap-1 min-[901px]:hidden`}
+          className={`${CLASSES_LIEN} before:content-['‹'] inline-flex min-h-[32px] min-w-0 items-center gap-1 wrap-anywhere min-[901px]:hidden`}
         >
           {parent.libelle}
         </Link>

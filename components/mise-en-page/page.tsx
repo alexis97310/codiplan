@@ -164,7 +164,7 @@ export function Page({
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">
             {eyebrow === null ? null : (
-              <div className="text-app-marque mb-[4px] text-[12px] font-extrabold tracking-[0.09em] uppercase">
+              <div className="text-app-marque mb-[4px] text-[12px] font-extrabold tracking-[0.09em] uppercase wrap-anywhere">
                 {eyebrow}
               </div>
             )}
