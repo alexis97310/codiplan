@@ -93,11 +93,24 @@ function environnementDuServeur(): Record<string, string> {
  *   7. portail client : connexion, fiche machine, déclaration —
  *      `9k03-portail-machines-panne`
  *
- * Écart nommé : aucun de ces fichiers ne montre le BON vu depuis le portail
- * (`captures-9j22-portail-bon-technicien-temps.spec.ts` le fait, mais prend
- * des captures d'écran — effet de bord qu'un gardien de `verify:full` ne doit
- * pas produire à chaque nuit) ; la fiche machine et la déclaration suffisent
- * à éprouver que le portail sert un écran après une vraie connexion.
+ * Écart COMBLÉ par 9L93 (ci-dessous) : la fiche machine et la déclaration de
+ * panne suffisaient à éprouver qu'une vraie connexion portail sert un écran,
+ * mais aucun des huit fichiers ne montrait le BON lui-même vu depuis le
+ * portail — `9l93-portail-bon-production.spec.ts` (sans aucune capture) le
+ * fait désormais.
+ *
+ * 9L93 ajoute aussi deux fichiers HORS RÉSEAU : le préchargement caché de
+ * `/terrain-hors-reseau` n'était jamais rejoué contre le paquet AUTONOME
+ * (seule isolation qui reproduit une restriction Vercel, voir le docblock de
+ * `scripts/servir-production-isolee.mts`) — `offline/9l54a-terrain-
+ * precharge-frame-self.spec.ts` (déjà écrit par 9L54A, réutilisé tel quel)
+ * couvre l'iframe elle-même ; `offline/9l93-terrain-fiche-hors-reseau-
+ * production.spec.ts` (nouveau) couvre l'étape suivante, absente partout
+ * ailleurs : une fiche du jour s'ouvre bien HORS RÉSEAU depuis le cache.
+ *
+ * Et `9l93-entetes-production.spec.ts` (nouveau) lit les en-têtes de
+ * sécurité RÉELLEMENT SERVIS par ce même paquet sur `/terrain`, `/portail` et
+ * `/tableau-de-bord` — voir son propre docblock.
  */
 const FICHIERS_DES_PARCOURS_CRITIQUES = [
   "9edz-connexion-code.spec.ts",
@@ -108,6 +121,10 @@ const FICHIERS_DES_PARCOURS_CRITIQUES = [
   "9l61-prets-ecrans-bureau.spec.ts",
   "9l62-pret-bon-signe.spec.ts",
   "9k03-portail-machines-panne.spec.ts",
+  "9l93-portail-bon-production.spec.ts",
+  "9l93-entetes-production.spec.ts",
+  "offline/9l54a-terrain-precharge-frame-self.spec.ts",
+  "offline/9l93-terrain-fiche-hors-reseau-production.spec.ts",
 ];
 
 export default defineConfig({
