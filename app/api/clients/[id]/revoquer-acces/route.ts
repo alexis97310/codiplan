@@ -3,6 +3,7 @@ import { revoquerAccesPortailClient } from "@/lib/auth/lien-d-acces";
 import { exigerCapacite, motifDuRefus } from "@/lib/auth/porte";
 
 import { champ } from "../../../interventions/actions";
+import { avecFiletFicheClient } from "../../filet";
 
 /**
  * `POST /api/clients/<id du rattachement>/revoquer-acces` — RÉVOQUE L'ACCÈS
@@ -49,15 +50,17 @@ async function traiter(
     });
   };
 
-  const contexte = await exigerCapacite("administrer_utilisateurs");
-  if (contexte === null) {
-    return versLeRetour(await motifDuRefus());
-  }
+  return avecFiletFicheClient(`revoquer-acces (${id})`, retour, async () => {
+    const contexte = await exigerCapacite("administrer_utilisateurs");
+    if (contexte === null) {
+      return versLeRetour(await motifDuRefus());
+    }
 
-  const resultat = await revoquerAccesPortailClient(contexte, id);
-  return versLeRetour(
-    resultat.accepte
-      ? "clients.acces.revoque"
-      : `clients.acces.refus.${resultat.motif}`,
-  );
+    const resultat = await revoquerAccesPortailClient(contexte, id);
+    return versLeRetour(
+      resultat.accepte
+        ? "clients.acces.revoque"
+        : `clients.acces.refus.${resultat.motif}`,
+    );
+  });
 }

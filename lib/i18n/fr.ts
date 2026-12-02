@@ -463,6 +463,11 @@ export const fr = {
   // jamais du canal de redirection (D50).
   "client.refus.interventions_ouvertes":
     "La d\u00e9sactivation est refus\u00e9e\u00a0: ce client a des interventions qui ne sont ni cl\u00f4tur\u00e9es ni annul\u00e9es. Cl\u00f4turez-les ou annulez-les avant de d\u00e9sactiver la fiche.",
+  // M\u00caME TEXTE QUE `intervention.refus.erreur_serveur` (9LA0-REFERENCE-
+  // ERREUR-ROUTES-METIER, D291) \u2014 le filet de `creer`, `[id]/modifier` et
+  // `[id]/revoquer-acces` (`app/api/clients/filet.ts`).
+  "client.refus.erreur_serveur":
+    "Une erreur est survenue pendant l'enregistrement. Rien n'a \u00e9t\u00e9 modifi\u00e9 : r\u00e9essayez.",
   "clients.fiche.interventions_bloquantes":
     "Interventions qui emp\u00eachent la d\u00e9sactivation\u00a0:",
 

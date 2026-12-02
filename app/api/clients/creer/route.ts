@@ -5,6 +5,7 @@ import { schemaCreationClient } from "@/lib/clients/saisie";
 
 import { champ } from "../../interventions/actions";
 import { versLeFormulaire } from "./formulaire";
+import { avecFiletFormulaireClient } from "../filet";
 
 /**
  * CRÉER UNE FICHE CLIENT (14/09/2026, L1-01 rouvert par R3-12).
@@ -22,7 +23,9 @@ import { versLeFormulaire } from "./formulaire";
  * société transmise par l'appelant serait une habilitation auto-déclarée.*
  */
 export async function POST(requete: Request): Promise<Response> {
-  return dansUnEchangeAuth(() => traiter(requete));
+  return dansUnEchangeAuth(() =>
+    avecFiletFormulaireClient(() => traiter(requete)),
+  );
 }
 
 async function traiter(requete: Request): Promise<Response> {
