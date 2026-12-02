@@ -22,9 +22,7 @@ export default function ErreurPortail({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
-  const [reference] = useState(
-    () => error.digest ?? genererReferenceErreur(),
-  );
+  const [reference] = useState(() => error.digest ?? genererReferenceErreur());
 
   useEffect(() => {
     console.error(`[ref ${reference}]`, error);

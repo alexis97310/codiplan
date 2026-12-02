@@ -77,7 +77,9 @@ describe("avecFilet", () => {
       expect(reference).not.toBeNull();
       expect(estReferenceErreur(reference as string)).toBe(true);
       const [ligneDeJournal] = espionErreur.mock.calls[0] as unknown[];
-      expect(ligneDeJournal).toBe(`[ref ${reference}] intervention affecter (${ID})`);
+      expect(ligneDeJournal).toBe(
+        `[ref ${reference}] intervention affecter (${ID})`,
+      );
     } finally {
       espionErreur.mockRestore();
     }
