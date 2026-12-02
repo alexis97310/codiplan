@@ -16,6 +16,7 @@ import {
   TuilePrestations,
   TuileSuite,
 } from "@/components/interventions/bon-tuiles";
+import { CadreDefilant } from "@/components/ui/cadre-defilant";
 import { Carte } from "@/components/ui/carte";
 import { exigerCapacite } from "@/lib/auth/porte";
 import {
@@ -278,47 +279,51 @@ export default async function PageBonIntervention({
             </p>
           ) : (
             <>
-              <table className="w-full border-collapse text-13 font-bold">
-                <thead>
-                  <tr className="border-app-bord border-b text-left">
-                    <th className="py-1 pr-2 font-semibold">
-                      {t("intervention.bon.segment_technicien")}
-                    </th>
-                    <th className="py-1 pr-2 font-semibold">
-                      {t("intervention.bon.segment_arrivee")}
-                    </th>
-                    <th className="py-1 pr-2 font-semibold">
-                      {t("intervention.bon.segment_depart")}
-                    </th>
-                    <th className="py-1 font-semibold">
-                      {t("intervention.bon.segment_duree")}
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {bon.segments.map((segment) => (
-                    <tr
-                      key={`${segment.technicien}-${segment.debut.toISOString()}`}
-                      className="border-app-bord-faible border-b"
-                    >
-                      <td className="py-1 pr-2">{segment.technicien}</td>
-                      <td className="py-1 pr-2">
-                        {dateHeureLocale(segment.debut, bon.fuseau)}
-                      </td>
-                      <td className="py-1 pr-2">
-                        {segment.fin === null
-                          ? t("intervention.bon.segment_en_cours")
-                          : dateHeureLocale(segment.fin, bon.fuseau)}
-                      </td>
-                      <td className="py-1">
-                        {segment.minutes === null
-                          ? t("intervention.bon.segment_en_cours")
-                          : enDuree(segment.minutes)}
-                      </td>
+              <CadreDefilant className="overflow-x-auto overflow-y-hidden">
+                <table className="w-full border-collapse text-13 font-bold">
+                  <thead>
+                    <tr className="border-app-bord border-b text-left">
+                      <th className="py-1 pr-2 font-semibold">
+                        {t("intervention.bon.segment_technicien")}
+                      </th>
+                      <th className="py-1 pr-2 font-semibold">
+                        {t("intervention.bon.segment_arrivee")}
+                      </th>
+                      <th className="py-1 pr-2 font-semibold">
+                        {t("intervention.bon.segment_depart")}
+                      </th>
+                      <th className="py-1 font-semibold">
+                        {t("intervention.bon.segment_duree")}
+                      </th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {bon.segments.map((segment) => (
+                      <tr
+                        key={`${segment.technicien}-${segment.debut.toISOString()}`}
+                        className="border-app-bord-faible border-b"
+                      >
+                        <td className="py-1 pr-2 wrap-anywhere">
+                          {segment.technicien}
+                        </td>
+                        <td className="py-1 pr-2 whitespace-nowrap">
+                          {dateHeureLocale(segment.debut, bon.fuseau)}
+                        </td>
+                        <td className="py-1 pr-2 whitespace-nowrap">
+                          {segment.fin === null
+                            ? t("intervention.bon.segment_en_cours")
+                            : dateHeureLocale(segment.fin, bon.fuseau)}
+                        </td>
+                        <td className="py-1 whitespace-nowrap">
+                          {segment.minutes === null
+                            ? t("intervention.bon.segment_en_cours")
+                            : enDuree(segment.minutes)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </CadreDefilant>
               <dl className="grid grid-cols-[132px_minmax(0,1fr)] gap-x-3 gap-y-2.5">
                 <Ligne
                   libelle={tempsTotalSurSiteLibelle()}
@@ -455,7 +460,7 @@ export default async function PageBonIntervention({
   const conditionsTuile = <TuileConditionsFacturation bon={bon} />;
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-4">
+    <div className="mx-auto flex w-full max-w-3xl min-w-0 flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-4 print:hidden">
         <Link
           href={`/interventions/${id}`}
