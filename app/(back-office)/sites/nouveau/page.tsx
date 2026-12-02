@@ -6,6 +6,7 @@ import { BarreActionCollee } from "@/components/ui/action-primaire";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
+import { BandeauMotif } from "@/components/ui/bandeau-motif";
 import { Carte } from "@/components/ui/carte";
 import { CaseACocher } from "@/components/ui/case-a-cocher";
 import { Message } from "@/components/ui/message";
@@ -22,6 +23,7 @@ import {
   libelleChampFacultatif,
   libelleChampObligatoire,
 } from "@/lib/i18n/obligatoire";
+import { estReferenceErreur } from "@/lib/reference-erreur";
 import { rechercherSites } from "@/lib/sites/depot";
 import { schemaRechercheSite } from "@/lib/sites/saisie";
 import { ZONES_GEOGRAPHIQUES } from "@/lib/sites/zones";
@@ -103,6 +105,13 @@ export default async function PageNouveauSite({
 
   const params = await searchParams;
   const motif = params.motif;
+  // VALIDÉE AVANT D'ÊTRE AFFICHÉE (L1-02f) — même garde que `motif`, sur le
+  // modèle de la fiche machine (`parc/[id]/page.tsx`).
+  const referenceBrute = params.reference;
+  const reference =
+    typeof referenceBrute === "string" && estReferenceErreur(referenceBrute)
+      ? referenceBrute
+      : undefined;
 
   // LE CLIENT PRÉREMPLI (LIENS-1, « + Site » depuis une fiche client ; même
   // forme pour FICHE-360-1, `/sites/nouveau?client=`) — résolu SOUS le
@@ -179,13 +188,9 @@ export default async function PageNouveauSite({
       {typeof motif === "string" && motif === "clients.cree" ? (
         <Message ton="succes" titre={t("clients.cree")} />
       ) : typeof motif === "string" && estCleTraduction(motif) ? (
-        <p
-          role="status"
-          data-motif={motif}
-          className="border-app-rouge-bord bg-app-rouge-fond text-app-rouge-encre rounded-md border px-3.5 py-2.5 text-13 font-bold"
-        >
+        <BandeauMotif motif={motif} reference={reference}>
           {t(motif)}
-        </p>
+        </BandeauMotif>
       ) : null}
 
       <div className="grid grid-cols-1 gap-4 min-[901px]:grid-cols-[minmax(0,1fr)_280px]">

@@ -900,6 +900,11 @@ export const fr = {
   // le droit d'être lisible, jamais d'être informatif (D50).
   "site.refus.trajet_a_revoir":
     "Le temps de trajet est mesuré depuis le rattachement. En changer sans revoir ce temps laisserait une valeur qui ne veut plus rien dire : saisissez le nouveau temps, ou videz le champ pour revenir à l'estimation par zone.",
+  // MÊME TEXTE QUE `intervention.refus.erreur_serveur` (9LA0-REFERENCE-
+  // ERREUR-ROUTES-METIER, D291) — le filet partagé de `creer` et
+  // `[id]/modifier` (`app/api/sites/filet.ts`).
+  "site.refus.erreur_serveur":
+    "Une erreur est survenue pendant l'enregistrement. Rien n'a été modifié : réessayez.",
 
   // ── Vocabulaire imposé (CLAUDE.md §3, arbitrages D5 et D47) ───────────────
   // Les SEULES entrées où les mots « agence » et « site » s'écrivent en toutes

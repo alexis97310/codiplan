@@ -47,6 +47,7 @@ import {
 import { formatAdresseSite } from "@/lib/interventions/bon";
 import { estUuid } from "@/lib/identifiant";
 import { estCleTraduction, t } from "@/lib/i18n/fr";
+import { estReferenceErreur } from "@/lib/reference-erreur";
 import { mot } from "@/lib/i18n/vocabulaire";
 import {
   dernieresInterventionsDuSite,
@@ -201,6 +202,13 @@ export default async function PageSite({
   }
   const paramsResolus = await searchParams;
   const motif = paramsResolus.motif;
+  // VALIDÉE AVANT D'ÊTRE AFFICHÉE (L1-02f) — même garde que `motif`, sur le
+  // modèle de la fiche machine (`parc/[id]/page.tsx`).
+  const referenceBrute = paramsResolus.reference;
+  const reference =
+    typeof referenceBrute === "string" && estReferenceErreur(referenceBrute)
+      ? referenceBrute
+      : undefined;
   // AGENCE-SITE-PROPAGEE (décision d'Alexis du 10/11/2026) — LU DEPUIS
   // L'URL (`?agenceSuivies=`, `?agenceASignaler=`, répété une fois par
   // intervention), EN NOMBRES SEULEMENT (même discipline que le
@@ -459,7 +467,9 @@ export default async function PageSite({
       {motif === "sites.cree" ? (
         <BandeauMotif motif={motif}>{libelleSiteCree()}</BandeauMotif>
       ) : typeof motif === "string" && estCleTraduction(motif) ? (
-        <BandeauMotif motif={motif}>{t(motif)}</BandeauMotif>
+        <BandeauMotif motif={motif} reference={reference}>
+          {t(motif)}
+        </BandeauMotif>
       ) : null}
 
       {/* AGENCE-SITE-PROPAGEE (décision d'Alexis du 10/11/2026) — ce

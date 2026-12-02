@@ -6,6 +6,7 @@ import { modifierSite } from "@/lib/sites/depot";
 import { schemaModificationSite } from "@/lib/sites/saisie";
 
 import { champ } from "../../../interventions/actions";
+import { avecFiletFicheSite } from "../../filet";
 
 /**
  * MODIFIER UN LIEU D'INTERVENTION (L3-16, D56, D75).
@@ -74,80 +75,84 @@ async function traiter(
     });
   };
 
-  const contexte = await exigerCapacite("gerer_client_site");
-  if (contexte === null) {
-    return versLaFiche(await motifDuRefus());
-  }
-
-  // **UN IDENTIFIANT MAL FORMÉ EST UN REFUS, JAMAIS UNE PANNE.** *Mesuré le
-  // 11/09/2026 : `/api/sites/nouveau/modifier` rendait un `500` — Prisma levait
-  // `P2023` en tentant de lire « nouveau » comme un UUID.* Un segment d'URL est
-  // une entrée, et une entrée se contrôle avant d'atteindre la base. Le refus
-  // est celui de la fiche introuvable : *un identifiant mal formé et un
-  // identifiant hors périmètre rendent la même chose*, sans quoi on apprendrait
-  // à distinguer les deux (D35, D50).
-  if (!z.uuid().safeParse(id).success) {
-    return versLaFiche("site.refus.fiche_introuvable");
-  }
-
-  const formulaire = await requete.formData();
-  const brut: Record<string, unknown> = {};
-  for (const nom of CHAMPS) {
-    if (!formulaire.has(nom)) continue;
-    const valeur = champ(formulaire, nom);
-    brut[nom] =
-      nom === "temps_trajet_min"
-        ? // **Le champ VIDE est une valeur pleine** : il dit « reviens à
-          // l'estimation par zone » (D23), et c'est la sortie que D56 laisse
-          // ouverte. Le confondre avec « absent » ferait échouer le refus sur
-          // le cas même qu'il autorise.
-          valeur === null
-          ? null
-          : Number(valeur)
-        : valeur;
-  }
-  // **`sous_contrat` N'EST PAS DANS LA BOUCLE CI-DESSUS, et c'est délibéré**
-  // (CONTRAT-SITE-1) — une case à cocher DÉCOCHÉE n'apparaît jamais dans
-  // `FormData`, alors que pour tout autre champ de `CHAMPS`, l'absence
-  // signifie « ne touche pas à cette colonne ». La fiche pose donc un champ
-  // CACHÉ de même nom, valeur `0`, TOUJOURS présent quand la case l'est : la
-  // requête porte alors `["0"]` décochée, `["0","1"]` cochée, et jamais
-  // l'absence totale qui se lirait « ne touche pas ». Un appelant qui ignore
-  // ce champ — un test qui ne le pose pas, un import futur — ne touche donc
-  // pas la colonne, exactement comme les autres champs de `CHAMPS`.
-  if (formulaire.has("sous_contrat")) {
-    brut.sous_contrat = formulaire.getAll("sous_contrat").includes("1");
-  }
-
-  const saisie = schemaModificationSite.safeParse(brut);
-  if (!saisie.success) {
-    const surLeTrajet = saisie.error.issues.some(
-      (probleme) => probleme.message === "temps_trajet_min_exige_avec_agence",
-    );
-    return versLaFiche(
-      surLeTrajet ? "site.refus.trajet_a_revoir" : "site.refus.saisie",
-    );
-  }
-
-  const resultat = await modifierSite(contexte, id, saisie.data);
-  if (!resultat.accepte) {
-    return versLaFiche(`site.refus.${resultat.motif}`);
-  }
-  // AGENCE-SITE-PROPAGEE (décision d'Alexis du 10/11/2026) — LE COMPTE-RENDU
-  // VOYAGE PAR DES NOMBRES, JAMAIS PAR DU TEXTE (même discipline que
-  // `texteCompteRenduTransmission`) : `agenceSuivies` est un entier,
-  // `agenceASignaler` un numéro d'intervention répété, jamais une phrase.
-  const parametres = new URLSearchParams();
-  if (
-    resultat.interventionsDeplacees !== undefined &&
-    resultat.interventionsDeplacees > 0
-  ) {
-    parametres.set("agenceSuivies", String(resultat.interventionsDeplacees));
-  }
-  for (const signalee of resultat.interventionsASignaler ?? []) {
-    if (signalee.numero !== null) {
-      parametres.append("agenceASignaler", String(signalee.numero));
+  return avecFiletFicheSite(id, async () => {
+    const contexte = await exigerCapacite("gerer_client_site");
+    if (contexte === null) {
+      return versLaFiche(await motifDuRefus());
     }
-  }
-  return versLaFiche("sites.modifie", parametres);
+
+    // **UN IDENTIFIANT MAL FORMÉ EST UN REFUS, JAMAIS UNE PANNE.** *Mesuré le
+    // 11/09/2026 : `/api/sites/nouveau/modifier` rendait un `500` — Prisma
+    // levait `P2023` en tentant de lire « nouveau » comme un UUID.* Un
+    // segment d'URL est une entrée, et une entrée se contrôle avant
+    // d'atteindre la base. Le refus est celui de la fiche introuvable : *un
+    // identifiant mal formé et un identifiant hors périmètre rendent la même
+    // chose*, sans quoi on apprendrait à distinguer les deux (D35, D50).
+    if (!z.uuid().safeParse(id).success) {
+      return versLaFiche("site.refus.fiche_introuvable");
+    }
+
+    const formulaire = await requete.formData();
+    const brut: Record<string, unknown> = {};
+    for (const nom of CHAMPS) {
+      if (!formulaire.has(nom)) continue;
+      const valeur = champ(formulaire, nom);
+      brut[nom] =
+        nom === "temps_trajet_min"
+          ? // **Le champ VIDE est une valeur pleine** : il dit « reviens à
+            // l'estimation par zone » (D23), et c'est la sortie que D56
+            // laisse ouverte. Le confondre avec « absent » ferait échouer le
+            // refus sur le cas même qu'il autorise.
+            valeur === null
+            ? null
+            : Number(valeur)
+          : valeur;
+    }
+    // **`sous_contrat` N'EST PAS DANS LA BOUCLE CI-DESSUS, et c'est délibéré**
+    // (CONTRAT-SITE-1) — une case à cocher DÉCOCHÉE n'apparaît jamais dans
+    // `FormData`, alors que pour tout autre champ de `CHAMPS`, l'absence
+    // signifie « ne touche pas à cette colonne ». La fiche pose donc un champ
+    // CACHÉ de même nom, valeur `0`, TOUJOURS présent quand la case l'est :
+    // la requête porte alors `["0"]` décochée, `["0","1"]` cochée, et jamais
+    // l'absence totale qui se lirait « ne touche pas ». Un appelant qui
+    // ignore ce champ — un test qui ne le pose pas, un import futur — ne
+    // touche donc pas la colonne, exactement comme les autres champs de
+    // `CHAMPS`.
+    if (formulaire.has("sous_contrat")) {
+      brut.sous_contrat = formulaire.getAll("sous_contrat").includes("1");
+    }
+
+    const saisie = schemaModificationSite.safeParse(brut);
+    if (!saisie.success) {
+      const surLeTrajet = saisie.error.issues.some(
+        (probleme) =>
+          probleme.message === "temps_trajet_min_exige_avec_agence",
+      );
+      return versLaFiche(
+        surLeTrajet ? "site.refus.trajet_a_revoir" : "site.refus.saisie",
+      );
+    }
+
+    const resultat = await modifierSite(contexte, id, saisie.data);
+    if (!resultat.accepte) {
+      return versLaFiche(`site.refus.${resultat.motif}`);
+    }
+    // AGENCE-SITE-PROPAGEE (décision d'Alexis du 10/11/2026) — LE COMPTE-RENDU
+    // VOYAGE PAR DES NOMBRES, JAMAIS PAR DU TEXTE (même discipline que
+    // `texteCompteRenduTransmission`) : `agenceSuivies` est un entier,
+    // `agenceASignaler` un numéro d'intervention répété, jamais une phrase.
+    const parametres = new URLSearchParams();
+    if (
+      resultat.interventionsDeplacees !== undefined &&
+      resultat.interventionsDeplacees > 0
+    ) {
+      parametres.set("agenceSuivies", String(resultat.interventionsDeplacees));
+    }
+    for (const signalee of resultat.interventionsASignaler ?? []) {
+      if (signalee.numero !== null) {
+        parametres.append("agenceASignaler", String(signalee.numero));
+      }
+    }
+    return versLaFiche("sites.modifie", parametres);
+  });
 }

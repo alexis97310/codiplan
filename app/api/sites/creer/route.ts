@@ -5,6 +5,7 @@ import { schemaCreationSite } from "@/lib/sites/saisie";
 
 import { champ } from "../../interventions/actions";
 import { versLeFormulaire } from "./formulaire";
+import { avecFiletFormulaireSite } from "../filet";
 
 /**
  * CRÉER UN LIEU D'INTERVENTION (L3-16, D75).
@@ -17,7 +18,9 @@ import { versLeFormulaire } from "./formulaire";
  * d'écrire, et c'est de là qu'on repart.
  */
 export async function POST(requete: Request): Promise<Response> {
-  return dansUnEchangeAuth(() => traiter(requete));
+  return dansUnEchangeAuth(() =>
+    avecFiletFormulaireSite(() => traiter(requete)),
+  );
 }
 
 async function traiter(requete: Request): Promise<Response> {
