@@ -119,7 +119,12 @@ async function uneMachineExistante(): Promise<string> {
 
 type Famille = {
   readonly nom: string;
-  readonly url: (idClient: string, idSite: string, idLot: string, idMachine: string) => string;
+  readonly url: (
+    idClient: string,
+    idSite: string,
+    idLot: string,
+    idMachine: string,
+  ) => string;
   readonly sensible?: boolean;
 };
 
@@ -145,8 +150,7 @@ const FAMILLES: readonly Famille[] = [
   },
   {
     nom: "absences",
-    url: () =>
-      `/absences?motif=absence.refus.erreur_serveur&reference=JK2345`,
+    url: () => `/absences?motif=absence.refus.erreur_serveur&reference=JK2345`,
   },
   {
     nom: "techniciens",
