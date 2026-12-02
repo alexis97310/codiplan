@@ -53,6 +53,7 @@ import {
   type EmplacementMachine,
 } from "@/lib/machines/emplacements";
 import { historiqueDeLaMachine } from "@/lib/machines/historique";
+import { estReferenceErreur } from "@/lib/reference-erreur";
 import { CLASSES_LIEN } from "@/lib/theme/apparence";
 import { CLASSES_STATUT } from "@/lib/theme/statuts";
 import { cn } from "@/lib/utils";
@@ -190,7 +191,14 @@ export default async function PageMachine({
 
   // LE PARC TEL QU'ON L'AVAIT LAISSÉ (79-LIENS-3) — voir `retourVersParc`,
   // `../presentation.ts`, pour le filtrage.
-  const { retour, motif, depuis, nombre } = await searchParams;
+  const { retour, motif, depuis, nombre, reference: referenceBrute } =
+    await searchParams;
+  // VALIDÉE AVANT D'ÊTRE AFFICHÉE (L1-02f) — même garde que `motif`, sur le
+  // modèle de la fiche intervention (`interventions/[id]/page.tsx`).
+  const reference =
+    typeof referenceBrute === "string" && estReferenceErreur(referenceBrute)
+      ? referenceBrute
+      : undefined;
   // LE NOMBRE D'INTERVENTIONS OUVERTES QUI ONT REFUSÉ UN DÉPLACEMENT
   // (9L20-DEPLACER-MACHINE) — calculé ICI, hors JSX : un littéral posé dans
   // l'arbre rendu, même un repli technique comme « 0 », rougirait le gardien
@@ -467,7 +475,9 @@ export default async function PageMachine({
           )}
         </BandeauMotif>
       ) : typeof motif === "string" && estCleTraduction(motif) ? (
-        <BandeauMotif motif={motif}>{t(motif)}</BandeauMotif>
+        <BandeauMotif motif={motif} reference={reference}>
+          {t(motif)}
+        </BandeauMotif>
       ) : null}
 
       <div

@@ -236,6 +236,53 @@ describe("le formulaire de création — les quatre issues à l'écran (D-06)", 
     expect(naviguer).not.toHaveBeenCalled();
   });
 
+  it("une erreur serveur STRUCTURÉE (le filet, 9L99A-MACHINES-FILET-REFERENCE) affiche le texte suivi de la référence", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({
+          accepte: false,
+          cle: "machine.refus.erreur_serveur",
+          id: null,
+          reference: "AB2345",
+        }),
+      }),
+    );
+    const { container } = formulaireDeCreation();
+    fireEvent.submit(container.querySelector("form")!);
+
+    await waitFor(() =>
+      expect(screen.getByRole("alert")).toHaveTextContent(
+        `${fr["machine.refus.erreur_serveur"]} ${fr["erreur.reference"]} AB2345`,
+      ),
+    );
+    expect(naviguer).not.toHaveBeenCalled();
+  });
+
+  it("une référence mal formée dans le corps structuré ne s'affiche pas (L1-02f)", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({
+          accepte: false,
+          cle: "machine.refus.erreur_serveur",
+          id: null,
+          reference: "<script>",
+        }),
+      }),
+    );
+    const { container } = formulaireDeCreation();
+    fireEvent.submit(container.querySelector("form")!);
+
+    await waitFor(() => {
+      const alerte = screen.getByRole("alert");
+      expect(alerte).toHaveTextContent(fr["machine.refus.erreur_serveur"]);
+      expect(alerte.textContent).not.toContain("<script>");
+    });
+  });
+
   it("une erreur serveur (ok:false) affiche le texte « erreur_serveur », pas « connexion_interrompue »", async () => {
     vi.stubGlobal(
       "fetch",

@@ -4,6 +4,7 @@ import { creerMachine } from "@/lib/machines/depot";
 import { schemaMachine } from "@/lib/machines/saisie";
 
 import { champ } from "../../interventions/actions";
+import { avecFiletFormulaireMachine } from "../filet";
 
 const STATUTS_REFUSES_A_LA_CREATION = [
   "remplacee",
@@ -51,54 +52,62 @@ async function traiter(requete: Request): Promise<Response> {
           },
         });
 
-  const contexte = await exigerCapacite("gerer_machine");
-  if (contexte === null) {
-    return versLeFormulaire(await motifDuRefus());
-  }
+  return avecFiletFormulaireMachine(
+    requete,
+    "/parc/nouvelle",
+    "creer",
+    null,
+    async () => {
+      const contexte = await exigerCapacite("gerer_machine");
+      if (contexte === null) {
+        return versLeFormulaire(await motifDuRefus());
+      }
 
-  const formulaire = await requete.formData();
+      const formulaire = await requete.formData();
 
-  // TROIS ÉTATS SEULEMENT À LA CRÉATION (décision d'Alexis du 05/10/2026,
-  // n° 21, PV-27 ; D184) — `schemaMachine` continue d'accepter les six
-  // statuts, pour la modification et l'import ; cette route-ci, seule, en
-  // refuse trois. Posé AVANT `schemaMachine.safeParse` : un statut refusé ici
-  // ne doit jamais atteindre le dépôt.
-  const statutBrut = champ(formulaire, "statut");
-  if (
-    statutBrut !== null &&
-    STATUTS_REFUSES_A_LA_CREATION.includes(
-      statutBrut as (typeof STATUTS_REFUSES_A_LA_CREATION)[number],
-    )
-  ) {
-    return versLeFormulaire("machine.refus.statut_creation");
-  }
+      // TROIS ÉTATS SEULEMENT À LA CRÉATION (décision d'Alexis du 05/10/2026,
+      // n° 21, PV-27 ; D184) — `schemaMachine` continue d'accepter les six
+      // statuts, pour la modification et l'import ; cette route-ci, seule, en
+      // refuse trois. Posé AVANT `schemaMachine.safeParse` : un statut
+      // refusé ici ne doit jamais atteindre le dépôt.
+      const statutBrut = champ(formulaire, "statut");
+      if (
+        statutBrut !== null &&
+        STATUTS_REFUSES_A_LA_CREATION.includes(
+          statutBrut as (typeof STATUTS_REFUSES_A_LA_CREATION)[number],
+        )
+      ) {
+        return versLeFormulaire("machine.refus.statut_creation");
+      }
 
-  const saisie = schemaMachine.safeParse({
-    modele_id: champ(formulaire, "modele_id") ?? "",
-    client_id: champ(formulaire, "client_id") ?? "",
-    site_id: champ(formulaire, "site_id") ?? "",
-    numero_serie: champ(formulaire, "numero_serie") ?? "",
-    reference_interne: champ(formulaire, "reference_interne"),
-    localisation: champ(formulaire, "localisation"),
-    facture_origine: champ(formulaire, "facture_origine"),
-    date_mise_en_service: dateDuFormulaire(
-      champ(formulaire, "date_mise_en_service"),
-    ),
-    date_vente: dateDuFormulaire(champ(formulaire, "date_vente")),
-    garantie_fin: dateDuFormulaire(champ(formulaire, "garantie_fin")),
-    annee_fabrication: champ(formulaire, "annee_fabrication"),
-    statut: champ(formulaire, "statut") ?? undefined,
-    criticite: champ(formulaire, "criticite") ?? undefined,
-  });
-  if (!saisie.success) {
-    return versLeFormulaire("machine.refus.saisie");
-  }
+      const saisie = schemaMachine.safeParse({
+        modele_id: champ(formulaire, "modele_id") ?? "",
+        client_id: champ(formulaire, "client_id") ?? "",
+        site_id: champ(formulaire, "site_id") ?? "",
+        numero_serie: champ(formulaire, "numero_serie") ?? "",
+        reference_interne: champ(formulaire, "reference_interne"),
+        localisation: champ(formulaire, "localisation"),
+        facture_origine: champ(formulaire, "facture_origine"),
+        date_mise_en_service: dateDuFormulaire(
+          champ(formulaire, "date_mise_en_service"),
+        ),
+        date_vente: dateDuFormulaire(champ(formulaire, "date_vente")),
+        garantie_fin: dateDuFormulaire(champ(formulaire, "garantie_fin")),
+        annee_fabrication: champ(formulaire, "annee_fabrication"),
+        statut: champ(formulaire, "statut") ?? undefined,
+        criticite: champ(formulaire, "criticite") ?? undefined,
+      });
+      if (!saisie.success) {
+        return versLeFormulaire("machine.refus.saisie");
+      }
 
-  const resultat = await creerMachine(contexte, saisie.data);
-  if (!resultat.accepte) {
-    return versLeFormulaire(`machine.refus.${resultat.motif}`);
-  }
-  return versLaFiche(resultat.id);
+      const resultat = await creerMachine(contexte, saisie.data);
+      if (!resultat.accepte) {
+        return versLeFormulaire(`machine.refus.${resultat.motif}`);
+      }
+      return versLaFiche(resultat.id);
+    },
+  );
 }
 
 /**

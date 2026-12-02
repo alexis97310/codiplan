@@ -25,6 +25,7 @@ import {
   PREFIXE_SERIE_INCONNUE,
   type SaisieMachine,
 } from "@/lib/machines/saisie";
+import { estReferenceErreur } from "@/lib/reference-erreur";
 
 /**
  * LE FORMULAIRE DE CRÉATION ET DE CORRECTION D'UNE MACHINE (18/09/2026 ;
@@ -93,7 +94,11 @@ import {
  */
 export type IssueEnvoiMachine =
   | { readonly issue: "enregistre"; readonly id: string }
-  | { readonly issue: "refuse"; readonly cle: CleTraduction }
+  | {
+      readonly issue: "refuse";
+      readonly cle: CleTraduction;
+      readonly reference?: string;
+    }
   | { readonly issue: "erreur_serveur" }
   | { readonly issue: "connexion_interrompue" };
 
@@ -123,12 +128,17 @@ export function interpreterReponseMachine(
     return { issue: "enregistre", id };
   }
   const cleBrute = "cle" in corps ? corps.cle : null;
+  const referenceBrute = "reference" in corps ? corps.reference : null;
   return {
     issue: "refuse",
     cle:
       typeof cleBrute === "string" && estCleTraduction(cleBrute)
         ? cleBrute
         : "machine.refus.inconnue",
+    reference:
+      typeof referenceBrute === "string" && estReferenceErreur(referenceBrute)
+        ? referenceBrute
+        : undefined,
   };
 }
 
@@ -202,6 +212,7 @@ export function FormulaireMachine(props: Props) {
   const [motif, setMotif] = useState<CleTraduction | null>(
     props.motifInitial ?? null,
   );
+  const [reference, setReference] = useState<string | undefined>(undefined);
   const [envoiEnCours, setEnvoiEnCours] = useState(false);
   // Un GESTE RÉPÉTÉ NE PART PAS DEUX FOIS (D-06) : une `Ref`, pas seulement
   // l'état d'affichage — un second clic avant le premier rendu React ne doit
@@ -295,10 +306,12 @@ export function FormulaireMachine(props: Props) {
         return;
       case "refuse":
         setMotif(issue.cle);
+        setReference(issue.reference);
         return;
       case "erreur_serveur":
       case "connexion_interrompue":
         setMotif(`machine.refus.${issue.issue}`);
+        setReference(undefined);
         return;
     }
   }
@@ -318,6 +331,9 @@ export function FormulaireMachine(props: Props) {
             className="border-app-rouge-bord bg-app-rouge-fond text-app-rouge-encre rounded-md border px-3.5 py-2.5 text-13 font-bold"
           >
             {t(motif)}
+            {reference === undefined
+              ? null
+              : ` ${t("erreur.reference")} ${reference}`}
           </p>
         )}
 
@@ -455,6 +471,9 @@ export function FormulaireMachine(props: Props) {
           className="border-app-rouge-bord bg-app-rouge-fond text-app-rouge-encre rounded-md border px-3.5 py-2.5 text-13 font-bold"
         >
           {t(motifBanniere)}
+          {reference === undefined
+            ? null
+            : ` ${t("erreur.reference")} ${reference}`}
         </p>
       )}
 

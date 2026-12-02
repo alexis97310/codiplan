@@ -7,6 +7,7 @@ import {
 } from "@/lib/machines/saisie";
 
 import { champ } from "../../../interventions/actions";
+import { avecFiletRetourMachine } from "../../filet";
 
 /**
  * CHANGER L'ÉTAT D'UNE MACHINE (9I8F-STATUT-MACHINE-MODIFIABLE) — l'écran
@@ -56,32 +57,36 @@ async function traiter(
   const { id } = await params;
   const formulaire = await requete.formData();
   const retour = champ(formulaire, "retour") ?? `/parc/${id}`;
+  const cible = RETOUR_VALIDE.test(retour) ? retour : `/parc/${id}`;
 
-  const contexte = await exigerCapacite("gerer_machine");
-  if (contexte === null) {
-    return versLeRetour(retour, id, await motifDuRefus());
-  }
+  return avecFiletRetourMachine(cible, "changer-statut", id, async () => {
+    const contexte = await exigerCapacite("gerer_machine");
+    if (contexte === null) {
+      return versLeRetour(retour, id, await motifDuRefus());
+    }
 
-  const statut = champ(formulaire, "statut");
-  if (!estStatutChoisissable(statut)) {
-    return versLeRetour(retour, id, "machine.refus.statut_invalide");
-  }
-  // LA CONFIRMATION DES SORTIES DU PARC, VÉRIFIÉE CÔTÉ SERVEUR
-  // (9I8F1-REPRISE-9I8F, D227) — le champ caché n'existe dans le formulaire
-  // (`components/machines/changer-statut.tsx`) QUE pour les options que le
-  // serveur posait `confirmation: true` ; sa seule présence ici ne prouve
-  // rien par elle-même, c'est `decisionDepuisLaFiche` (`./garde-statut.ts`,
-  // via `changerStatutMachine`) qui l'exige quand le passage le réclame.
-  const confirmationSortieDuParc = champ(formulaire, "confirmation") !== null;
+    const statut = champ(formulaire, "statut");
+    if (!estStatutChoisissable(statut)) {
+      return versLeRetour(retour, id, "machine.refus.statut_invalide");
+    }
+    // LA CONFIRMATION DES SORTIES DU PARC, VÉRIFIÉE CÔTÉ SERVEUR
+    // (9I8F1-REPRISE-9I8F, D227) — le champ caché n'existe dans le
+    // formulaire (`components/machines/changer-statut.tsx`) QUE pour les
+    // options que le serveur posait `confirmation: true` ; sa seule
+    // présence ne prouve rien par elle-même, c'est `decisionDepuisLaFiche`
+    // (`./garde-statut.ts`, via `changerStatutMachine`) qui l'exige quand
+    // le passage le réclame.
+    const confirmationSortieDuParc = champ(formulaire, "confirmation") !== null;
 
-  const resultat = await changerStatutMachine(
-    contexte,
-    id,
-    statut,
-    confirmationSortieDuParc,
-  );
-  if (!resultat.accepte) {
-    return versLeRetour(retour, id, `machine.refus.${resultat.motif}`);
-  }
-  return versLeRetour(retour, id, "machine.statut_modifie");
+    const resultat = await changerStatutMachine(
+      contexte,
+      id,
+      statut,
+      confirmationSortieDuParc,
+    );
+    if (!resultat.accepte) {
+      return versLeRetour(retour, id, `machine.refus.${resultat.motif}`);
+    }
+    return versLeRetour(retour, id, "machine.statut_modifie");
+  });
 }
