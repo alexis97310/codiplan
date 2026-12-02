@@ -1390,6 +1390,11 @@ export const fr = {
   // voir `DELAIS_APPLICATION`, `lib/imports/delais.ts`.
   "imports.refus.delai_depasse":
     "L'application de ce lot a dépassé le délai autorisé. Rien n'a été appliqué : la transaction a été annulée dans son ensemble, exactement comme si elle n'avait jamais commencé. Ce lot reste trop lourd pour une seule application ; contactez le support si le fichier est d'un usage courant.",
+  // MÊME TEXTE QUE `intervention.refus.erreur_serveur` (9LA0-REFERENCE-
+  // ERREUR-ROUTES-METIER, D291) — le filet partagé des routes d'import
+  // (`app/api/imports/filet.ts`).
+  "imports.refus.erreur_serveur":
+    "Une erreur est survenue pendant l'enregistrement. Rien n'a été modifié : réessayez.",
 
   // ── Le planning et les interventions (lot 2, D84) ────────────────────────
   "planning.titre": "Planning des techniciens",

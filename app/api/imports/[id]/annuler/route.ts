@@ -4,6 +4,8 @@ import { typeDuLot } from "@/lib/imports/depot";
 import { peutImporterLeType } from "@/lib/imports/droits";
 import { applicationDuType } from "@/lib/imports/types-dimport";
 
+import { avecFiletLot } from "../../filet";
+
 /**
  * ANNULER UN LOT — PARTIELLEMENT ET SÛREMENT (L1-11 ; I6, D15, D54, RG-IMP-02).
  *
@@ -55,36 +57,39 @@ async function traiter(
       },
     });
 
-  const contexte = await exigerCapacite("importer_exporter");
-  if (contexte === null) {
-    return versLeLot(await motifDuRefus());
-  }
+  return avecFiletLot("annuler", id, async () => {
+    const contexte = await exigerCapacite("importer_exporter");
+    if (contexte === null) {
+      return versLeLot(await motifDuRefus());
+    }
 
-  const type = await typeDuLot(contexte, id);
-  if (type === null) {
-    return versLeLot("imports.refus.lot_introuvable");
-  }
-  // QT-3 (D150) — même garde qu'à l'application : annuler écrit (restaure)
-  // tout autant que le geste qu'elle défait.
-  if (!peutImporterLeType(contexte.role, type)) {
-    return versLeLot("imports.refus.type_reserve");
-  }
-  const application = applicationDuType(type);
-  if (application === null) {
-    // *Un lot d'un type sans application n'a jamais pu être appliqué*, donc
-    // jamais être annulé. Le refus dit lequel des deux manque plutôt que de
-    // rendre « non appliqué », qui enverrait chercher du côté du lot.
-    return versLeLot("imports.refus.type_sans_application");
-  }
+    const type = await typeDuLot(contexte, id);
+    if (type === null) {
+      return versLeLot("imports.refus.lot_introuvable");
+    }
+    // QT-3 (D150) — même garde qu'à l'application : annuler écrit (restaure)
+    // tout autant que le geste qu'elle défait.
+    if (!peutImporterLeType(contexte.role, type)) {
+      return versLeLot("imports.refus.type_reserve");
+    }
+    const application = applicationDuType(type);
+    if (application === null) {
+      // *Un lot d'un type sans application n'a jamais pu être appliqué*, donc
+      // jamais être annulé. Le refus dit lequel des deux manque plutôt que de
+      // rendre « non appliqué », qui enverrait chercher du côté du lot.
+      return versLeLot("imports.refus.type_sans_application");
+    }
 
-  const resultat = await application.annuler(contexte, id);
-  if (!resultat.annule) {
-    return versLeLot(`imports.refus.${resultat.motif}`);
-  }
-  // Le partiel se LIT sur ce que l'annulation vient de rendre, jamais sur une
-  // relecture de la base : c'est le seul instant où l'information existe.
-  const refusees = resultat.lignes.filter((ligne) => !ligne.defaite).length;
-  return versLeLot(
-    refusees === 0 ? "imports.annule" : "imports.annule_partiel",
-  );
+    const resultat = await application.annuler(contexte, id);
+    if (!resultat.annule) {
+      return versLeLot(`imports.refus.${resultat.motif}`);
+    }
+    // Le partiel se LIT sur ce que l'annulation vient de rendre, jamais sur
+    // une relecture de la base : c'est le seul instant où l'information
+    // existe.
+    const refusees = resultat.lignes.filter((ligne) => !ligne.defaite).length;
+    return versLeLot(
+      refusees === 0 ? "imports.annule" : "imports.annule_partiel",
+    );
+  });
 }

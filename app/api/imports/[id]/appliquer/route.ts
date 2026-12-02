@@ -4,6 +4,8 @@ import { typeDuLot } from "@/lib/imports/depot";
 import { peutImporterLeType } from "@/lib/imports/droits";
 import { applicationDuType } from "@/lib/imports/types-dimport";
 
+import { avecFiletLot } from "../../filet";
+
 /**
  * LA DURÉE QUE CETTE ROUTE DÉCLARE (point 2 de la session du 16/09/2026 ;
  * révisé le même jour, suite — le premier déploiement Vercel a refusé 1 200).
@@ -97,32 +99,34 @@ async function traiter(
       },
     });
 
-  const contexte = await exigerCapacite("importer_exporter");
-  if (contexte === null) {
-    return versLeLot(await motifDuRefus());
-  }
+  return avecFiletLot("appliquer", id, async () => {
+    const contexte = await exigerCapacite("importer_exporter");
+    if (contexte === null) {
+      return versLeLot(await motifDuRefus());
+    }
 
-  // Le type d'un lot d'une AUTRE société est `null`, comme celui d'un lot qui
-  // n'existe pas : *les distinguer ferait un oracle* (D35, D50), et le refus
-  // rendu est celui que l'application rendrait elle-même.
-  const type = await typeDuLot(contexte, id);
-  if (type === null) {
-    return versLeLot("imports.refus.lot_introuvable");
-  }
-  // QT-3 (D150) — AVANT toute écriture : un rôle qui n'a pas le droit
-  // d'importer ce type ne l'obtient pas davantage au second geste, celui qui
-  // écrit réellement les fiches.
-  if (!peutImporterLeType(contexte.role, type)) {
-    return versLeLot("imports.refus.type_reserve");
-  }
-  const application = applicationDuType(type);
-  if (application === null) {
-    return versLeLot("imports.refus.type_sans_application");
-  }
+    // Le type d'un lot d'une AUTRE société est `null`, comme celui d'un lot
+    // qui n'existe pas : *les distinguer ferait un oracle* (D35, D50), et le
+    // refus rendu est celui que l'application rendrait elle-même.
+    const type = await typeDuLot(contexte, id);
+    if (type === null) {
+      return versLeLot("imports.refus.lot_introuvable");
+    }
+    // QT-3 (D150) — AVANT toute écriture : un rôle qui n'a pas le droit
+    // d'importer ce type ne l'obtient pas davantage au second geste, celui
+    // qui écrit réellement les fiches.
+    if (!peutImporterLeType(contexte.role, type)) {
+      return versLeLot("imports.refus.type_reserve");
+    }
+    const application = applicationDuType(type);
+    if (application === null) {
+      return versLeLot("imports.refus.type_sans_application");
+    }
 
-  const resultat = await application.appliquer(contexte, id);
-  if (!resultat.applique) {
-    return versLeLot(`imports.refus.${resultat.motif}`);
-  }
-  return versLeLot("imports.applique");
+    const resultat = await application.appliquer(contexte, id);
+    if (!resultat.applique) {
+      return versLeLot(`imports.refus.${resultat.motif}`);
+    }
+    return versLeLot("imports.applique");
+  });
 }

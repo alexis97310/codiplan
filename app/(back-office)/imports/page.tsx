@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 
 import { Page } from "@/components/mise-en-page/page";
 import { ActionPrimaire } from "@/components/ui/action-primaire";
+import { BandeauMotif } from "@/components/ui/bandeau-motif";
 import { Carte } from "@/components/ui/carte";
 import { CarteEntite, GrilleCartesEntites } from "@/components/ui/carte-entite";
 import { ChampFichier } from "@/components/ui/champ-fichier";
@@ -17,6 +18,7 @@ import { obtenirSession } from "@/lib/auth/session";
 import { lireFuseau } from "@/lib/calendar/fuseau-saisie";
 import { avecContexteApplicatif } from "@/lib/db/client";
 import { estCleTraduction, t, type CleTraduction } from "@/lib/i18n/fr";
+import { estReferenceErreur } from "@/lib/reference-erreur";
 import {
   compterLesLots,
   listerLesLots,
@@ -146,6 +148,13 @@ export default async function PageImports({
 
   const params = await searchParams;
   const motif = params.motif;
+  // VALIDÉE AVANT D'ÊTRE AFFICHÉE (L1-02f) — même garde que `motif`, sur le
+  // modèle de la fiche machine (`parc/[id]/page.tsx`).
+  const referenceBrute = params.reference;
+  const reference =
+    typeof referenceBrute === "string" && estReferenceErreur(referenceBrute)
+      ? referenceBrute
+      : undefined;
   // LE TYPE QU'UN MARQUEUR INCONNU ANNONCE (REPRISE-HISTORIQUE). Il vient de
   // l'URL, comme le motif — et comme lui il est BORNÉ avant d'être rendu : la
   // forme est celle que la grammaire du marqueur admet (`[a-z0-9_]+`), rien
@@ -224,11 +233,7 @@ export default async function PageImports({
       sousTitre={t("imports.sous_titre")}
     >
       {typeof motif === "string" && estCleTraduction(motif) ? (
-        <p
-          role="status"
-          data-motif={motif}
-          className="border-app-rouge-bord bg-app-rouge-fond text-app-rouge-encre rounded-md border px-3.5 py-2.5 text-13 font-bold"
-        >
+        <BandeauMotif motif={motif} reference={reference}>
           {t(motif)}
           {typeAnnonce === null ? null : (
             <>
@@ -236,7 +241,7 @@ export default async function PageImports({
               <code data-type-annonce={typeAnnonce}>{typeAnnonce}</code>
             </>
           )}
-        </p>
+        </BandeauMotif>
       ) : null}
 
       {/* LA RÈGLE DE I6, DITE AVANT LE FORMULAIRE. La maquette la met là, et

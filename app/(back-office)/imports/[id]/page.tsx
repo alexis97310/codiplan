@@ -14,6 +14,7 @@ import { obtenirSession } from "@/lib/auth/session";
 import { lireFuseau } from "@/lib/calendar/fuseau-saisie";
 import { avecContexteApplicatif } from "@/lib/db/client";
 import { estCleTraduction, t } from "@/lib/i18n/fr";
+import { estReferenceErreur } from "@/lib/reference-erreur";
 import { lireLeLot } from "@/lib/imports/depot";
 import { peutImporterLeType } from "@/lib/imports/droits";
 import { indexerLesParcs } from "@/lib/imports/parcs";
@@ -115,7 +116,15 @@ export default async function PageLotDImport({
   }
 
   const { id } = await params;
-  const motif = (await searchParams).motif;
+  const parametresRecherche = await searchParams;
+  const motif = parametresRecherche.motif;
+  // VALIDÉE AVANT D'ÊTRE AFFICHÉE (L1-02f) — même garde que `motif`, sur le
+  // modèle de la fiche machine (`parc/[id]/page.tsx`).
+  const referenceBrute = parametresRecherche.reference;
+  const reference =
+    typeof referenceBrute === "string" && estReferenceErreur(referenceBrute)
+      ? referenceBrute
+      : undefined;
 
   // **Un identifiant qui n'est pas un UUID n'est pas une erreur de serveur.**
   // `findUnique` lèverait sur une chaîne quelconque ; ici la lecture rend
@@ -270,6 +279,13 @@ export default async function PageLotDImport({
           className={`${CLASSES_TON[tonDuMotif(motif)]} rounded-md border px-3.5 py-2.5 text-13 font-bold`}
         >
           {t(motif)}
+          {/* MÊME SUFFIXE QUE `BandeauMotif` (D291) — cette page garde sa
+              propre classification de ton (`tonDuMotif`, substring « refus »),
+              distincte de `tonDuMotifDeFiche`, donc son propre élément plutôt
+              que le composant partagé. */}
+          {reference === undefined
+            ? null
+            : ` ${t("erreur.reference")} ${reference}`}
         </p>
       ) : null}
 

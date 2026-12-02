@@ -13,6 +13,7 @@ import { PARC_VIDE, indexerLeParcCible } from "@/lib/imports/parc-cibles";
 import { indexerLesParcs } from "@/lib/imports/parcs";
 
 import { champ } from "../../interventions/actions";
+import { avecFiletControle } from "../filet";
 
 /**
  * TÉLÉVERSER UN CLASSEUR ET EN PRODUIRE LE RAPPORT (L1-11 ; I6, RG-IMP-01).
@@ -63,7 +64,7 @@ import { champ } from "../../interventions/actions";
  * prise par personne*. Le classeur vit le temps de la requête.
  */
 export async function POST(requete: Request): Promise<Response> {
-  return dansUnEchangeAuth(() => traiter(requete));
+  return dansUnEchangeAuth(() => avecFiletControle(() => traiter(requete)));
 }
 
 async function traiter(requete: Request): Promise<Response> {
