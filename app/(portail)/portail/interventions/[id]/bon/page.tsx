@@ -397,7 +397,7 @@ export default async function PageBonInterventionPortail({
     >
       <div className="mx-auto flex w-full max-w-3xl min-w-0 flex-col gap-4">
         <div className="flex flex-wrap items-center justify-end gap-3 print:hidden">
-          <ActionsBonIntervention />
+          <ActionsBonIntervention libelle={t("intervention.bon.imprimer")} />
         </div>
 
         <div className="zone-impression-bon flex flex-col gap-4">

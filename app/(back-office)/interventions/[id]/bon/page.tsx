@@ -493,7 +493,7 @@ export default async function PageBonIntervention({
               </Link>
             </div>
           ) : null}
-          <ActionsBonIntervention />
+          <ActionsBonIntervention libelle={t("intervention.bon.imprimer")} />
         </div>
       </div>
 

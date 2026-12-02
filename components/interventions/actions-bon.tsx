@@ -1,7 +1,5 @@
 "use client";
 
-import { t } from "@/lib/i18n/fr";
-
 /**
  * LE GESTE D'IMPRESSION DU BON (lot 16, BON-1) — même mécanisme que
  * `ActionsQrMachine` (`components/machines/actions-qr.tsx`), jamais une
@@ -12,8 +10,17 @@ import { t } from "@/lib/i18n/fr";
  *
  * Un seul petit composant client, limité à ce geste : la page du bon reste un
  * composant serveur, comme le reste du dépôt.
+ *
+ * `libelle` arrive déjà traduit (9L98) : un appel à `t()` depuis CE composant
+ * client entraînerait tout `lib/i18n/fr.ts` (~250 kB) dans le paquet du
+ * navigateur pour une seule chaîne — les deux pages appelantes, serveur,
+ * appellent `t("intervention.bon.imprimer")` sans ce coût.
  */
-export function ActionsBonIntervention() {
+export function ActionsBonIntervention({
+  libelle,
+}: {
+  readonly libelle: string;
+}) {
   return (
     <div className="flex justify-end print:hidden">
       <button
@@ -30,7 +37,7 @@ export function ActionsBonIntervention() {
         }}
         className="bg-app-marque border-app-marque text-app-marque-encre inline-flex min-h-[32px] items-center justify-center rounded-md border px-[10px] py-[6px] text-[12px] font-bold"
       >
-        {t("intervention.bon.imprimer")}
+        {libelle}
       </button>
     </div>
   );
