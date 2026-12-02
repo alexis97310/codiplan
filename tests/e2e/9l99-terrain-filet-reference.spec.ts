@@ -102,7 +102,9 @@ async function nettoyer(
   } | null,
 ): Promise<void> {
   if (scene !== null) {
-    await client.intervention.deleteMany({ where: { id: scene.interventionId } });
+    await client.intervention.deleteMany({
+      where: { id: scene.interventionId },
+    });
     await client.site.deleteMany({ where: { id: scene.siteId } });
     await client.client.deleteMany({ where: { id: scene.clientId } });
   }

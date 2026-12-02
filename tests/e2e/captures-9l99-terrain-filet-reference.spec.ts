@@ -115,7 +115,9 @@ async function nettoyer(
   } | null,
 ): Promise<void> {
   if (scene !== null) {
-    await client.intervention.deleteMany({ where: { id: scene.interventionId } });
+    await client.intervention.deleteMany({
+      where: { id: scene.interventionId },
+    });
     await client.site.deleteMany({ where: { id: scene.siteId } });
     await client.client.deleteMany({ where: { id: scene.clientId } });
   }
@@ -126,8 +128,7 @@ test("capture — message d'erreur serveur sur la fiche terrain, à 375px", asyn
   page,
 }) => {
   const client = admin();
-  let scene: Awaited<ReturnType<typeof creerInterventionEnCours>> | null =
-    null;
+  let scene: Awaited<ReturnType<typeof creerInterventionEnCours>> | null = null;
   try {
     scene = await creerInterventionEnCours(client);
     await page.setViewportSize({ width: 375, height: 1200 });
