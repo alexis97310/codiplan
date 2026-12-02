@@ -9791,3 +9791,31 @@ Elle ne change aucune règle métier, aucun calcul de date : les trois passages 
 > Si une future exécution de `pnpm test:fuseaux` échoue (une épreuve qui suppose le fuseau du processus), corriger l'épreuve ou le code selon lequel des deux a fait l'hypothèse fautive — jamais assouplir l'épreuve. Si `pnpm test` dépasse un jour ≈ 2 min, remesurer le coût de `test:fuseaux` dans `verify` : la décision ci-dessus est fondée sur un rapport de coût (≈ 3×), pas sur une durée absolue, et elle se rouvre si ce rapport change.
 
 Portée : `scripts/test-fuseaux.mts`, `scripts/lib/fuseaux.ts`, `tests/unit/fuseaux.test.ts`, `tests/unit/calendar/sans-fuseau-en-dur.test.ts` (exemption), `package.json` (`test:fuseaux`, `verify:full`), `CLAUDE.md` §4.
+
+## D291 — LA RÉFÉRENCE COURTE D'UNE ERREUR SERVEUR : LE FORMAT, OÙ ELLE EST POSÉE, OÙ ELLE NE L'EST PAS ENCORE (9L97-ERREURS-SERVEUR-REFERENCE)
+
+### CE QUI A ÉTÉ MESURÉ
+
+Le 01/12, le premier prêt réel a échoué en production avec le message générique « Une erreur est survenue… ». Pour en trouver la cause, Alexis a dû ouvrir les journaux Vercel, chercher « preter » à la main, et faire une capture pour la passer. Rien ne reliait le message vu à l'écran à la ligne du journal qui portait la pile de l'exception.
+
+### LA DÉCISION
+
+**Une référence courte accompagne désormais tout refus générique d'erreur serveur, et la même chaîne part en tête de la ligne de journal.** Format : six caractères tirés de l'alphabet `23456789ABCDEFGHJKMNPQRSTUVWXYZ` (sans `0`/`O` ni `1`/`I`/`L`, qui se confondent à l'écran et à l'oral) — `lib/reference-erreur.ts` (`genererReferenceErreur`, `estReferenceErreur`). Le journal porte `[ref XXXXXX] <contexte>` en tête de ligne (ex. `[ref AB2345] intervention preter (...)`) ; l'écran ajoute, à la suite du message existant et sans y changer un mot, une clé commune `erreur.reference` (« Référence : ») suivie de la référence.
+
+**Transport : une donnée opaque, jamais un texte** — même discipline que `motif`/`technicien_vise` (L1-02f). Elle voyage par un paramètre d'URL (`avecFilet`, `avecFiletPortail`, `avecFiletPortailDemandes`) validé par `estReferenceErreur` avant tout affichage, jamais recopiée telle quelle. `BandeauMotif` et `EtatErreur` reçoivent une prop `reference` et composent eux-mêmes le fragment, pour que tout écran qui affiche déjà un `motif` récupère l'affichage de la référence sans réécrire son bandeau.
+
+**Côté `error.tsx` (les quatre segments) et `global-error.tsx` : `error.digest`, posé par Next quand il existe, DEVIENT la référence — il n'est plus caché.** Avant ce lot, le digest d'une exception n'était jamais rendu (D50 : trace technique). Ce lot le requalifie délibérément : un digest Next n'est pas un message d'exception susceptible de révéler une donnée hors périmètre, c'est déjà un identifiant opaque — exactement ce qu'une référence doit être. Quand `digest` est absent (le cas courant hors production, ou une exception qui n'en porte pas), `genererReferenceErreur()` en fabrique un côté navigateur : ces quatre fichiers sont `"use client"`, et `node:crypto` (choix initial, par cohérence avec `lib/db/uuid.ts`) ne s'empaquette pas pour le navigateur — le générateur final repose sur `crypto.getRandomValues` (Web Crypto), disponible aux deux bouts, un biais de modulo négligeable pour une chaîne de corrélation qui n'accorde aucune capacité.
+
+**Couverture de ce lot — nommée pour qu'elle ne se fasse pas passer pour complète :**
+- Posé : les onze routes `app/api/interventions/[id]/*` et `app/api/prets/[id]/retour` (toutes via `avecFilet`), `app/api/portail/contacts/*` et `app/api/portail/demandes/*` (via leurs filets dédiés), les quatre `error.tsx` et `global-error.tsx`.
+- **Pas posé** : les quatre routes `app/api/terrain/[id]/{rapport,terminer,suspendre,checklist}` — chacune porte son propre filet local (`console.error` + `motif`, sans référence), dupliqué quatre fois plutôt que partagé, et ce lot n'y touche pas. Pas posé non plus pour `app/api/machines/{creer,[id]/modifier,[id]/changer-statut}` : ces routes n'ont aucun filet générique aujourd'hui, et le formulaire client qui les appelle (`machine.refus.erreur_serveur`) lit un simple `ok:false` HTTP sans corps structuré — y ajouter une référence demande de leur donner d'abord un filet, hors périmètre de ce ticket.
+
+### CE QUE CETTE DÉCISION N'EST PAS
+
+Elle ne change aucun texte existant : chaque message générique (`intervention.refus.erreur_serveur`, `contacts.refus.erreur_serveur`, `portail.demandes.refus.erreur_serveur`, `etat.erreur.*`) reste mot pour mot ce qu'il était, la référence s'ajoute À LA SUITE. Elle n'ajoute aucune donnée personnelle ni identifiant de base au journal ou à l'écran — six caractères sans signification hors de leur rôle de corrélation.
+
+### CONDITION DE RÉOUVERTURE, vérifiable
+
+> Si un futur ticket pose un filet pour `/api/terrain/*` ou pour les routes `/api/machines/*`, suivre ce même format (`genererReferenceErreur`/`estReferenceErreur`, préfixe `[ref XXXXXX]` au journal, clé `erreur.reference` à l'écran) plutôt que d'en inventer un autre. Si Alexis demande un format de référence différent (une longueur, un alphabet, un préfixe), cette décision se rouvre et `lib/reference-erreur.ts` est le seul endroit à changer.
+
+Portée : `lib/reference-erreur.ts`, `lib/i18n/fr.ts` (`erreur.reference`), `components/ui/bandeau-motif.tsx`, `components/ui/etat-ecran.tsx`, `app/api/interventions/actions.ts`, `app/api/portail/contacts/{filet,saisie-recue}.ts`, `app/api/portail/demandes/{filet,saisie-recue}.ts`, `app/(back-office)/interventions/[id]/page.tsx`, `app/(portail)/portail/{contacts,demandes}/page.tsx`, `app/error.tsx`, `app/(back-office)/error.tsx`, `app/(mobile)/error.tsx`, `app/(portail)/error.tsx`, `app/global-error.tsx`, `docs/exploitation/mise-en-production.md`.
