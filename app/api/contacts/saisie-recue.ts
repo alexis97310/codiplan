@@ -72,6 +72,17 @@ const RETOUR_VALIDE = /^\/(clients|sites)\/[0-9a-f-]{36}$/;
  * seule la création en a besoin. **Aucune coordonnée** (courriel, téléphone,
  * mobile) : question ouverte à Alexis, voir la passation.
  */
+/**
+ * LA MÊME GARDE QUE `versLeRetour` (ci-dessous), exportée pour
+ * `app/api/contacts/filet.ts` (9LA0-REFERENCE-ERREUR-ROUTES-METIER) : une
+ * panne IMPRÉVUE doit revenir au même endroit validé, sans dupliquer
+ * `RETOUR_VALIDE` dans un second fichier — deux lectures d'un même critère
+ * divergeraient en silence (§9, 01/09).
+ */
+export function cibleValideeContact(retour: string): string {
+  return RETOUR_VALIDE.test(retour) ? retour : "/clients";
+}
+
 export function versLeRetour(
   retour: string,
   cle?: string,
@@ -82,7 +93,7 @@ export function versLeRetour(
     roles?: readonly string[];
   }>,
 ): Response {
-  const cible = RETOUR_VALIDE.test(retour) ? retour : "/clients";
+  const cible = cibleValideeContact(retour);
   const parametres = new URLSearchParams();
   if (cle !== undefined) {
     parametres.set("motif", cle);

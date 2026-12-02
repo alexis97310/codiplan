@@ -3,6 +3,7 @@ import { exigerCapacite, motifDuRefus } from "@/lib/auth/porte";
 import { basculerActiviteContact } from "@/lib/contacts/depot";
 
 import { champ } from "../../../interventions/actions";
+import { avecFiletContacts } from "../../filet";
 import { estUuid, versLeRetour } from "../../saisie-recue";
 
 const ACTIF = "oui";
@@ -32,23 +33,29 @@ async function traiter(
   const formulaire = await requete.formData();
   const retour = champ(formulaire, "retour") ?? "/clients";
 
-  const contexte = await exigerCapacite("gerer_client_site");
-  if (contexte === null) {
-    return versLeRetour(retour, await motifDuRefus());
-  }
+  return avecFiletContacts("activite", retour, async () => {
+    const contexte = await exigerCapacite("gerer_client_site");
+    if (contexte === null) {
+      return versLeRetour(retour, await motifDuRefus());
+    }
 
-  if (!estUuid(id)) {
-    return versLeRetour(retour, "contacts.refus.introuvable");
-  }
+    if (!estUuid(id)) {
+      return versLeRetour(retour, "contacts.refus.introuvable");
+    }
 
-  const vise = champ(formulaire, "actif");
-  if (vise !== ACTIF && vise !== INACTIF) {
-    return versLeRetour(retour, "contacts.refus.saisie");
-  }
+    const vise = champ(formulaire, "actif");
+    if (vise !== ACTIF && vise !== INACTIF) {
+      return versLeRetour(retour, "contacts.refus.saisie");
+    }
 
-  const resultat = await basculerActiviteContact(contexte, id, vise === ACTIF);
-  return versLeRetour(
-    retour,
-    resultat.accepte ? undefined : `contacts.refus.${resultat.motif}`,
-  );
+    const resultat = await basculerActiviteContact(
+      contexte,
+      id,
+      vise === ACTIF,
+    );
+    return versLeRetour(
+      retour,
+      resultat.accepte ? undefined : `contacts.refus.${resultat.motif}`,
+    );
+  });
 }
