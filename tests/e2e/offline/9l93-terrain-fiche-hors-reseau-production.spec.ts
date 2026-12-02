@@ -34,7 +34,9 @@ import {
 test.describe.configure({ mode: "serial" });
 
 function admin(): PrismaClient {
-  return new PrismaClient({ datasources: { db: { url: urlAdministration() } } });
+  return new PrismaClient({
+    datasources: { db: { url: urlAdministration() } },
+  });
 }
 
 const CLIENT_9L93 = uuidv7();
@@ -172,10 +174,7 @@ test("après la journée chargée, une fiche du jour s'ouvre hors réseau depuis
   ).toBeVisible();
 
   // ── 3. UNE FICHE DU JOUR S'OUVRE DEPUIS LE CACHE ─────────────────────────
-  await pageFroide
-    .locator(`a[href*="${INTERVENTION_9L93}"]`)
-    .first()
-    .click();
+  await pageFroide.locator(`a[href*="${INTERVENTION_9L93}"]`).first().click();
   await expect(
     pageFroide.getByRole("heading", { name: fr["terrain.compteur"] }),
   ).toBeVisible();
