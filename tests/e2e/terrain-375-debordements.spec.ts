@@ -512,6 +512,26 @@ test.describe("avec session", () => {
     await expect(page.locator("main")).toBeVisible();
     await sansDefilementHorizontal(page);
   });
+
+  // 9L96-BONS-375-320-LIBELLES-LONGS — « le bon vu au terrain » : D221 ferme
+  // `/interventions/<id>/bon` au technicien SANS EXCEPTION
+  // (`fermeAuTechnicienParD221`, aucune exemption pour `/bon`) ; il atterrit
+  // sur sa propre fiche (`9g8-redirection-technicien.spec.ts`), qui PORTE
+  // déjà le segment au nom long de la scène ci-dessus.
+  test("320 px — depuis le bon, renvoyé à la fiche", async ({ page }) => {
+    await page.setViewportSize(VIEWPORT_320);
+    await page.goto(`/interventions/${scene.interventionEnCoursId}/bon`);
+    await expect(page).toHaveURL(`/terrain/${scene.interventionEnCoursId}`);
+    await expect(page.locator("main")).toBeVisible();
+    await sansDefilementHorizontal(page);
+  });
+
+  test("375 px — depuis le bon, renvoyé à la fiche", async ({ page }) => {
+    await page.goto(`/interventions/${scene.interventionEnCoursId}/bon`);
+    await expect(page).toHaveURL(`/terrain/${scene.interventionEnCoursId}`);
+    await expect(page.locator("main")).toBeVisible();
+    await sansDefilementHorizontal(page);
+  });
 });
 
 test.describe("sans session", () => {
