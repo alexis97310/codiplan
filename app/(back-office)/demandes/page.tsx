@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 
 import { LienPrimaire } from "@/components/ui/action-primaire";
 import { Badge } from "@/components/ui/badge";
+import { BandeauMotif } from "@/components/ui/bandeau-motif";
 import { Carte as CarteConteneur } from "@/components/ui/carte";
 import { ChampsNouvelleDemande } from "@/components/demandes/champs-nouvelle-demande";
 import { EtatVide } from "@/components/ui/etat-vide";
@@ -33,6 +34,7 @@ import {
 } from "@/lib/demandes/depot";
 import { LIMITE_RECHERCHE_PAR_DEFAUT } from "@/lib/demandes/saisie";
 import { estCleTraduction, t } from "@/lib/i18n/fr";
+import { estReferenceErreur } from "@/lib/reference-erreur";
 import { mot } from "@/lib/i18n/vocabulaire";
 import { libellesDesMachines } from "@/lib/machines/depot";
 import { STATUTS_MACHINE_FORMULAIRE } from "@/lib/machines/saisie";
@@ -152,6 +154,13 @@ export default async function PageDemandes({
   const contexte = session.contexte;
   const params = await searchParams;
   const motif = params.motif;
+  // VALIDÉE AVANT D'ÊTRE AFFICHÉE (L1-02f) — même garde que `motif`, sur le
+  // modèle de la fiche machine (`parc/[id]/page.tsx`).
+  const referenceBrute = params.reference;
+  const reference =
+    typeof referenceBrute === "string" && estReferenceErreur(referenceBrute)
+      ? referenceBrute
+      : undefined;
   // « + DEMANDE » (D188, partie 2) — REMPLACE l'ancien accès direct à la
   // création d'intervention (D133) ; même capacité, aucune lecture de plus.
   const peutCreerIntervention =
@@ -375,13 +384,9 @@ export default async function PageDemandes({
       }
     >
       {typeof motif === "string" && estCleTraduction(motif) ? (
-        <p
-          role="status"
-          data-motif={motif}
-          className="border-app-rouge-bord bg-app-rouge-fond text-app-rouge-encre rounded-md border px-3.5 py-2.5 text-13 font-bold"
-        >
+        <BandeauMotif motif={motif} reference={reference}>
           {t(motif)}
-        </p>
+        </BandeauMotif>
       ) : null}
 
       {demandeCreeeId === null ? null : (

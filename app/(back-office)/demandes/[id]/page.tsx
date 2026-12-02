@@ -7,6 +7,7 @@ import { notFound, redirect } from "next/navigation";
 import { Page } from "@/components/mise-en-page/page";
 import { BarreActionCollee } from "@/components/ui/action-primaire";
 import { Badge } from "@/components/ui/badge";
+import { BandeauMotif } from "@/components/ui/bandeau-motif";
 import { BoutonAvecConfirmation } from "@/components/ui/bouton-confirmation";
 import { Button } from "@/components/ui/button";
 import { Carte } from "@/components/ui/carte";
@@ -47,6 +48,7 @@ import {
 } from "@/lib/interventions/saisie";
 import type { StatutIntervention } from "@/lib/interventions/saisie";
 import { estCleTraduction, t } from "@/lib/i18n/fr";
+import { estReferenceErreur } from "@/lib/reference-erreur";
 import { mot } from "@/lib/i18n/vocabulaire";
 import {
   donneesMaterielDesMachines,
@@ -206,7 +208,15 @@ export default async function PageDemande({
 
   const contexte = session.contexte;
   const { id } = await params;
-  const motif = (await searchParams).motif;
+  const parametresRecherche = await searchParams;
+  const motif = parametresRecherche.motif;
+  // VALIDÉE AVANT D'ÊTRE AFFICHÉE (L1-02f) — même garde que `motif`, sur le
+  // modèle de la fiche machine (`parc/[id]/page.tsx`).
+  const referenceBrute = parametresRecherche.reference;
+  const reference =
+    typeof referenceBrute === "string" && estReferenceErreur(referenceBrute)
+      ? referenceBrute
+      : undefined;
 
   // UN IDENTIFIANT MAL FORMÉ EST UN REFUS, JAMAIS UNE PANNE
   // (9EJ-CORRECTIFS-AUDIT-TUILES-ID) — même garde que `clients/[id]`.
@@ -387,12 +397,9 @@ export default async function PageDemande({
       )}
     >
       {typeof motif === "string" && estCleTraduction(motif) ? (
-        <p
-          role="status"
-          className="border-app-rouge-bord bg-app-rouge-fond text-app-rouge-encre rounded-md border px-3.5 py-2.5 text-13 font-bold"
-        >
+        <BandeauMotif motif={motif} reference={reference}>
           {t(motif)}
-        </p>
+        </BandeauMotif>
       ) : null}
 
       <div className="grid items-start gap-4 lg:grid-cols-[1fr_300px]">

@@ -5,6 +5,7 @@ import { schemaCloture } from "@/lib/demandes/saisie";
 
 import { champ } from "../../../interventions/actions";
 import { versLaFicheDemande } from "../../actions";
+import { avecFiletFicheDemande } from "../../filet";
 
 /**
  * CLORE SANS SUITE (DEMANDES-1) — le motif est EXIGÉ, comme `schemaCloture`
@@ -26,18 +27,20 @@ async function traiter(
   params: Promise<{ id: string }>,
 ): Promise<Response> {
   const { id } = await params;
-  const contexte = await exigerCapacite("qualifier_affecter");
-  if (contexte === null) {
-    return versLaFicheDemande(id, await motifDuRefus());
-  }
-  const formulaire = await requete.formData();
-  const saisie = schemaCloture.safeParse({
-    id,
-    motif: champ(formulaire, "motif"),
+  return avecFiletFicheDemande("clore", id, async () => {
+    const contexte = await exigerCapacite("qualifier_affecter");
+    if (contexte === null) {
+      return versLaFicheDemande(id, await motifDuRefus());
+    }
+    const formulaire = await requete.formData();
+    const saisie = schemaCloture.safeParse({
+      id,
+      motif: champ(formulaire, "motif"),
+    });
+    if (!saisie.success) {
+      return versLaFicheDemande(id, "demande.cloture.motif_requis");
+    }
+    const resultat = await cloreSansSuite(contexte, saisie.data);
+    return versLaFicheDemande(id, resultat.accepte ? undefined : resultat.cle);
   });
-  if (!saisie.success) {
-    return versLaFicheDemande(id, "demande.cloture.motif_requis");
-  }
-  const resultat = await cloreSansSuite(contexte, saisie.data);
-  return versLaFicheDemande(id, resultat.accepte ? undefined : resultat.cle);
 }

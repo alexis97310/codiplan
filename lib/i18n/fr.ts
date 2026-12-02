@@ -3007,6 +3007,11 @@ export const fr = {
     "Cette demande est devenue une intervention : elle ne change plus. C'est l'intervention qui se poursuit ou s'annule.",
   "demande.refus.deja_close":
     "Cette demande est close sans suite et ne se rouvre pas. Son motif mesure le service rendu à distance ; déposez une nouvelle demande.",
+  // MÊME TEXTE QUE `intervention.refus.erreur_serveur` (9LA0-REFERENCE-
+  // ERREUR-ROUTES-METIER, D291) — le filet partagé des routes de demande
+  // (`app/api/demandes/filet.ts`).
+  "demande.refus.erreur_serveur":
+    "Une erreur est survenue pendant l'enregistrement. Rien n'a été modifié : réessayez.",
 
   "demande.source.appel": "Appel téléphonique",
   "demande.source.portail": "Portail client",

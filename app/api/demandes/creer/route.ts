@@ -10,6 +10,7 @@ import { STATUTS_MACHINE_FORMULAIRE } from "@/lib/machines/saisie";
 
 import { champ } from "../../interventions/actions";
 import { versLaFileDeQualification } from "../actions";
+import { avecFiletDepotDemande } from "../filet";
 
 /**
  * « + DEMANDE » — LE DÉPÔT DEPUIS LE VOLET DU BUREAU (D188, partie 2).
@@ -39,7 +40,9 @@ import { versLaFileDeQualification } from "../actions";
  * lieu ni machine — ces trois-là sont à ressaisir.
  */
 export async function POST(requete: Request): Promise<Response> {
-  return dansUnEchangeAuth(() => traiter(requete));
+  return dansUnEchangeAuth(() =>
+    avecFiletDepotDemande(() => traiter(requete)),
+  );
 }
 
 const IDENTIFIANT_UUID = z.string().uuid();

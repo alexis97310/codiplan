@@ -3,6 +3,7 @@ import { exigerCapacite, motifDuRefus } from "@/lib/auth/porte";
 import { marquerTransformee } from "@/lib/demandes/depot";
 
 import { versLaFicheDemande } from "../../actions";
+import { avecFiletFicheDemande } from "../../filet";
 
 /**
  * MARQUER TRANSFORMÉE (DEMANDES-1).
@@ -25,10 +26,12 @@ export async function POST(
 
 async function traiter(params: Promise<{ id: string }>): Promise<Response> {
   const { id } = await params;
-  const contexte = await exigerCapacite("qualifier_affecter");
-  if (contexte === null) {
-    return versLaFicheDemande(id, await motifDuRefus());
-  }
-  const resultat = await marquerTransformee(contexte, id);
-  return versLaFicheDemande(id, resultat.accepte ? undefined : resultat.cle);
+  return avecFiletFicheDemande("transformer", id, async () => {
+    const contexte = await exigerCapacite("qualifier_affecter");
+    if (contexte === null) {
+      return versLaFicheDemande(id, await motifDuRefus());
+    }
+    const resultat = await marquerTransformee(contexte, id);
+    return versLaFicheDemande(id, resultat.accepte ? undefined : resultat.cle);
+  });
 }
