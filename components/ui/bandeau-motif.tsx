@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { t } from "@/lib/i18n/fr";
 import { CLASSES_TON, type TonMessage } from "@/lib/theme/statuts";
 
 /**
@@ -46,10 +47,16 @@ export function tonDuMotifDeFiche(cle: string): TonMessage {
  * la charge de l'appelant, car un motif comme `sites.cree` ne se traduit pas
  * directement (le mot imposé ne s'écrit pas au dictionnaire, D5/D47).
  */
+/**
+ * `reference` (9L97-ERREURS-SERVEUR-REFERENCE) — posée par un appelant qui a
+ * déjà validé la chaîne venue de l'URL (`estReferenceErreur`) : ce composant
+ * ne refiltre pas, il affiche ce qu'on lui donne, comme `motif` lui-même.
+ */
 export function BandeauMotif({
   motif,
+  reference,
   children,
-}: Readonly<{ motif: string; children: ReactNode }>) {
+}: Readonly<{ motif: string; reference?: string; children: ReactNode }>) {
   const classes = CLASSES_TON[tonDuMotifDeFiche(motif)];
   return (
     <p
@@ -58,6 +65,7 @@ export function BandeauMotif({
       className={`${classes} rounded-md border px-3.5 py-2.5 text-13 font-bold`}
     >
       {children}
+      {reference === undefined ? null : ` ${t("erreur.reference")} ${reference}`}
     </p>
   );
 }

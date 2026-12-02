@@ -11,6 +11,8 @@
  * à la page en forgeant un lien (L1-02f).
  */
 
+import { genererReferenceErreur } from "@/lib/reference-erreur";
+
 /**
  * Redirige après un POST — 303, pour que le navigateur suive en GET.
  *
@@ -77,6 +79,11 @@ export function champ(formulaire: FormData, nom: string): string | null {
  * de navigation lui-même, et elle doit continuer sa route sans être avalée.
  * Toute autre erreur est journalisée — jamais le contenu du formulaire, qui
  * peut porter une donnée client — puis ramène à la fiche.
+ *
+ * `reference` (9L97-ERREURS-SERVEUR-REFERENCE) — EN TÊTE de la ligne de
+ * journal et dans le message montré, pour que la même chaîne retrouve
+ * l'incident dans Vercel sans qu'il faille chercher (CONTEXTE du ticket, panne
+ * réelle du 01/12).
  */
 export async function avecFilet(
   id: string,
@@ -96,7 +103,10 @@ export async function avecFilet(
     if (digest !== undefined && digest.startsWith("NEXT_")) {
       throw erreur;
     }
-    console.error(`intervention ${route} (${id})`, erreur);
-    return versLaFiche(id, "intervention.refus.erreur_serveur");
+    const reference = genererReferenceErreur();
+    console.error(`[ref ${reference}] intervention ${route} (${id})`, erreur);
+    return versLaFiche(id, "intervention.refus.erreur_serveur", undefined, {
+      reference,
+    });
   }
 }

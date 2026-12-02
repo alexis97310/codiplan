@@ -1,6 +1,8 @@
+import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { tonDuMotifDeFiche } from "@/components/ui/bandeau-motif";
+import { BandeauMotif, tonDuMotifDeFiche } from "@/components/ui/bandeau-motif";
+import { fr } from "@/lib/i18n/fr";
 
 /**
  * 9BR-TP-A4b-MESSAGES (CS17, PA-05) — LE TON D'UN BANDEAU DE FICHE.
@@ -62,5 +64,35 @@ describe("tonDuMotifDeFiche", () => {
 
   it("la liste des clés de succès est fermée : aucune autre clé ne sort verte par accident", () => {
     expect(CLES_REUSSITE).toHaveLength(15);
+  });
+});
+
+/**
+ * `reference` (9L97-ERREURS-SERVEUR-REFERENCE) — sans elle, le bandeau ne
+ * change pas ; avec elle, la même référence que celle écrite au journal
+ * Vercel se lit à la suite du message.
+ */
+describe("BandeauMotif — reference", () => {
+  it("sans reference, aucune mention n'est ajoutée", () => {
+    render(
+      <BandeauMotif motif="intervention.refus.erreur_serveur">
+        {fr["intervention.refus.erreur_serveur"]}
+      </BandeauMotif>,
+    );
+    expect(screen.queryByText(fr["erreur.reference"])).not.toBeInTheDocument();
+  });
+
+  it("avec reference, le message se termine par « Référence : XXX »", () => {
+    render(
+      <BandeauMotif
+        motif="intervention.refus.erreur_serveur"
+        reference="AB2345"
+      >
+        {fr["intervention.refus.erreur_serveur"]}
+      </BandeauMotif>,
+    );
+    expect(screen.getByRole("status")).toHaveTextContent(
+      `${fr["intervention.refus.erreur_serveur"]} ${fr["erreur.reference"]} AB2345`,
+    );
   });
 });

@@ -6558,6 +6558,13 @@ export const fr = {
   // l'appelant n'a pas le droit de lire (D50 : un message d'erreur est un
   // canal d'information, soumis au cloisonnement comme une requête) et jamais
   // de trace technique.
+  // LA RÉFÉRENCE D'UNE ERREUR SERVEUR (9L97-ERREURS-SERVEUR-REFERENCE) — la
+  // même chaîne part au journal Vercel et se lit ici, à la suite du message
+  // générique (`BandeauMotif`, `EtatErreur`) ; jamais de trace technique,
+  // juste ce fragment fixe suivi de la référence elle-même (même découpage
+  // que `portail.demandes.cree.avant/apres`, mais sans second morceau : la
+  // référence termine toujours la phrase).
+  "erreur.reference": "Référence :",
   "etat.erreur.titre": "Une erreur est survenue",
   // DEPUIS 9L66-PAGES-ERREUR-TROIS-ESPACES : ne promet plus « revenir à
   // l'écran précédent » — le second geste est désormais une destination

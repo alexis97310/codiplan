@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 
 import { avecFilet } from "@/app/api/interventions/actions";
+import { estReferenceErreur } from "@/lib/reference-erreur";
 
 /**
  * LE FILET (74-FORMULAIRES-3, SAV-02) — une panne pendant une action de la
@@ -55,6 +56,28 @@ describe("avecFilet", () => {
         "intervention.refus.erreur_serveur",
       );
       expect(espionErreur).toHaveBeenCalledTimes(1);
+    } finally {
+      espionErreur.mockRestore();
+    }
+  });
+
+  it("9L97-ERREURS-SERVEUR-REFERENCE : la même référence part au journal et à la fiche", async () => {
+    const espionErreur = vi.spyOn(console, "error").mockImplementation(() => {
+      // rien — on vérifie seulement l'appel
+    });
+    try {
+      const resultat = await avecFilet(ID, "affecter", async () => {
+        throw new Error("base injoignable");
+      });
+      const url = new URL(
+        resultat.headers.get("Location") as string,
+        "http://localhost",
+      );
+      const reference = url.searchParams.get("reference");
+      expect(reference).not.toBeNull();
+      expect(estReferenceErreur(reference as string)).toBe(true);
+      const [ligneDeJournal] = espionErreur.mock.calls[0] as unknown[];
+      expect(ligneDeJournal).toBe(`[ref ${reference}] intervention affecter (${ID})`);
     } finally {
       espionErreur.mockRestore();
     }

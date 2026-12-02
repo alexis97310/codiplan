@@ -104,6 +104,7 @@ import {
   mentionNonFacturee,
 } from "@/lib/tarification/conditions";
 import { estCleTraduction, t } from "@/lib/i18n/fr";
+import { estReferenceErreur } from "@/lib/reference-erreur";
 import { mot } from "@/lib/i18n/vocabulaire";
 import {
   accesAuxMontants,
@@ -291,6 +292,15 @@ export default async function PageIntervention({
   const { id } = await params;
   const parametres = await searchParams;
   const motif = parametres.motif;
+  // LA RÉFÉRENCE D'UNE ERREUR SERVEUR (9L97-ERREURS-SERVEUR-REFERENCE) — posée
+  // par `avecFilet` à la suite d'`intervention.refus.erreur_serveur` ;
+  // validée comme `motif` avant d'être affichée (L1-02f), jamais recopiée
+  // telle quelle.
+  const reference =
+    typeof parametres.reference === "string" &&
+    estReferenceErreur(parametres.reference)
+      ? parametres.reference
+      : undefined;
   // « CHANGER DE TECHNICIEN » ROUVRE SON PROPRE DIALOGUE SUR SON PROPRE REFUS
   // (9L02-AFFECTER-CHEVAUCHEMENT, décision d'Alexis du 10/11/2026) — `motif`
   // seul ne dit PAS d'où vient un refus : « absence » et « habilitation »
@@ -1363,6 +1373,9 @@ export default async function PageIntervention({
           className="border-app-rouge-bord bg-app-rouge-fond text-app-rouge-encre rounded-md border px-3.5 py-2.5 text-13 font-bold"
         >
           {t(motif)}
+          {reference === undefined
+            ? null
+            : ` ${t("erreur.reference")} ${reference}`}
         </p>
       ) : null}
 
