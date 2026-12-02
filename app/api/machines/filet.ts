@@ -69,7 +69,12 @@ export async function avecFiletFormulaireMachine(
     (reference) => {
       const motif = "machine.refus.erreur_serveur";
       if (enJson(requete)) {
-        return Response.json({ accepte: false, cle: motif, id: null, reference });
+        return Response.json({
+          accepte: false,
+          cle: motif,
+          id: null,
+          reference,
+        });
       }
       const parametres = new URLSearchParams({ motif, reference });
       return new Response(null, {

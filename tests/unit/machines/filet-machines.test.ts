@@ -227,10 +227,7 @@ describe("gardien — chaque route appelle le filet attendu", () => {
 
   for (const { chemin, motif } of CAS) {
     it(`${chemin.join("/")} appelle le filet partagé`, () => {
-      const contenu = readFileSync(
-        join(process.cwd(), ...chemin),
-        "utf8",
-      );
+      const contenu = readFileSync(join(process.cwd(), ...chemin), "utf8");
       expect(contenu).toMatch(motif);
     });
   }

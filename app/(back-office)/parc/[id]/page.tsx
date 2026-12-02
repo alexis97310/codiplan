@@ -191,8 +191,13 @@ export default async function PageMachine({
 
   // LE PARC TEL QU'ON L'AVAIT LAISSÉ (79-LIENS-3) — voir `retourVersParc`,
   // `../presentation.ts`, pour le filtrage.
-  const { retour, motif, depuis, nombre, reference: referenceBrute } =
-    await searchParams;
+  const {
+    retour,
+    motif,
+    depuis,
+    nombre,
+    reference: referenceBrute,
+  } = await searchParams;
   // VALIDÉE AVANT D'ÊTRE AFFICHÉE (L1-02f) — même garde que `motif`, sur le
   // modèle de la fiche intervention (`interventions/[id]/page.tsx`).
   const reference =
