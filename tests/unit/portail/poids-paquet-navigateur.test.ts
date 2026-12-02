@@ -35,8 +35,9 @@ import { describe, expect, it } from "vitest";
  * REJOUE LA RÈGLE DE FRONTIÈRE DE NEXT.JS statiquement, à partir du code
  * source :
  *
- * 1. Part des points d'entrée du portail — `app/(portail)/**\/page.tsx` et
- *    `layout.tsx` — et suit le graphe d'imports LOCAUX (`@/…`, `./…`) pour
+ * 1. Part des points d'entrée du portail — `app/(portail)/**\/page.tsx`
+ *    SEULS, jamais `layout.tsx` (voir `pointsDEntree` plus bas pour le
+ *    pourquoi) — et suit le graphe d'imports LOCAUX (`@/…`, `./…`) pour
  *    trouver tout fichier que ces routes traversent, serveur ou client.
  * 2. Dans cet ensemble, repère les modules `"use client"` — la frontière à
  *    partir de laquelle le code part RÉELLEMENT au navigateur.
@@ -72,8 +73,6 @@ function estModuleClient(contenu: string): boolean {
   return /^["']use client["'];?$/.test(premiereLigne);
 }
 
-type Specificateur = { readonly module: string };
-
 /**
  * Tous les spécificateurs de module importés ou ré-exportés par CE fichier —
  * `import …`, `export … from …` — hors `import type`/`export type`, effacés à
@@ -83,7 +82,8 @@ function specificateursImportes(contenu: string): readonly string[] {
   const resultats: string[] = [];
   const reImport =
     /import\s+(type\s+)?(?:[\w$*{}\s,]+\s+from\s+)?["']([^"']+)["']/g;
-  const reExportFrom = /export\s+(type\s+)?(?:\*|\{[^}]*\})\s+from\s+["']([^"']+)["']/g;
+  const reExportFrom =
+    /export\s+(type\s+)?(?:\*|\{[^}]*\})\s+from\s+["']([^"']+)["']/g;
   for (const re of [reImport, reExportFrom]) {
     for (const correspondance of contenu.matchAll(re)) {
       if (correspondance[1] !== undefined) {
@@ -190,7 +190,9 @@ function paquetNavigateurDepuis(
   }
 
   // 2. La frontière : les modules `"use client"` de cet ensemble.
-  const frontieres = [...atteignable].filter((f) => estModuleClient(contenu(f)));
+  const frontieres = [...atteignable].filter((f) =>
+    estModuleClient(contenu(f)),
+  );
 
   // 3. Depuis la frontière, TOUT ce qui part au navigateur — local et externe.
   const modulesLocaux = new Set<string>();
@@ -236,7 +238,7 @@ describe("le détecteur, mis à l'épreuve", () => {
       mkdirSync(join(depot, "lib", "i18n"), { recursive: true });
       writeFileSync(
         join(depot, "lib", "i18n", "fr.ts"),
-        'export function t(cle: string): string { return cle; }\n',
+        "export function t(cle: string): string { return cle; }\n",
       );
       writeFileSync(
         join(depot, "components", "actions-bon.tsx"),
@@ -283,7 +285,7 @@ describe("le détecteur, mis à l'épreuve", () => {
       mkdirSync(join(depot, "lib", "i18n"), { recursive: true });
       writeFileSync(
         join(depot, "lib", "i18n", "fr.ts"),
-        'export function t(cle: string): string { return cle; }\n',
+        "export function t(cle: string): string { return cle; }\n",
       );
       writeFileSync(
         join(depot, "components", "actions-bon.tsx"),
@@ -327,9 +329,7 @@ describe("le détecteur, mis à l'épreuve", () => {
       mkdirSync(join(depot, "app", "portail"), { recursive: true });
       writeFileSync(
         join(depot, "app", "portail", "formulaire.tsx"),
-        ['"use client";', "", 'import { z } from "zod";', "", "z;"].join(
-          "\n",
-        ),
+        ['"use client";', "", 'import { z } from "zod";', "", "z;"].join("\n"),
       );
       writeFileSync(
         join(depot, "app", "portail", "page.tsx"),
