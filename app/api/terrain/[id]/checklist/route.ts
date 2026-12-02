@@ -6,6 +6,8 @@ import { exigerCapacite, motifDuRefus } from "@/lib/auth/porte";
 import { enregistrerReponses } from "@/lib/checklists/depot";
 import { perimetreDuPlanning } from "@/lib/interventions/perimetre-technicien";
 
+import { avecFiletTerrain } from "../filet";
+
 /**
  * `POST /api/terrain/{id}/checklist` — LA SAISIE DES RÉPONSES (9K18-
  * CHECKLIST-DOMAINE). Même porte que le rapport et la signature
@@ -71,12 +73,12 @@ export async function POST(
 }
 
 async function traiter(requete: Request, id: string): Promise<Response> {
-  const contexte = await contexteDuTerrain();
-  if (contexte === null) {
-    return reponse(requete, id, false, await motifDuRefus());
-  }
+  return avecFiletTerrain(requete, id, "checklist", async () => {
+    const contexte = await contexteDuTerrain();
+    if (contexte === null) {
+      return reponse(requete, id, false, await motifDuRefus());
+    }
 
-  try {
     const formulaire = await requete.formData();
     const brut = formulaire.get("reponses");
     if (typeof brut !== "string") {
@@ -124,8 +126,5 @@ async function traiter(requete: Request, id: string): Promise<Response> {
       return reponse(requete, id, false, ecrite.cle);
     }
     return reponse(requete, id, true, "checklist.enregistree");
-  } catch (erreur) {
-    console.error(`terrain checklist (${id})`, erreur);
-    return reponse(requete, id, false, "intervention.refus.erreur_serveur");
-  }
+  });
 }

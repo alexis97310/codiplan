@@ -6,6 +6,8 @@ import { suspendreIntervention } from "@/lib/interventions/depot";
 import { perimetreDuPlanning } from "@/lib/interventions/perimetre-technicien";
 import { schemaSuspension } from "@/lib/interventions/saisie";
 
+import { avecFiletTerrain } from "../filet";
+
 /**
  * `POST /api/terrain/{id}/suspendre` — « J'ATTENDS UNE PIÈCE »
  * (9K13-TERRAIN-ATTENTE-PIECE, décision d'Alexis du 09/11/2026).
@@ -27,8 +29,9 @@ import { schemaSuspension } from "@/lib/interventions/saisie";
  * un appel direct à cette route, hors de l'écran, ne peut ni omettre la
  * pièce ni se faire passer pour une suspension libre.
  *
- * **AVEC FILET : jamais de 500** — même garde que `terminer`, pour la même
- * raison (un identifiant mal formé lèverait à la base, sans ce filet).
+ * **AVEC FILET (`avecFiletTerrain`, 9L99) : jamais de 500** — même garde que
+ * `terminer`, pour la même raison (un identifiant mal formé lèverait à la
+ * base, sans ce filet).
  */
 
 function versLaFiche(id: string, cle?: string): Response {
@@ -73,11 +76,11 @@ export async function POST(
 }
 
 async function traiter(requete: Request, id: string): Promise<Response> {
-  const contexte = await contexteDuTerrain();
-  if (contexte === null) {
-    return reponse(requete, id, false, await motifDuRefus());
-  }
-  try {
+  return avecFiletTerrain(requete, id, "suspendre", async () => {
+    const contexte = await contexteDuTerrain();
+    if (contexte === null) {
+      return reponse(requete, id, false, await motifDuRefus());
+    }
     const formulaire = await requete.formData();
     const piece = formulaire.get("piece_attendue_ref");
     const date = formulaire.get("date_dispo_prevue");
@@ -131,8 +134,5 @@ async function traiter(requete: Request, id: string): Promise<Response> {
       resultat.accepte,
       resultat.accepte ? undefined : resultat.cle,
     );
-  } catch (erreur) {
-    console.error(`terrain suspendre (${id})`, erreur);
-    return reponse(requete, id, false, "intervention.refus.erreur_serveur");
-  }
+  });
 }

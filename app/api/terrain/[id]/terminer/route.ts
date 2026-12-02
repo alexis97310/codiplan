@@ -13,6 +13,8 @@ import {
   type SaisieDifferee,
 } from "@/lib/interventions/saisie-differee";
 
+import { avecFiletTerrain } from "../filet";
+
 /**
  * `POST /api/terrain/{id}/terminer` — EN COURS → TERMINÉE (9DE-TP-CY1, D8 à
  * la lettre : QT-4(a)).
@@ -21,10 +23,11 @@ import {
  * `prestations`, `photos`) : la capacité `saisir_rapport` prouve le DROIT, le
  * périmètre RESTREINT prouve que ce compte est bien un compte de terrain.
  *
- * **AVEC FILET : jamais de 500.** `terminerIntervention` touche trois tables
- * (`segment_travail`, `intervention_signature` en lecture, `intervention`)
- * et peut, en théorie, heurter un refus de base non anticipé ; une panne ici
- * ramène à la fiche avec un motif, jamais une page d'erreur brute.
+ * **AVEC FILET (`avecFiletTerrain`, 9L99) : jamais de 500.**
+ * `terminerIntervention` touche trois tables (`segment_travail`,
+ * `intervention_signature` en lecture, `intervention`) et peut, en théorie,
+ * heurter un refus de base non anticipé ; une panne ici ramène à la fiche
+ * avec un motif et une référence, jamais une page d'erreur brute.
  */
 
 /**
@@ -121,11 +124,11 @@ function differeDuFormulaire(formulaire: FormData): SaisieDifferee | undefined {
 }
 
 async function traiter(requete: Request, id: string): Promise<Response> {
-  const contexte = await contexteDuTerrain();
-  if (contexte === null) {
-    return reponse(requete, id, false, await motifDuRefus());
-  }
-  try {
+  return avecFiletTerrain(requete, id, "terminer", async () => {
+    const contexte = await contexteDuTerrain();
+    if (contexte === null) {
+      return reponse(requete, id, false, await motifDuRefus());
+    }
     const formulaire = await requete.formData();
     const differe = differeDuFormulaire(formulaire);
 
@@ -188,8 +191,5 @@ async function traiter(requete: Request, id: string): Promise<Response> {
       undefined,
       cleAlerte,
     );
-  } catch (erreur) {
-    console.error(`terrain terminer (${id})`, erreur);
-    return reponse(requete, id, false, "intervention.refus.erreur_serveur");
-  }
+  });
 }

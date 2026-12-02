@@ -51,6 +51,7 @@ import {
 import { estUuid } from "@/lib/identifiant";
 import { estCleTraduction, t } from "@/lib/i18n/fr";
 import { mot } from "@/lib/i18n/vocabulaire";
+import { estReferenceErreur } from "@/lib/reference-erreur";
 import { formatAdresseSite } from "@/lib/interventions/bon";
 import { segmentOuvertDeLaPersonne } from "@/lib/interventions/compteur";
 import {
@@ -177,7 +178,11 @@ export default async function PageInterventionTerrain({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ motif?: string; alerte?: string }>;
+  searchParams: Promise<{
+    motif?: string;
+    alerte?: string;
+    reference?: string;
+  }>;
 }) {
   const session = await obtenirSession(await headers());
   if (session === null) {
@@ -201,7 +206,14 @@ export default async function PageInterventionTerrain({
   }
 
   const { id } = await params;
-  const { motif, alerte } = await searchParams;
+  const { motif, alerte, reference: referenceBrute } = await searchParams;
+  // LA RÉFÉRENCE D'UNE ERREUR SERVEUR (D291, posée par `avecFiletTerrain`
+  // depuis 9L99) — validée comme `motif` avant d'être affichée (L1-02f),
+  // jamais recopiée telle quelle.
+  const reference =
+    typeof referenceBrute === "string" && estReferenceErreur(referenceBrute)
+      ? referenceBrute
+      : undefined;
 
   // UN IDENTIFIANT MAL FORMÉ EST UN REFUS, JAMAIS UNE PANNE (ADDENDUM 1 de
   // 9DU-TP-NAV3-RECHERCHE-RAIL) — même garde que `clients/[id]`.
@@ -587,7 +599,9 @@ export default async function PageInterventionTerrain({
         )}
 
         {typeof motif === "string" && estCleTraduction(motif) ? (
-          <BandeauMotif motif={motif}>{t(motif)}</BandeauMotif>
+          <BandeauMotif motif={motif} reference={reference}>
+            {t(motif)}
+          </BandeauMotif>
         ) : null}
 
         {/* D241 (amende D173, M1 de l'audit UX du 10/11/2026) — un SECOND

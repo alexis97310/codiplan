@@ -8,6 +8,8 @@ import {
 } from "@/lib/interventions/depot-rapport-terrain";
 import { perimetreDuPlanning } from "@/lib/interventions/perimetre-technicien";
 
+import { avecFiletTerrain } from "../filet";
+
 /**
  * `POST /api/terrain/{id}/rapport` — LE COMMENTAIRE ET LA SUITE À DONNER
  * (ticket 17-BON-2).
@@ -109,16 +111,17 @@ export async function POST(
 }
 
 async function traiter(requete: Request, id: string): Promise<Response> {
-  const contexte = await contexteDuTerrain();
-  if (contexte === null) {
-    return reponse(requete, id, false, await motifDuRefus());
-  }
+  return avecFiletTerrain(requete, id, "rapport", async () => {
+    const contexte = await contexteDuTerrain();
+    if (contexte === null) {
+      return reponse(requete, id, false, await motifDuRefus());
+    }
 
-  // LE FILET (9DE-TP-CY1) — écrire sur une FIGÉE (annulée, clôturée) sans
-  // garde ferait lever le déclencheur `intervention_cycle_de_vie`, non
-  // rattrapé : `enregistrerRapportTexte` refuse désormais AVANT d'écrire,
-  // mais ce `try` reste la dernière ligne contre tout refus de base imprévu.
-  try {
+    // LE FILET (9DE-TP-CY1) — écrire sur une FIGÉE (annulée, clôturée) sans
+    // garde ferait lever le déclencheur `intervention_cycle_de_vie`, non
+    // rattrapé : `enregistrerRapportTexte` refuse désormais AVANT d'écrire,
+    // mais `avecFiletTerrain` reste la dernière ligne contre tout refus de
+    // base imprévu.
     const formulaire = await requete.formData();
     const pieces = piecesLues(formulaire.get("pieces_remplacees"));
     if (pieces.presentes && !pieces.valides) {
@@ -139,8 +142,5 @@ async function traiter(requete: Request, id: string): Promise<Response> {
       return reponse(requete, id, false, ecrite.cle);
     }
     return reponse(requete, id, true, "terrain.rapport.enregistre");
-  } catch (erreur) {
-    console.error(`terrain rapport (${id})`, erreur);
-    return reponse(requete, id, false, "intervention.refus.erreur_serveur");
-  }
+  });
 }
