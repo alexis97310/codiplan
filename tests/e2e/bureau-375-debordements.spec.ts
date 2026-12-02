@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { PrismaClient } from "@prisma/client";
 import { expect, type Page, test } from "@playwright/test";
 
+import { Role } from "@/lib/auth/roles";
 import { instantAMinutes } from "@/lib/calendar/fuseau";
 import { uuidv7 } from "@/lib/db/uuid";
 import { fr } from "@/lib/i18n";
@@ -34,6 +35,10 @@ import { ouvrirLaSessionSensible, ouvrirUneSession } from "./setup/session";
  */
 
 const VIEWPORT_375 = { width: 375, height: 812 };
+/** 9L96-BONS-375-320-LIBELLES-LONGS — petits téléphones encore courants,
+ * même mesure que `portail-375-debordements.spec.ts` (9L92) et
+ * `terrain-375-debordements.spec.ts` (9L83). */
+const VIEWPORT_320 = { width: 320, height: 812 };
 
 /**
  * UNE SESSION CAPTURÉE PAR IDENTITÉ (9L79) — `beforeEach` rouvrait la
@@ -291,12 +296,35 @@ const DESCRIPTION_INTERVENTION_LONGUE =
  */
 const DESCRIPTION_DEMANDE_LONGUE =
   "zz9L87RDemandeBureauAvecUneDescriptionTresTresLongueEtSansEspace375";
+/**
+ * 9L96-BONS-375-320-LIBELLES-LONGS — le bon du bureau n'avait jamais été
+ * mesuré à 375/320 px (9L92 l'a fait pour le portail) : même défaut possible,
+ * `mx-auto flex max-w-3xl` perdant son étirement, et le même tableau de
+ * segments sans borne. Le bon n'est accessible qu'une fois l'intervention
+ * `terminee` ou `cloturee` (`peutGenererLeBon`) — une intervention CLOSE
+ * D'EMBLÉE, posée sous l'exemption « fixture_isolation » (9L14-FIGE-A-LA-
+ * CLOTURE), même recette que `portail-375-debordements.spec.ts`.
+ *
+ * HORS CONTEXTE CLIENT (ici le bureau), le nom du technicien vient de
+ * `utilisateur.nom`, JAMAIS de `segment_travail.nom_technicien_affiche`
+ * (cette recopie n'existe que pour le portail, qui n'ouvre pas `utilisateur`
+ * — voir `lib/interventions/bon.ts`, `technicien: contexteClient ? … :
+ * nomDuSegment(…)`). Un technicien de l'épreuve, PROPRE à ce fichier, porte
+ * donc le nom long — jamais `reperes.technicienDucos`, dont le nom réel
+ * (« D. Garnier ») est court et partagé par d'autres scènes.
+ */
+const NOM_TECHNICIEN_BON_LONG =
+  "Zz9L96TechnicienDuBonAvecUnNomTresTresLongEtSansEspace375";
 
 type SceneLibellesLongs = {
   readonly clientId: string;
   readonly siteId: string;
   readonly machineId: string;
   readonly interventionId: string;
+  readonly interventionBonId: string;
+  readonly segmentBonId: string;
+  readonly utilisateurBonId: string;
+  readonly utilisateurSocieteBonId: string;
   readonly contactId: string;
   readonly familleId: string;
   readonly modeleId: string;
@@ -459,11 +487,78 @@ async function creerSceneLibellesLongs(
     },
   });
 
+  // LE TECHNICIEN DU BON — PROPRE à cette scène (voir l'en-tête de la
+  // constante ci-dessus : `reperes.technicienDucos` porte un nom réel court,
+  // partagé par d'autres scènes).
+  const utilisateurBonId = uuidv7();
+  await client.utilisateur.create({
+    data: {
+      id: utilisateurBonId,
+      nom: NOM_TECHNICIEN_BON_LONG,
+      // Suffixe aléatoire — même garde que `REFERENCE_MODELE_LONGUE` plus
+      // haut : `fullyParallel` peut lancer ce `beforeAll` dans plusieurs
+      // workers pour le même fichier (9K26A), et `email` est unique en base.
+      email: `zz9l96-technicien-bon-375-${randomUUID()}@codima.test`,
+      email_verifie: true,
+      actif: true,
+    },
+  });
+  const utilisateurSocieteBonId = uuidv7();
+  await client.utilisateurSociete.create({
+    data: {
+      id: utilisateurSocieteBonId,
+      utilisateur_id: utilisateurBonId,
+      societe_id: reperes.societeId,
+      role: Role.technicien,
+    },
+  });
+
+  // LE BON — UNE INTERVENTION CLOSE D'EMBLÉE (`peutGenererLeBon` ne permet
+  // le bon qu'à `terminee`/`cloturee`), posée sous l'exemption
+  // « fixture_isolation » (9L14-FIGE-A-LA-CLOTURE), même recette que
+  // `portail-375-debordements.spec.ts` (`creerScene`). Sans `creneau_debut`/
+  // `creneau_fin`, elle n'entre jamais dans la contrainte de chevauchement
+  // du technicien.
+  const interventionBonId = uuidv7();
+  await client.$transaction([
+    client.$executeRawUnsafe(
+      `SET LOCAL "fige_a_la_cloture.exemption" = 'fixture_isolation'`,
+    ),
+    client.$executeRawUnsafe(
+      `INSERT INTO "intervention"
+         ("id", "societe_id", "client_id", "site_id", "agence_id", "type", "statut", "technicien_id", "duree_estimee_min", "modifie_le", "cloturee_le")
+       VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::uuid, 'curatif', 'cloturee', $6::uuid, 60, now(), now())`,
+      interventionBonId,
+      reperes.societeId,
+      clientId,
+      siteId,
+      agence.id,
+      utilisateurBonId,
+    ),
+  ]);
+
+  const segmentBonId = uuidv7();
+  await client.segmentTravail.create({
+    data: {
+      id: segmentBonId,
+      societe_id: reperes.societeId,
+      intervention_id: interventionBonId,
+      utilisateur_id: utilisateurBonId,
+      nom_technicien_affiche: NOM_TECHNICIEN_BON_LONG,
+      debut: new Date("2026-11-20T08:00:00Z"),
+      fin: new Date("2026-11-20T10:00:00Z"),
+    },
+  });
+
   return {
     clientId,
     siteId,
     machineId,
     interventionId,
+    interventionBonId,
+    segmentBonId,
+    utilisateurBonId,
+    utilisateurSocieteBonId,
     contactId,
     familleId,
     modeleId,
@@ -477,6 +572,22 @@ async function nettoyerSceneLibellesLongs(
   scene: SceneLibellesLongs,
 ): Promise<void> {
   await client.demande.deleteMany({ where: { id: scene.demandeId } });
+  await client.segmentTravail.deleteMany({
+    where: { id: scene.segmentBonId },
+  });
+  await client.$transaction([
+    client.$executeRawUnsafe(
+      `SET LOCAL "fige_a_la_cloture.exemption" = 'fixture_isolation'`,
+    ),
+    client.$executeRawUnsafe(
+      `DELETE FROM "intervention" WHERE "id" = $1::uuid`,
+      scene.interventionBonId,
+    ),
+  ]);
+  await client.utilisateurSociete.deleteMany({
+    where: { id: scene.utilisateurSocieteBonId },
+  });
+  await client.utilisateur.deleteMany({ where: { id: scene.utilisateurBonId } });
   await client.intervention.deleteMany({ where: { id: scene.interventionId } });
   await client.machine.deleteMany({ where: { id: scene.machineId } });
   await client.modeleMateriel.deleteMany({ where: { id: scene.modeleId } });
@@ -546,6 +657,20 @@ test.describe("à 375 px, libellés longs sans espace", () => {
     test("interventions — fiche", async ({ page }) => {
       await page.goto(`/interventions/${sceneLongue.interventionId}`);
       await expect(page.locator("main")).toBeVisible();
+      await sansDefilementHorizontal(page);
+    });
+
+    test("interventions — bon", async ({ page }) => {
+      await page.goto(`/interventions/${sceneLongue.interventionBonId}/bon`);
+      // PAS de `<main>` sur cette page (un bon imprimable, hors du gabarit
+      // `Page` qui le pose ailleurs) — `[data-bloc="bon-imprimer"]` existe
+      // déjà comme repère (`bon-intervention.spec.ts`).
+      await expect(page.locator('[data-bloc="bon-imprimer"]')).toBeVisible();
+      // Le nom long paraît DEUX FOIS (le technicien affecté, puis le
+      // segment) — `getByText` seul serait ambigu (`strict mode`).
+      await expect(
+        page.locator("table").getByText(NOM_TECHNICIEN_BON_LONG),
+      ).toBeVisible();
       await sansDefilementHorizontal(page);
     });
 
@@ -676,6 +801,31 @@ test.describe("à 375 px, libellés longs sans espace", () => {
     test("paramètres — prestations", async ({ page }) => {
       await page.goto("/parametres/prestations");
       await expect(page.locator("main")).toBeVisible();
+      await sansDefilementHorizontal(page);
+    });
+  });
+
+  // 9L96-BONS-375-320-LIBELLES-LONGS — même écran, à 320 px (petits
+  // téléphones encore courants ; 9L92 l'a fait pour le bon du portail,
+  // jamais pour celui du bureau).
+  test.describe("à 320 px", () => {
+    test.use({ storageState: CHEMIN_SESSION_ADV });
+
+    test.beforeEach(async ({ page }) => {
+      await page.setViewportSize(VIEWPORT_320);
+    });
+
+    test("interventions — bon", async ({ page }) => {
+      await page.goto(`/interventions/${sceneLongue.interventionBonId}/bon`);
+      // PAS de `<main>` sur cette page (un bon imprimable, hors du gabarit
+      // `Page` qui le pose ailleurs) — `[data-bloc="bon-imprimer"]` existe
+      // déjà comme repère (`bon-intervention.spec.ts`).
+      await expect(page.locator('[data-bloc="bon-imprimer"]')).toBeVisible();
+      // Le nom long paraît DEUX FOIS (le technicien affecté, puis le
+      // segment) — `getByText` seul serait ambigu (`strict mode`).
+      await expect(
+        page.locator("table").getByText(NOM_TECHNICIEN_BON_LONG),
+      ).toBeVisible();
       await sansDefilementHorizontal(page);
     });
   });
