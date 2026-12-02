@@ -254,7 +254,9 @@ describe("le formulaire de création — les quatre issues à l'écran (D-06)", 
 
     await waitFor(() =>
       expect(screen.getByRole("alert")).toHaveTextContent(
-        `${fr["machine.refus.erreur_serveur"]} ${fr["erreur.reference"]} AB2345`,
+        new RegExp(
+          `${fr["machine.refus.erreur_serveur"]} ${fr["erreur.reference"]} AB2345`,
+        ),
       ),
     );
     expect(naviguer).not.toHaveBeenCalled();
