@@ -31,10 +31,16 @@ import { COMPTE_ADMIN_SOCIETE_EPREUVE } from "./setup/scene";
  * SÉRIEL — une seule scène, une seule session capturée (`storageState`,
  * 9L79) en `beforeAll` ; ces tests éprouvent le débordement, pas la
  * connexion (éprouvée ailleurs, dont `9k02-portail-menu-accueil.spec.ts`).
+ *
+ * 9L92 ÉTEND CE GARDIEN à 320 px (petits téléphones encore courants chez
+ * les clients ; 9L83 l'a fait pour le terrain, jamais pour le portail) —
+ * mêmes écrans, même scène, et `/connexion` en plus (public, sans
+ * session).
  */
 test.describe.configure({ mode: "serial" });
 
 const VIEWPORT_375 = { width: 375, height: 812 };
+const VIEWPORT_320 = { width: 320, height: 640 };
 
 const EMAIL_PORTAIL = "9l80-portail-375@codima.test";
 const MOT_DE_PASSE_PORTAIL = "epreuve-9l80-portail-375";
@@ -356,6 +362,62 @@ test.describe("à 375 px, session portail", () => {
 
   test.beforeEach(async ({ page }) => {
     await page.setViewportSize(VIEWPORT_375);
+  });
+
+  test("accueil", async ({ page }) => {
+    await page.goto("/portail");
+    await expect(page.locator("main")).toBeVisible();
+    await sansDefilementHorizontal(page);
+  });
+
+  test("liste des interventions", async ({ page }) => {
+    await page.goto("/portail/interventions");
+    await expect(page.locator("main")).toBeVisible();
+    await sansDefilementHorizontal(page);
+  });
+
+  test("fiche intervention", async ({ page }) => {
+    await page.goto(`/portail/interventions/${scene.interventionOuverteId}`);
+    await expect(page.locator("main")).toBeVisible();
+    await sansDefilementHorizontal(page);
+  });
+
+  test("bon, avec photos", async ({ page }) => {
+    await page.goto(
+      `/portail/interventions/${scene.interventionAvecPhotoId}/bon`,
+    );
+    await expect(page).toHaveURL(/\/bon$/);
+    const photo = page.locator("img[src^='/api/documents/']").first();
+    await expect(photo).toBeVisible();
+    await sansDefilementHorizontal(page);
+  });
+
+  test("mon compte", async ({ page }) => {
+    await page.goto("/portail/mon-compte");
+    await expect(page.locator("main")).toBeVisible();
+    await sansDefilementHorizontal(page);
+  });
+});
+
+/**
+ * 9L92-PORTAIL-320-DEBORDEMENTS — MÊMES ÉCRANS, À 320 PX (petits
+ * téléphones encore courants chez les clients ; 9L83 l'a fait pour le
+ * terrain, jamais pour le portail).
+ */
+test.describe("à 320 px, sans session", () => {
+  test("connexion", async ({ page }) => {
+    await page.setViewportSize(VIEWPORT_320);
+    await page.goto("/connexion");
+    await expect(page.locator("main")).toBeVisible();
+    await sansDefilementHorizontal(page);
+  });
+});
+
+test.describe("à 320 px, session portail", () => {
+  test.use({ storageState: CHEMIN_SESSION_PORTAIL });
+
+  test.beforeEach(async ({ page }) => {
+    await page.setViewportSize(VIEWPORT_320);
   });
 
   test("accueil", async ({ page }) => {
