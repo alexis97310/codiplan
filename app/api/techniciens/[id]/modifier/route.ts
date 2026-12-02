@@ -6,6 +6,7 @@ import {
 } from "@/lib/techniciens/depot";
 
 import { saisieModificationRecue, versLEquipe } from "../../saisie-recue";
+import { avecFiletTechniciens } from "../../filet";
 
 /**
  * MODIFIER UN TECHNICIEN (ÉQUIPE-1).
@@ -29,7 +30,9 @@ export async function POST(
   requete: Request,
   { params }: { params: Promise<{ id: string }> },
 ): Promise<Response> {
-  return dansUnEchangeAuth(() => traiter(requete, params));
+  return dansUnEchangeAuth(() =>
+    avecFiletTechniciens("modifier", () => traiter(requete, params)),
+  );
 }
 
 async function traiter(

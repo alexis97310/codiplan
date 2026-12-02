@@ -7,6 +7,7 @@ import { creerTechnicien } from "@/lib/techniciens/depot";
 import { envoyerAccesCoche } from "@/app/api/equipe/bureau/saisie-recue";
 
 import { saisieTechnicienRecue, versLEquipe } from "../saisie-recue";
+import { avecFiletTechniciens } from "../filet";
 
 /**
  * CRÉER UN TECHNICIEN (ÉQUIPE-1).
@@ -27,7 +28,9 @@ import { saisieTechnicienRecue, versLEquipe } from "../saisie-recue";
  * `app/api/equipe/bureau/creer/route.ts`).
  */
 export async function POST(requete: Request): Promise<Response> {
-  return dansUnEchangeAuth(() => traiter(requete));
+  return dansUnEchangeAuth(() =>
+    avecFiletTechniciens("creer", () => traiter(requete)),
+  );
 }
 
 async function traiter(requete: Request): Promise<Response> {

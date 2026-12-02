@@ -6692,6 +6692,11 @@ export const fr = {
   // une personne ») — même discipline que `equipe.bureau.refus.envoi_echoue`.
   "equipe.refus.envoi_echoue":
     "Le technicien a été ajouté, mais le lien d'accès n'a pas pu être envoyé : utilisez « Envoyer le lien d'accès » depuis sa fiche.",
+  // MÊME TEXTE QUE `intervention.refus.erreur_serveur` (9LA0-REFERENCE-
+  // ERREUR-ROUTES-METIER, D291) — le filet partagé de `creer` et
+  // `[id]/modifier` (`app/api/techniciens/filet.ts`).
+  "equipe.refus.erreur_serveur":
+    "Une erreur est survenue pendant l'enregistrement. Rien n'a été modifié : réessayez.",
   // ── LES INTERVENTIONS À VENIR D'UN TECHNICIEN (ÉQUIPE-1, SAV-24) ──────────
   //
   // Le nombre lui-même n'est jamais ici (D26 : aucune valeur numérique dans

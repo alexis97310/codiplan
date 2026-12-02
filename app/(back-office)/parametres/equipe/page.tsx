@@ -68,6 +68,7 @@ import {
 } from "@/lib/techniciens/depot";
 import { STATUTS_RESSOURCE } from "@/lib/techniciens/saisie";
 import { estCleTraduction, t } from "@/lib/i18n/fr";
+import { estReferenceErreur } from "@/lib/reference-erreur";
 import { mot } from "@/lib/i18n/vocabulaire";
 import { cn } from "@/lib/utils";
 
@@ -163,6 +164,13 @@ export default async function PageEquipe({
 
   const params = await searchParams;
   const motif = params.motif;
+  // VALIDÉE AVANT D'ÊTRE AFFICHÉE (L1-02f) — même garde que `motif`, sur le
+  // modèle de la fiche machine (`parc/[id]/page.tsx`).
+  const referenceBrute = params.reference;
+  const reference =
+    typeof referenceBrute === "string" && estReferenceErreur(referenceBrute)
+      ? referenceBrute
+      : undefined;
   const montrerInactifs = params.etat === "tous";
 
   // ── L'ONGLET ET LE VOLET (9ET-COMPTES-BUREAU-2) ─────────────────────────
@@ -480,7 +488,9 @@ export default async function PageEquipe({
       !accesEnvoye &&
       !accesNonParti &&
       !toutEnvoye ? (
-        <BandeauMotif motif={motif}>{t(motif)}</BandeauMotif>
+        <BandeauMotif motif={motif} reference={reference}>
+          {t(motif)}
+        </BandeauMotif>
       ) : null}
 
       {toutEnvoye && toutEnvoyeNombre !== undefined ? (
