@@ -11,6 +11,7 @@ import { contactsDuClient } from "@/lib/contacts/depot";
 import { estCleTraduction, t } from "@/lib/i18n/fr";
 import { ENTREES_PORTAIL } from "@/lib/navigation/entrees";
 import { parcDuClient, rattachementsDuCompte } from "@/lib/portail/depot";
+import { estReferenceErreur } from "@/lib/reference-erreur";
 
 import { sousTitreDesContacts } from "./presentation";
 import { ListeContacts } from "./vue";
@@ -90,6 +91,11 @@ export default async function PageContactsPortail({
 
   const paramsResolus = await searchParams;
   const motif = paramsResolus.motif;
+  const reference =
+    typeof paramsResolus.reference === "string" &&
+    estReferenceErreur(paramsResolus.reference)
+      ? paramsResolus.reference
+      : undefined;
 
   return (
     <Page
@@ -99,7 +105,9 @@ export default async function PageContactsPortail({
       sousTitre={sousTitreDesContacts()}
     >
       {typeof motif === "string" && estCleTraduction(motif) ? (
-        <BandeauMotif motif={motif}>{t(motif)}</BandeauMotif>
+        <BandeauMotif motif={motif} reference={reference}>
+          {t(motif)}
+        </BandeauMotif>
       ) : null}
       <ListeContacts contacts={contacts} siteOptions={parc.sites} />
     </Page>

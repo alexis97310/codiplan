@@ -1,3 +1,5 @@
+import { genererReferenceErreur } from "@/lib/reference-erreur";
+
 import { versLeRetourPortailDemandes } from "./saisie-recue";
 
 /**
@@ -25,7 +27,12 @@ export async function avecFiletPortailDemandes(
     if (digest !== undefined && digest.startsWith("NEXT_")) {
       throw erreur;
     }
-    console.error("portail demandes", erreur);
-    return versLeRetourPortailDemandes("portail.demandes.refus.erreur_serveur");
+    const reference = genererReferenceErreur();
+    console.error(`[ref ${reference}] portail demandes`, erreur);
+    return versLeRetourPortailDemandes(
+      "portail.demandes.refus.erreur_serveur",
+      undefined,
+      reference,
+    );
   }
 }

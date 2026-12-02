@@ -79,6 +79,7 @@ export function versLeRetourPortailDemandes(
     readonly numero: number | null;
     readonly annee: number | null;
   },
+  reference?: string,
 ): Response {
   const parametres = new URLSearchParams();
   if (cle !== undefined) {
@@ -89,6 +90,9 @@ export function versLeRetourPortailDemandes(
   }
   if (identifiant?.annee !== null && identifiant?.annee !== undefined) {
     parametres.set("annee", String(identifiant.annee));
+  }
+  if (reference !== undefined) {
+    parametres.set("reference", reference);
   }
   const chaine = parametres.toString();
   const suffixe = chaine === "" ? "" : `?${chaine}`;

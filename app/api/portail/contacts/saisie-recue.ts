@@ -68,10 +68,13 @@ export function modificationContactPortailRecue(
  * requête : à la différence du back-office (fiche client OU fiche site), le
  * portail n'a qu'UN écran de contacts, donc rien à désigner.
  */
-export function versLeRetourPortail(cle?: string): Response {
+export function versLeRetourPortail(cle?: string, reference?: string): Response {
   const parametres = new URLSearchParams();
   if (cle !== undefined) {
     parametres.set("motif", cle);
+  }
+  if (reference !== undefined) {
+    parametres.set("reference", reference);
   }
   const chaine = parametres.toString();
   const suffixe = chaine === "" ? "" : `?${chaine}`;

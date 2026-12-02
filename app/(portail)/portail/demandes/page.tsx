@@ -20,6 +20,7 @@ import {
   type LigneDemandePortail,
 } from "@/lib/portail/demandes";
 import { historiquesDemandesDuClient } from "@/lib/portail/historique-etats";
+import { estReferenceErreur } from "@/lib/reference-erreur";
 
 import {
   confirmationDuDepot,
@@ -135,6 +136,11 @@ export default async function PageDemandesPortail({
   const motif = paramsResolus.motif;
   const numero = entierDuParametre(paramsResolus.numero);
   const annee = entierDuParametre(paramsResolus.annee);
+  const reference =
+    typeof paramsResolus.reference === "string" &&
+    estReferenceErreur(paramsResolus.reference)
+      ? paramsResolus.reference
+      : undefined;
 
   const machinePreselectionnee = machinePreselectionneeValide(
     paramsResolus.machine_id,
@@ -149,7 +155,7 @@ export default async function PageDemandesPortail({
       sousTitre={sousTitreDesDemandes()}
     >
       {typeof motif === "string" && estCleTraduction(motif) ? (
-        <BandeauMotif motif={motif}>
+        <BandeauMotif motif={motif} reference={reference}>
           {motif === "portail.demandes.cree"
             ? confirmationDuDepot(numero, annee)
             : t(motif)}
