@@ -587,7 +587,9 @@ async function nettoyerSceneLibellesLongs(
   await client.utilisateurSociete.deleteMany({
     where: { id: scene.utilisateurSocieteBonId },
   });
-  await client.utilisateur.deleteMany({ where: { id: scene.utilisateurBonId } });
+  await client.utilisateur.deleteMany({
+    where: { id: scene.utilisateurBonId },
+  });
   await client.intervention.deleteMany({ where: { id: scene.interventionId } });
   await client.machine.deleteMany({ where: { id: scene.machineId } });
   await client.modeleMateriel.deleteMany({ where: { id: scene.modeleId } });
