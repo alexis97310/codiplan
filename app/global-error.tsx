@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 
 import { ActionPrimaire } from "@/components/ui/action-primaire";
 import { Carte } from "@/components/ui/carte";
 import { t } from "@/lib/i18n/fr";
+import { genererReferenceErreur } from "@/lib/reference-erreur";
 
 import "./globals.css";
 
@@ -35,9 +36,13 @@ export default function ErreurGlobale({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  const [reference] = useState(
+    () => error.digest ?? genererReferenceErreur(),
+  );
+
   useEffect(() => {
-    console.error(error);
-  }, [error]);
+    console.error(`[ref ${reference}]`, error);
+  }, [error, reference]);
 
   return (
     <html lang="fr">
@@ -50,6 +55,9 @@ export default function ErreurGlobale({
             <div className="flex flex-col items-center gap-4 px-4 py-8 text-center">
               <p className="text-app-encre-faible text-[13px] font-bold">
                 {t("etat.erreur_globale.description")}
+              </p>
+              <p className="text-app-encre-faible text-[13px] font-bold">
+                {t("erreur.reference")} {reference}
               </p>
               <div className="flex flex-wrap items-center justify-center gap-3">
                 <ActionPrimaire type="button" onClick={reset}>

@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 import { EtatErreur } from "@/components/ui/etat-ecran";
 import { t } from "@/lib/i18n/fr";
+import { genererReferenceErreur } from "@/lib/reference-erreur";
 
 /**
  * L'ERREUR — posée à la racine de `app/` (AV-11).
@@ -28,6 +29,12 @@ import { t } from "@/lib/i18n/fr";
  * même raison que `global-error.tsx` donnait déjà pour préférer `next/link` à
  * `useRouter`. Aucun délai, aucun réessai automatique — personne n'a fixé ces
  * valeurs (§8).
+ *
+ * **`reference` (9L97-ERREURS-SERVEUR-REFERENCE)** — `error.digest`, posé par
+ * Next quand il existe, sinon générée ici ; figée pour la durée de vie de
+ * cette instance (`useState`, jamais recalculée au fil des rendus) et
+ * journalisée en tête de ligne, pour qu'Alexis retrouve l'incident dans
+ * Vercel sans qu'il faille chercher.
  */
 export default function Erreur({
   error,
@@ -36,15 +43,20 @@ export default function Erreur({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  const [reference] = useState(
+    () => error.digest ?? genererReferenceErreur(),
+  );
+
   useEffect(() => {
-    console.error(error);
-  }, [error]);
+    console.error(`[ref ${reference}]`, error);
+  }, [error, reference]);
 
   return (
     <EtatErreur
       reset={reset}
       hrefAccueil="/"
       libelleAccueil={t("etat.retour_accueil")}
+      reference={reference}
     />
   );
 }

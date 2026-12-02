@@ -92,7 +92,9 @@ describe("BandeauMotif — reference", () => {
       </BandeauMotif>,
     );
     expect(screen.getByRole("status")).toHaveTextContent(
-      `${fr["intervention.refus.erreur_serveur"]} ${fr["erreur.reference"]} AB2345`,
+      new RegExp(
+        `^${fr["intervention.refus.erreur_serveur"]} ${fr["erreur.reference"]} AB2345$`,
+      ),
     );
   });
 });

@@ -1,6 +1,8 @@
 import { PrismaClient } from "@prisma/client";
 import { expect, test } from "@playwright/test";
 
+import { fr } from "@/lib/i18n/fr";
+
 import { urlAdministration } from "./setup/base";
 import { ouvrirUneSession } from "./setup/session";
 
@@ -53,7 +55,9 @@ test("la fiche affiche la référence à la suite du message d'erreur serveur", 
     `/interventions/${id}?motif=intervention.refus.erreur_serveur&reference=AB2345`,
   );
   await expect(
-    page.getByRole("status").filter({ hasText: "Référence : AB2345" }),
+    page
+      .getByRole("status")
+      .filter({ hasText: new RegExp(`${fr["erreur.reference"]} AB2345`) }),
   ).toBeVisible();
 });
 
@@ -64,5 +68,7 @@ test("une référence mal formée n'est pas affichée (L1-02f)", async ({
   await page.goto(
     `/interventions/${id}?motif=intervention.refus.erreur_serveur&reference=<script>`,
   );
-  await expect(page.getByText("Référence :")).not.toBeVisible();
+  await expect(
+    page.getByText(new RegExp(fr["erreur.reference"])),
+  ).not.toBeVisible();
 });

@@ -64,10 +64,15 @@ describe("l'erreur (app/error.tsx)", () => {
       screen.getByRole("heading", { name: fr["etat.erreur.titre"] }),
     ).toBeInTheDocument();
     expect(screen.getByText(fr["etat.erreur.description"])).toBeInTheDocument();
-    // Le message de l'exception et son digest ne sont RENDUS NULLE PART : ce
-    // que `error` porte est un canal de développeur, jamais l'écran (D50).
+    // Le MESSAGE de l'exception n'est RENDU NULLE PART : ce que `error` porte
+    // est un canal de développeur, jamais l'écran (D50). Son `digest`, lui,
+    // DEVIENT la référence montrée (9L97-ERREURS-SERVEUR-REFERENCE) — ce
+    // n'est plus une trace technique mais un identifiant de corrélation,
+    // volontairement visible pour retrouver l'incident dans Vercel.
     expect(screen.queryByText(/societe_id manquant/)).not.toBeInTheDocument();
-    expect(screen.queryByText(/abc123/)).not.toBeInTheDocument();
+    expect(
+      screen.getByText(new RegExp(`^${fr["erreur.reference"]} abc123$`)),
+    ).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: fr["etat.reessayer"] }));
     expect(reset).toHaveBeenCalledTimes(1);
@@ -100,6 +105,12 @@ describe("l'erreur globale (app/global-error.tsx)", () => {
       screen.getByText(fr["etat.erreur_globale.description"]),
     ).toBeInTheDocument();
     expect(screen.queryByText(/societe_id manquant/)).not.toBeInTheDocument();
+    // Aucun `digest` ici : la référence est GÉNÉRÉE (9L97-ERREURS-SERVEUR-
+    // REFERENCE), six caractères de l'alphabet sans 0/O/1/I/L.
+    const motifReference = new RegExp(
+      `^${fr["erreur.reference"]} [23456789ABCDEFGHJKMNPQRSTUVWXYZ]{6}$`,
+    );
+    expect(screen.getByText(motifReference)).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: fr["etat.reessayer"] }));
     expect(reset).toHaveBeenCalledTimes(1);

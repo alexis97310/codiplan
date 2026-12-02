@@ -53,15 +53,21 @@ export function EtatIntrouvable({
  * toujours une NAVIGATION vers l'accueil DE L'ESPACE où l'erreur a eu lieu,
  * jamais un retour arrière générique — voir la passation du ticket pour la
  * mesure qui a fait préférer cette destination nommée à `router.back()`.
+ *
+ * `reference` (9L97-ERREURS-SERVEUR-REFERENCE) — posée par l'appelant
+ * (`error.tsx` de chaque espace), déjà la même chaîne que celle écrite au
+ * journal : rien à valider ici, ce n'est pas une donnée venue de l'URL.
  */
 export function EtatErreur({
   reset,
   hrefAccueil,
   libelleAccueil,
+  reference,
 }: Readonly<{
   reset: () => void;
   hrefAccueil: string;
   libelleAccueil: string;
+  reference: string;
 }>) {
   return (
     <div className="flex min-h-dvh items-center justify-center px-5 py-16">
@@ -69,6 +75,9 @@ export function EtatErreur({
         <div className="flex flex-col items-center gap-4 px-4 py-8 text-center">
           <p className="text-app-encre-faible text-[13px] font-bold">
             {t("etat.erreur.description")}
+          </p>
+          <p className="text-app-encre-faible text-[13px] font-bold">
+            {t("erreur.reference")} {reference}
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3">
             <ActionPrimaire type="button" onClick={reset}>

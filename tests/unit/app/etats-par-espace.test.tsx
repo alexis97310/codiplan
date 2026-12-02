@@ -125,8 +125,12 @@ describe.each(CAS_ERREUR)(
       expect(
         screen.getByText(fr["etat.erreur.description"]),
       ).toBeInTheDocument();
+      // Le MESSAGE de l'exception n'est rendu nulle part ; son `digest`
+      // DEVIENT la référence montrée (9L97-ERREURS-SERVEUR-REFERENCE).
       expect(screen.queryByText(/societe_id manquant/)).not.toBeInTheDocument();
-      expect(screen.queryByText(/abc123/)).not.toBeInTheDocument();
+      expect(
+        screen.getByText(new RegExp(`^${fr["erreur.reference"]} abc123$`)),
+      ).toBeInTheDocument();
 
       fireEvent.click(
         screen.getByRole("button", { name: fr["etat.reessayer"] }),
