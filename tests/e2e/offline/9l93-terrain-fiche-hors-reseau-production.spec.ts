@@ -41,7 +41,13 @@ import {
  * `components/terrain/copie-locale.tsx`) a pu déposer au cache. Le second
  * test couvre ce chemin : « Ma journée » seule est chargée en ligne, le
  * préchargement est attendu par son propre événement `load` (jamais un
- * délai fixe), puis la fiche s'ouvre hors réseau par son URL RÉELLE,
+ * délai fixe) ; AUSSI MESURÉ PAR 9L95 : `context.setOffline(true)` seul ne
+ * suffit pas à rendre ce second test sensible à la régression — le cache
+ * HTTP ordinaire de Chromium sert certains scripts immuables sans jamais
+ * consulter l'état réseau simulé, VERT même si le préchargement n'a jamais
+ * couru. Le test interroge donc directement le CACHE DU SERVICE WORKER
+ * (`codiplan-coquille-v3`, celui que `public/sw.js` lit réellement hors
+ * ligne) avant de couper le réseau, PUIS ouvre la fiche par son URL RÉELLE,
  * jamais visitée avant cet instant.
  *
  * **SA PROPRE SCÈNE**, posée dans `beforeAll`, effacée dans `afterAll` —
@@ -206,18 +212,39 @@ test("une fiche du jour JAMAIS ouverte en ligne s'ouvre hors réseau, par son UR
 }) => {
   // ── 1. EN LIGNE : SEULE « MA JOURNÉE » SE CHARGE — JAMAIS LA FICHE ───────
   // Le préchargement caché (`PrechargementCoquille`) pose son `<iframe>` au
-  // montage de `/terrain` ; on capture son attachement AVANT la connexion
-  // pour ne manquer ni l'événement ni la course contre un réseau rapide.
-  const cadreDePrechargement = page.waitForEvent("frameattached", {
-    timeout: 15_000,
-  });
+  // montage de `/terrain`, et la RETIRE elle-même dans son propre
+  // gestionnaire `load` (`cadre.addEventListener("load", () => cadre.remove())`)
+  // — `frame.waitForLoadState("load")` perd alors la course contre ce retrait
+  // (« Navigating frame was detached », mesuré). Le DÉTACHEMENT du cadre est
+  // donc le signal d'état RÉEL : il ne peut survenir qu'APRÈS ce `load`,
+  // jamais par un délai fixe.
+  const cadreDetache = page.waitForEvent("framedetached", { timeout: 15_000 });
   await connecterLeTechnicien(page);
-  const cadre = await cadreDePrechargement;
-  // Signal d'état RÉEL (le même que celui dont dépend la coquille elle-même,
-  // `cadre.addEventListener("load", …)` du composant) — jamais un délai fixe.
-  await cadre.waitForLoadState("load", { timeout: 15_000 });
+  await cadreDetache;
 
-  // ── 2. HORS RÉSEAU, NAVIGATION DIRECTE VERS LA FICHE — SON URL RÉELLE,
+  // ── LE SIGNAL QUI REND CE GARDIEN VRAI, MESURÉ (9L95) ────────────────────
+  // `context.setOffline(true)` ne suffit PAS à exposer la régression de
+  // 9L54A : une fois `frame-ancestors 'none'` remis et rejoué, la navigation
+  // hors réseau vers `/terrain/<id>` reste VERTE malgré tout, parce que le
+  // CACHE HTTP ordinaire de Chromium (`Cache-Control: immutable` des scripts
+  // Next) sert certains scripts sans jamais consulter l'état réseau simulé —
+  // un faux négatif qui tiendrait aussi bien si le préchargement n'avait
+  // JAMAIS couru. Le CACHE DU SERVICE WORKER (`codiplan-coquille-v3`, lu par
+  // `public/sw.js`, celui qui sert réellement hors ligne sur un appareil)
+  // n'a pas ce défaut : mesuré, il contient le script propre à
+  // `/terrain-hors-reseau` quand `frame-ancestors 'self'` laisse le
+  // préchargement courir, et EN EST DÉPOURVU quand `'none'` le bloque (la
+  // régression exacte de 9L54A) — c'est LUI que ce gardien interroge.
+  const cachePrechargee = await page.evaluate(async () => {
+    const cache = await caches.open("codiplan-coquille-v3");
+    const cles = await cache.keys();
+    return cles.some((requete) =>
+      requete.url.includes("terrain-hors-reseau/page-"),
+    );
+  });
+  expect(cachePrechargee).toBe(true);
+
+  // ── HORS RÉSEAU, NAVIGATION DIRECTE VERS LA FICHE — SON URL RÉELLE,
   // JAMAIS VISITÉE EN LIGNE DANS CE TEST ────────────────────────────────────
   await context.setOffline(true);
   const pageFroide = await context.newPage();
