@@ -16,7 +16,10 @@ const ID = "88888888-8888-8888-8888-888888888888";
 
 describe("avecFiletVerificationVgp", () => {
   it("rend la réponse de l'action, inchangée, quand elle réussit", async () => {
-    const reponse = new Response(null, { status: 303, headers: { Location: "/vgp" } });
+    const reponse = new Response(null, {
+      status: 303,
+      headers: { Location: "/vgp" },
+    });
     const resultat = await avecFiletVerificationVgp(ID, async () => reponse);
     expect(resultat).toBe(reponse);
   });
@@ -42,9 +45,7 @@ describe("avecFiletVerificationVgp", () => {
       expect(reference).not.toBeNull();
       expect(estReferenceErreur(reference as string)).toBe(true);
       const [ligneDeJournal] = espionErreur.mock.calls[0] as unknown[];
-      expect(ligneDeJournal).toBe(
-        `[ref ${reference}] vgp enregistrer (${ID})`,
-      );
+      expect(ligneDeJournal).toBe(`[ref ${reference}] vgp enregistrer (${ID})`);
     } finally {
       espionErreur.mockRestore();
     }

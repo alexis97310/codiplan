@@ -3,7 +3,10 @@ import { join } from "node:path";
 
 import { describe, expect, it, vi } from "vitest";
 
-import { avecFiletFicheSite, avecFiletFormulaireSite } from "@/app/api/sites/filet";
+import {
+  avecFiletFicheSite,
+  avecFiletFormulaireSite,
+} from "@/app/api/sites/filet";
 import { estReferenceErreur } from "@/lib/reference-erreur";
 
 /**
@@ -90,9 +93,7 @@ describe("avecFiletFicheSite", () => {
       expect(reference).not.toBeNull();
       expect(estReferenceErreur(reference as string)).toBe(true);
       const [ligneDeJournal] = espionErreur.mock.calls[0] as unknown[];
-      expect(ligneDeJournal).toBe(
-        `[ref ${reference}] sites modifier (${ID})`,
-      );
+      expect(ligneDeJournal).toBe(`[ref ${reference}] sites modifier (${ID})`);
     } finally {
       espionErreur.mockRestore();
     }

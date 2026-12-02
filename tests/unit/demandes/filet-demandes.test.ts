@@ -101,9 +101,7 @@ describe("avecFiletFicheDemande", () => {
       expect(reference).not.toBeNull();
       expect(estReferenceErreur(reference as string)).toBe(true);
       const [ligneDeJournal] = espionErreur.mock.calls[0] as unknown[];
-      expect(ligneDeJournal).toBe(
-        `[ref ${reference}] demandes clore (${ID})`,
-      );
+      expect(ligneDeJournal).toBe(`[ref ${reference}] demandes clore (${ID})`);
     } finally {
       espionErreur.mockRestore();
     }

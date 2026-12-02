@@ -64,47 +64,51 @@ async function traiter(
       },
     });
 
-  return avecFiletFicheClient(`modifier (${id})`, `/clients/${id}`, async () => {
-    const contexte = await exigerCapacite("gerer_client_site");
-    if (contexte === null) {
-      return versLaFiche(await motifDuRefus());
-    }
+  return avecFiletFicheClient(
+    `modifier (${id})`,
+    `/clients/${id}`,
+    async () => {
+      const contexte = await exigerCapacite("gerer_client_site");
+      if (contexte === null) {
+        return versLaFiche(await motifDuRefus());
+      }
 
-    // **UN IDENTIFIANT MAL FORMÉ EST UN REFUS, JAMAIS UNE PANNE** — la leçon
-    // de `/api/sites/nouveau/modifier`, qui rendait un `500` parce que
-    // Prisma levait `P2023` en lisant « nouveau » comme un UUID. Un segment
-    // d'URL est une entrée, et une entrée se contrôle avant d'atteindre la
-    // base. Le refus est celui de la fiche introuvable : *un identifiant mal
-    // formé et un identifiant hors périmètre rendent la même chose*, sans
-    // quoi on apprendrait à distinguer les deux (D35, D50).
-    if (!z.uuid().safeParse(id).success) {
-      return versLaFiche("client.refus.client_introuvable");
-    }
+      // **UN IDENTIFIANT MAL FORMÉ EST UN REFUS, JAMAIS UNE PANNE** — la leçon
+      // de `/api/sites/nouveau/modifier`, qui rendait un `500` parce que
+      // Prisma levait `P2023` en lisant « nouveau » comme un UUID. Un segment
+      // d'URL est une entrée, et une entrée se contrôle avant d'atteindre la
+      // base. Le refus est celui de la fiche introuvable : *un identifiant mal
+      // formé et un identifiant hors périmètre rendent la même chose*, sans
+      // quoi on apprendrait à distinguer les deux (D35, D50).
+      if (!z.uuid().safeParse(id).success) {
+        return versLaFiche("client.refus.client_introuvable");
+      }
 
-    const formulaire = await requete.formData();
-    const brut: Record<string, unknown> = {};
-    for (const nom of CHAMPS) {
-      if (!formulaire.has(nom)) continue;
-      // `champ` rend `null` sur un champ vidé : c'est « efface-la », et le
-      // dépôt le distingue d'`undefined`, qui est « ne touche pas ».
-      brut[nom] = champ(formulaire, nom);
-    }
-    if (formulaire.has("actif")) {
-      const etat = champ(formulaire, "actif");
-      if (etat !== "true" && etat !== "false") {
+      const formulaire = await requete.formData();
+      const brut: Record<string, unknown> = {};
+      for (const nom of CHAMPS) {
+        if (!formulaire.has(nom)) continue;
+        // `champ` rend `null` sur un champ vidé : c'est « efface-la », et le
+        // dépôt le distingue d'`undefined`, qui est « ne touche pas ».
+        brut[nom] = champ(formulaire, nom);
+      }
+      if (formulaire.has("actif")) {
+        const etat = champ(formulaire, "actif");
+        if (etat !== "true" && etat !== "false") {
+          return versLaFiche("client.refus.saisie");
+        }
+        brut.actif = etat === "true";
+      }
+
+      const saisie = schemaModificationClient.safeParse(brut);
+      if (!saisie.success) {
         return versLaFiche("client.refus.saisie");
       }
-      brut.actif = etat === "true";
-    }
 
-    const saisie = schemaModificationClient.safeParse(brut);
-    if (!saisie.success) {
-      return versLaFiche("client.refus.saisie");
-    }
-
-    const resultat = await modifierClient(contexte, id, saisie.data);
-    return versLaFiche(
-      resultat.accepte ? "clients.modifie" : `client.refus.${resultat.motif}`,
-    );
-  });
+      const resultat = await modifierClient(contexte, id, saisie.data);
+      return versLaFiche(
+        resultat.accepte ? "clients.modifie" : `client.refus.${resultat.motif}`,
+      );
+    },
+  );
 }

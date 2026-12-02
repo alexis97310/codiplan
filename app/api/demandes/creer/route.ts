@@ -40,9 +40,7 @@ import { avecFiletDepotDemande } from "../filet";
  * lieu ni machine — ces trois-là sont à ressaisir.
  */
 export async function POST(requete: Request): Promise<Response> {
-  return dansUnEchangeAuth(() =>
-    avecFiletDepotDemande(() => traiter(requete)),
-  );
+  return dansUnEchangeAuth(() => avecFiletDepotDemande(() => traiter(requete)));
 }
 
 const IDENTIFIANT_UUID = z.string().uuid();

@@ -125,8 +125,7 @@ async function traiter(
     const saisie = schemaModificationSite.safeParse(brut);
     if (!saisie.success) {
       const surLeTrajet = saisie.error.issues.some(
-        (probleme) =>
-          probleme.message === "temps_trajet_min_exige_avec_agence",
+        (probleme) => probleme.message === "temps_trajet_min_exige_avec_agence",
       );
       return versLaFiche(
         surLeTrajet ? "site.refus.trajet_a_revoir" : "site.refus.saisie",

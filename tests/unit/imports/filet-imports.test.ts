@@ -94,9 +94,7 @@ describe("avecFiletLot", () => {
       expect(reference).not.toBeNull();
       expect(estReferenceErreur(reference as string)).toBe(true);
       const [ligneDeJournal] = espionErreur.mock.calls[0] as unknown[];
-      expect(ligneDeJournal).toBe(
-        `[ref ${reference}] imports annuler (${ID})`,
-      );
+      expect(ligneDeJournal).toBe(`[ref ${reference}] imports annuler (${ID})`);
     } finally {
       espionErreur.mockRestore();
     }

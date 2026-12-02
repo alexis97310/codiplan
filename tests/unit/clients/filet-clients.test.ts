@@ -44,9 +44,7 @@ describe("avecFiletFormulaireClient", () => {
         "http://localhost",
       );
       expect(url.pathname).toBe("/clients/nouveau");
-      expect(url.searchParams.get("motif")).toBe(
-        "client.refus.erreur_serveur",
-      );
+      expect(url.searchParams.get("motif")).toBe("client.refus.erreur_serveur");
       const reference = url.searchParams.get("reference");
       expect(reference).not.toBeNull();
       expect(estReferenceErreur(reference as string)).toBe(true);
@@ -101,9 +99,7 @@ describe("avecFiletFicheClient", () => {
         "http://localhost",
       );
       expect(url.pathname).toBe(`/clients/${ID}`);
-      expect(url.searchParams.get("motif")).toBe(
-        "client.refus.erreur_serveur",
-      );
+      expect(url.searchParams.get("motif")).toBe("client.refus.erreur_serveur");
       const reference = url.searchParams.get("reference");
       expect(reference).not.toBeNull();
       expect(estReferenceErreur(reference as string)).toBe(true);
@@ -133,9 +129,7 @@ describe("avecFiletFicheClient", () => {
         "http://localhost",
       );
       expect(url.searchParams.get("onglet")).toBe("acces");
-      expect(url.searchParams.get("motif")).toBe(
-        "client.refus.erreur_serveur",
-      );
+      expect(url.searchParams.get("motif")).toBe("client.refus.erreur_serveur");
     } finally {
       espionErreur.mockRestore();
     }
