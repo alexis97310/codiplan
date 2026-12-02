@@ -4082,6 +4082,11 @@ export const fr = {
   // serveur ET côté formulaire (`max` sur le champ).
   "vgp.verifier.refus.date_future":
     "La date de vérification ne peut pas être postérieure à aujourd'hui.",
+  // MÊME TEXTE QUE `intervention.refus.erreur_serveur` (9LA0-REFERENCE-
+  // ERREUR-ROUTES-METIER, D291) — le filet de `vgp/enregistrer/[id]`
+  // (`app/api/vgp/enregistrer/[id]/filet.ts`).
+  "vgp.verifier.refus.erreur_serveur":
+    "Une erreur est survenue pendant l'enregistrement. Rien n'a été modifié : réessayez.",
   // LES QUATRE ORIGINES RATIFIÉES (D114) — valeur probante décroissante,
   // dans l'ordre où D114 les liste. Le libellé français n'est pas couvert par
   // tests/unit/docs/origines-vgp-ratifiees.test.ts (qui ne lit que le schéma

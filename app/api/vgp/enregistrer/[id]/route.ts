@@ -10,6 +10,7 @@ import { enregistrerVerification } from "@/lib/vgp/verification";
 
 import { champ } from "../../../interventions/actions";
 import { versLeFormulaire } from "./formulaire";
+import { avecFiletVerificationVgp } from "./filet";
 
 /**
  * ENREGISTRER UNE VÉRIFICATION VGP — LE SEUL CHEMIN D'ÉCRITURE (D114, R2-13).
@@ -41,7 +42,13 @@ async function traiter(
   params: Promise<{ id: string }>,
 ): Promise<Response> {
   const { id } = await params;
+  return avecFiletVerificationVgp(id, () => traiterVerification(requete, id));
+}
 
+async function traiterVerification(
+  requete: Request,
+  id: string,
+): Promise<Response> {
   const contexte = await exigerCapacite("enregistrer_vgp");
   if (contexte === null) {
     return versLeFormulaire(id, await motifDuRefus());

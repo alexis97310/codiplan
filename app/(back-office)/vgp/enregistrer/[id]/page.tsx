@@ -5,6 +5,7 @@ import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 
 import { Page } from "@/components/mise-en-page/page";
+import { BandeauMotif } from "@/components/ui/bandeau-motif";
 import { FormulaireVerification } from "@/components/vgp/formulaire-verification";
 import { obtenirSession } from "@/lib/auth/session";
 import { cleJourDeDate } from "@/lib/calendar/agence";
@@ -13,6 +14,7 @@ import { estUuid } from "@/lib/identifiant";
 import { estCleTraduction, t } from "@/lib/i18n/fr";
 import { debutDuJourSociete } from "@/lib/interventions/depot";
 import { lireMachine } from "@/lib/machines/depot";
+import { estReferenceErreur } from "@/lib/reference-erreur";
 import { dansLePerimetreVgp } from "@/lib/vgp/verification";
 
 export const metadata: Metadata = { title: t("vgp.verifier.titre") };
@@ -90,6 +92,13 @@ export default async function PageEnregistrerVerification({
 
   const paramsResolus = await searchParams;
   const motif = paramsResolus.motif;
+  // VALIDÉE AVANT D'ÊTRE AFFICHÉE (L1-02f) — même garde que `motif`, sur le
+  // modèle de la fiche machine (`parc/[id]/page.tsx`).
+  const referenceBrute = paramsResolus.reference;
+  const reference =
+    typeof referenceBrute === "string" && estReferenceErreur(referenceBrute)
+      ? referenceBrute
+      : undefined;
   // LA SAISIE GARDÉE APRÈS UN REFUS (9BR-TP-A4b-MESSAGES, PV-45) — ce que
   // `versLeFormulaire` (`app/api/vgp/enregistrer/[id]/formulaire.ts`) reporte
   // dans l'URL. `undefined` hors refus.
@@ -122,12 +131,9 @@ export default async function PageEnregistrerVerification({
       }
     >
       {typeof motif === "string" && estCleTraduction(motif) ? (
-        <p
-          role="status"
-          className="border-app-rouge-bord bg-app-rouge-fond text-app-rouge-encre rounded-md border px-3.5 py-2.5 text-13 font-bold"
-        >
+        <BandeauMotif motif={motif} reference={reference}>
           {t(motif)}
-        </p>
+        </BandeauMotif>
       ) : null}
 
       {dansLePerimetre ? (
