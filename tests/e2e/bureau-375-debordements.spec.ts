@@ -666,11 +666,11 @@ test.describe("à 375 px, libellés longs sans espace", () => {
       // `Page` qui le pose ailleurs) — `[data-bloc="bon-imprimer"]` existe
       // déjà comme repère (`bon-intervention.spec.ts`).
       await expect(page.locator('[data-bloc="bon-imprimer"]')).toBeVisible();
-      // Le nom long paraît DEUX FOIS (le technicien affecté, puis le
-      // segment) — `getByText` seul serait ambigu (`strict mode`).
-      await expect(
-        page.locator("table").getByText(NOM_TECHNICIEN_BON_LONG),
-      ).toBeVisible();
+      // PAS le texte du nom lui-même (L0-11 : une chaîne visible passée à
+      // une requête d'écran doit venir de `fr.ts`, jamais d'une donnée de
+      // scène) — la présence de la ligne du segment suffit à garantir que
+      // le tableau, et non « aucun segment », est bien ce qui est mesuré.
+      await expect(page.locator("table tbody tr")).toHaveCount(1);
       await sansDefilementHorizontal(page);
     });
 
@@ -821,11 +821,11 @@ test.describe("à 375 px, libellés longs sans espace", () => {
       // `Page` qui le pose ailleurs) — `[data-bloc="bon-imprimer"]` existe
       // déjà comme repère (`bon-intervention.spec.ts`).
       await expect(page.locator('[data-bloc="bon-imprimer"]')).toBeVisible();
-      // Le nom long paraît DEUX FOIS (le technicien affecté, puis le
-      // segment) — `getByText` seul serait ambigu (`strict mode`).
-      await expect(
-        page.locator("table").getByText(NOM_TECHNICIEN_BON_LONG),
-      ).toBeVisible();
+      // PAS le texte du nom lui-même (L0-11 : une chaîne visible passée à
+      // une requête d'écran doit venir de `fr.ts`, jamais d'une donnée de
+      // scène) — la présence de la ligne du segment suffit à garantir que
+      // le tableau, et non « aucun segment », est bien ce qui est mesuré.
+      await expect(page.locator("table tbody tr")).toHaveCount(1);
       await sansDefilementHorizontal(page);
     });
   });
