@@ -5,6 +5,7 @@ import { schemaLeveeBlocage } from "@/lib/absences/saisie";
 
 import { champ } from "../../interventions/actions";
 import { versLesAbsences } from "../actions";
+import { avecFiletAbsences } from "../filet";
 
 /**
  * SUPPRIMER UNE ABSENCE QUI N'A PAS COMMENCÉ (R3-14, QT-15, D136).
@@ -31,7 +32,9 @@ import { versLesAbsences } from "../actions";
  * (`lib/absences/depot.ts`) refuse sinon, nommément.
  */
 export async function POST(requete: Request): Promise<Response> {
-  return dansUnEchangeAuth(() => traiter(requete));
+  return dansUnEchangeAuth(() =>
+    avecFiletAbsences("lever", () => traiter(requete)),
+  );
 }
 
 async function traiter(requete: Request): Promise<Response> {

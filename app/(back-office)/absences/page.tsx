@@ -9,6 +9,7 @@ import { redirect } from "next/navigation";
 import { Page } from "@/components/mise-en-page/page";
 import { LienPrimaire } from "@/components/ui/action-primaire";
 import { Avatar } from "@/components/ui/avatar";
+import { BandeauMotif } from "@/components/ui/bandeau-motif";
 import { BoutonAvecConfirmation } from "@/components/ui/bouton-confirmation";
 import { Button } from "@/components/ui/button";
 import { Carte } from "@/components/ui/carte";
@@ -45,6 +46,7 @@ import {
 import { lundiDeLaSemaine, semaineIso } from "@/lib/calendar/semaine";
 import { avecContexteApplicatif } from "@/lib/db/client";
 import { estCleTraduction, t } from "@/lib/i18n/fr";
+import { estReferenceErreur } from "@/lib/reference-erreur";
 import {
   lireIntervention,
   listerPlanning,
@@ -268,6 +270,13 @@ export default async function PageAbsences({
   }
 
   const motif = parametres.motif;
+  // VALIDÉE AVANT D'ÊTRE AFFICHÉE (L1-02f) — même garde que `motif`, sur le
+  // modèle de la fiche machine (`parc/[id]/page.tsx`).
+  const referenceBrute = parametres.reference;
+  const reference =
+    typeof referenceBrute === "string" && estReferenceErreur(referenceBrute)
+      ? referenceBrute
+      : undefined;
   const rendues = identifiants(lu(parametres.rendues));
   const rompues = identifiants(lu(parametres.rompues));
   const voletOuvert =
@@ -665,12 +674,9 @@ export default async function PageAbsences({
           ASSUMÉS (D128) : voir le docblock de tête. */}
 
       {typeof motif === "string" && estCleTraduction(motif) ? (
-        <p
-          role="status"
-          className="border-app-rouge-bord bg-app-rouge-fond text-app-rouge-encre rounded-md border px-3.5 py-2.5 text-13 font-bold"
-        >
+        <BandeauMotif motif={motif} reference={reference}>
           {t(motif)}
-        </p>
+        </BandeauMotif>
       ) : null}
 
       {/* LE BANDEAU DE LA POSE (ÉPHÉMÈRE, `?rendues=`) RESTE EN TÊTE, TEL

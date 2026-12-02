@@ -4870,6 +4870,11 @@ export const fr = {
     "Une absence se déclare avec une personne, une date de début et une date de fin, la seconde après la première.",
   "absence.refus.pour_autrui":
     "Un technicien déclare sa propre absence, jamais celle d'un autre.",
+  // MÊME TEXTE QUE `intervention.refus.erreur_serveur` (9LA0-REFERENCE-ERREUR-
+  // ROUTES-METIER, D291) — le filet partagé des trois routes de blocage
+  // d'agenda (`app/api/absences/filet.ts`).
+  "absence.refus.erreur_serveur":
+    "Une erreur est survenue pendant l'enregistrement. Rien n'a été modifié : réessayez.",
   // ── LE CATALOGUE DES PRESTATIONS (R3-15 ; D109, D113) ────────────────────
   //
   // AUCUN LIBELLÉ DE MONTANT N'EXISTE ICI, et ce n'est pas une omission :

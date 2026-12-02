@@ -5,6 +5,7 @@ import { schemaEcourtementAbsence } from "@/lib/absences/saisie";
 
 import { champ } from "../../interventions/actions";
 import { jourCivil, versLesAbsences } from "../actions";
+import { avecFiletAbsences } from "../filet";
 
 /**
  * ÉCOURTER UNE ABSENCE EN COURS (QT-15, D136) — une nouvelle fin, rien
@@ -21,7 +22,9 @@ import { jourCivil, versLesAbsences } from "../actions";
  * transmettre.
  */
 export async function POST(requete: Request): Promise<Response> {
-  return dansUnEchangeAuth(() => traiter(requete));
+  return dansUnEchangeAuth(() =>
+    avecFiletAbsences("ecourter", () => traiter(requete)),
+  );
 }
 
 async function traiter(requete: Request): Promise<Response> {

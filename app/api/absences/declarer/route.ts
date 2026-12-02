@@ -5,6 +5,7 @@ import { schemaCreationAbsence } from "@/lib/absences/saisie";
 
 import { champ } from "../../interventions/actions";
 import { jourCivil, versLesAbsences } from "../actions";
+import { avecFiletAbsences } from "../filet";
 
 /**
  * POSER UN BLOCAGE D'AGENDA (R3-14, RG-PLA-06).
@@ -24,7 +25,9 @@ import { jourCivil, versLesAbsences } from "../actions";
  * par tout autre chemin d'écriture.
  */
 export async function POST(requete: Request): Promise<Response> {
-  return dansUnEchangeAuth(() => traiter(requete));
+  return dansUnEchangeAuth(() =>
+    avecFiletAbsences("declarer", () => traiter(requete)),
+  );
 }
 
 async function traiter(requete: Request): Promise<Response> {
