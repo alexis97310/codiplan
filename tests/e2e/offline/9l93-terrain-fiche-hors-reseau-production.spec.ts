@@ -26,6 +26,24 @@ import {
  * s'ouvre bien depuis le cache du service worker — pas seulement la
  * coquille de `/terrain-hors-reseau`.
  *
+ * ## 9L95-HORS-RESEAU-FICHE-JAMAIS-VISITEE — LE TROU QUE LE PREMIER TEST NE
+ * COMBLAIT PAS
+ *
+ * Mesuré par 9L95 : le premier test ci-dessous reste VERT même quand
+ * `frame-ancestors 'none'` est remis (la régression exacte de 9L54A). La
+ * raison : il navigue, hors réseau, DIRECTEMENT vers `/terrain-hors-reseau`
+ * — une route déjà posée dans `COQUILLE` de `public/sw.js` DÈS
+ * L'INSTALLATION du service worker, avant même qu'aucun préchargement
+ * n'ait couru. Il ne rejoue donc jamais ce qu'un technicien vit : un lien
+ * vers UNE FICHE (`/terrain/<id>`, jamais ouverte en ligne), dont le repli
+ * hors réseau (`estRepliTerrain`, `public/sw.js`) dépend entièrement du
+ * script compilé que SEUL le préchargement caché (`PrechargementCoquille`,
+ * `components/terrain/copie-locale.tsx`) a pu déposer au cache. Le second
+ * test couvre ce chemin : « Ma journée » seule est chargée en ligne, le
+ * préchargement est attendu par son propre événement `load` (jamais un
+ * délai fixe), puis la fiche s'ouvre hors réseau par son URL RÉELLE,
+ * jamais visitée avant cet instant.
+ *
  * **SA PROPRE SCÈNE**, posée dans `beforeAll`, effacée dans `afterAll` —
  * même discipline que `9f4h4-ouverture-a-froid.spec.ts`. SANS DATE (9F2B),
  * comme cette scène : évite toute dépendance à la fenêtre de « Ma journée ».
@@ -175,6 +193,35 @@ test("après la journée chargée, une fiche du jour s'ouvre hors réseau depuis
 
   // ── 3. UNE FICHE DU JOUR S'OUVRE DEPUIS LE CACHE ─────────────────────────
   await pageFroide.locator(`a[href*="${INTERVENTION_9L93}"]`).first().click();
+  await expect(
+    pageFroide.getByRole("heading", { name: fr["terrain.compteur"] }),
+  ).toBeVisible();
+
+  await context.setOffline(false);
+});
+
+test("une fiche du jour JAMAIS ouverte en ligne s'ouvre hors réseau, par son URL réelle, depuis le seul préchargement", async ({
+  page,
+  context,
+}) => {
+  // ── 1. EN LIGNE : SEULE « MA JOURNÉE » SE CHARGE — JAMAIS LA FICHE ───────
+  // Le préchargement caché (`PrechargementCoquille`) pose son `<iframe>` au
+  // montage de `/terrain` ; on capture son attachement AVANT la connexion
+  // pour ne manquer ni l'événement ni la course contre un réseau rapide.
+  const cadreDePrechargement = page.waitForEvent("frameattached", {
+    timeout: 15_000,
+  });
+  await connecterLeTechnicien(page);
+  const cadre = await cadreDePrechargement;
+  // Signal d'état RÉEL (le même que celui dont dépend la coquille elle-même,
+  // `cadre.addEventListener("load", …)` du composant) — jamais un délai fixe.
+  await cadre.waitForLoadState("load", { timeout: 15_000 });
+
+  // ── 2. HORS RÉSEAU, NAVIGATION DIRECTE VERS LA FICHE — SON URL RÉELLE,
+  // JAMAIS VISITÉE EN LIGNE DANS CE TEST ────────────────────────────────────
+  await context.setOffline(true);
+  const pageFroide = await context.newPage();
+  await pageFroide.goto(`/terrain/${INTERVENTION_9L93}`);
   await expect(
     pageFroide.getByRole("heading", { name: fr["terrain.compteur"] }),
   ).toBeVisible();
