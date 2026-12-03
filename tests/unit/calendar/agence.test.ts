@@ -68,7 +68,7 @@ function txAgenceFactice(options: {
       },
     },
     jourFerie: {
-      findMany: async (argument: { where?: { territoire?: unknown } }) => {
+      findMany: async () => {
         options.capterAppelsFeries?.();
         if (options.joursFeries !== undefined) return options.joursFeries;
         return [];
