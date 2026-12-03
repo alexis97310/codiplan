@@ -6,15 +6,16 @@ import { describe, expect, it, vi } from "vitest";
 import {
   avecFiletFicheClient,
   avecFiletFormulaireClient,
+  avecFiletLienCopieClient,
 } from "@/app/api/clients/filet";
 import { estReferenceErreur } from "@/lib/reference-erreur";
 
 /**
- * LE FILET DE TROIS DES CINQ ROUTES D'ÉCRITURE DE `/api/clients/*`
- * (9LA0-REFERENCE-ERREUR-ROUTES-METIER, D291) — même contrat que
+ * LE FILET DE QUATRE DES CINQ ROUTES D'ÉCRITURE DE `/api/clients/*`
+ * (9LA0-REFERENCE-ERREUR-ROUTES-METIER, D291 ; `avecFiletLienCopieClient`
+ * posée par 9LA1-REFERENCE-ERREUR-ROUTES-PARAMETRES) — même contrat que
  * `avecFiletAbsences` (`tests/unit/absences/filet-absences.test.ts`).
- * `[id]/inviter` et `[id]/comptes/[utilisateurId]/copier-nouveau-lien`
- * restent hors de ce filet — voir le docblock de
+ * `[id]/inviter` reste hors de ce filet — voir le docblock de
  * `app/api/clients/filet.ts`.
  */
 
@@ -147,6 +148,37 @@ describe("avecFiletFicheClient", () => {
   });
 });
 
+describe("avecFiletLienCopieClient", () => {
+  it("rend la réponse de l'action, inchangée, quand elle réussit", async () => {
+    const reponse = Response.json({ url: "https://exemple.test/lien" });
+    const resultat = await avecFiletLienCopieClient(ID, async () => reponse);
+    expect(resultat).toBe(reponse);
+  });
+
+  it("sur une panne : {erreur: 'erreur_serveur', reference} — LA MÊME référence qu'au journal (referme la réserve de 9LA0 §9)", async () => {
+    const espionErreur = vi.spyOn(console, "error").mockImplementation(() => {
+      // rien
+    });
+    try {
+      const resultat = await avecFiletLienCopieClient(ID, async () => {
+        throw new Error("base injoignable");
+      });
+      const corps = (await resultat.json()) as {
+        erreur: string;
+        reference: string;
+      };
+      expect(corps.erreur).toBe("erreur_serveur");
+      expect(estReferenceErreur(corps.reference)).toBe(true);
+      const [ligneDeJournal] = espionErreur.mock.calls[0] as unknown[];
+      expect(ligneDeJournal).toBe(
+        `[ref ${corps.reference}] clients [id]/comptes/[utilisateurId]/copier-nouveau-lien (${ID})`,
+      );
+    } finally {
+      espionErreur.mockRestore();
+    }
+  });
+});
+
 describe("gardien — chaque route d'écriture couverte des clients appelle le filet attendu", () => {
   const CAS = [
     {
@@ -160,6 +192,19 @@ describe("gardien — chaque route d'écriture couverte des clients appelle le f
     {
       chemin: ["app", "api", "clients", "[id]", "revoquer-acces", "route.ts"],
       motif: /\bavecFiletFicheClient\(/,
+    },
+    {
+      chemin: [
+        "app",
+        "api",
+        "clients",
+        "[id]",
+        "comptes",
+        "[utilisateurId]",
+        "copier-nouveau-lien",
+        "route.ts",
+      ],
+      motif: /\bavecFiletLienCopieClient\(/,
     },
   ] as const;
 

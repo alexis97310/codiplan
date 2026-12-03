@@ -45,8 +45,7 @@ describe("avecFiletGenerique", () => {
         },
       );
       expect(resultat.status).toBe(303);
-      expect(referenceRecue).not.toBeNull();
-      expect(estReferenceErreur(referenceRecue as string)).toBe(true);
+      expect(estReferenceErreur(referenceRecue ?? "")).toBe(true);
       expect(espionErreur).toHaveBeenCalledTimes(1);
       const [ligne, erreurJournalisee] = espionErreur.mock.calls[0] as [
         string,

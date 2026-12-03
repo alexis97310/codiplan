@@ -5,6 +5,8 @@ import { copierNouveauLienDAccesPortail } from "@/lib/auth/lien-d-acces";
 import { exigerCapacite } from "@/lib/auth/porte";
 import { reponseLienCopie } from "@/lib/auth/reponse-lien-copie";
 
+import { avecFiletLienCopieClient } from "@/app/api/clients/filet";
+
 /**
  * `POST /api/clients/<id>/comptes/<utilisateurId>/copier-nouveau-lien` —
  * COPIE UN NOUVEAU LIEN D'ACCÈS (mot de passe oublié) D'UN COMPTE DU PORTAIL
@@ -21,17 +23,22 @@ export async function POST(
   _requete: Request,
   { params }: { params: Promise<{ id: string; utilisateurId: string }> },
 ): Promise<Response> {
-  return dansUnEchangeAuth(() => traiter(params));
+  const { id, utilisateurId } = await params;
+  return dansUnEchangeAuth(() =>
+    avecFiletLienCopieClient(utilisateurId, () =>
+      traiter(id, utilisateurId),
+    ),
+  );
 }
 
 async function traiter(
-  params: Promise<{ id: string; utilisateurId: string }>,
+  id: string,
+  utilisateurId: string,
 ): Promise<Response> {
   const contexte = await exigerCapacite("administrer_utilisateurs");
   if (contexte === null) {
     return reponseLienCopie({ erreur: "acces_refuse" }, { status: 403 });
   }
-  const { id, utilisateurId } = await params;
   if (
     !z.uuid().safeParse(id).success ||
     !z.uuid().safeParse(utilisateurId).success

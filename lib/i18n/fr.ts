@@ -7873,6 +7873,14 @@ export const fr = {
     "Réservé à l'administrateur de la société ou à la direction.",
   "clients.acces.refus.introuvable": "Cet accès n'existe pas.",
   "clients.acces.refus.erreur": "Une erreur est survenue.",
+  // MÊME TEXTE QUE `intervention.refus.erreur_serveur` (9LA1-REFERENCE-
+  // ERREUR-ROUTES-PARAMETRES, D291) — le filet de `[id]/comptes/
+  // [utilisateurId]/copier-nouveau-lien` (`avecFiletLienCopieClient`,
+  // `app/api/clients/filet.ts`), qui referme la réserve ouverte par
+  // 9LA0-REFERENCE-ERREUR-ROUTES-METIER §9. DISTINCTE de la clé `.erreur`
+  // ci-dessus (un refus NOMMÉ existant, jamais touché).
+  "clients.acces.refus.erreur_serveur":
+    "Une erreur est survenue pendant l'enregistrement. Rien n'a été modifié : réessayez.",
   // LES CONSIGNES D'ACCÈS, EN BANDEAU (9EF-1) — le même champ que le
   // formulaire, affiché en lecture sur la fiche site.
   "sites.fiche.consignes_titre": "Consignes pour le technicien.",
