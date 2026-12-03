@@ -49,3 +49,7 @@ Le client voit le taux horaire, le taux de majoration et la liste des forfaits p
 Son identité et la raison sociale du client sont affichées en lecture seule. Le client peut changer son mot de passe et se déconnecter.
 
 ![Mon compte, sur le portail](../captures/portail-mon-compte--clair--375.png)
+
+## En cas d'erreur
+
+Si un écran affiche un message d'erreur, voir [En cas d'erreur](en-cas-d-erreur.md).

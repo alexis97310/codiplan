@@ -103,3 +103,7 @@ L'écran **Imports** permet de déposer un fichier `.xlsx` (clients, sites, parc
 L'écran **Paramètres** regroupe les réglages de la société : agences et calendriers, équipe et accès, matériel, forfaits, prestations, habilitations requises, tarifs, trajets par défaut, et la fiche d'identité de la société (logo, devise, fuseau horaire).
 
 ![Paramètres](../captures/parametres--clair--1280.png)
+
+## En cas d'erreur
+
+Si un écran affiche un message d'erreur, voir [En cas d'erreur](en-cas-d-erreur.md).

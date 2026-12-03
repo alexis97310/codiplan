@@ -43,3 +43,7 @@ S'il n'y a aucun réseau au démarrage de l'application, un écran dédié s'aff
 ## Profil et mot de passe
 
 L'écran **Profil** affiche le nom, le courriel et la société active du technicien, avec un bouton pour installer l'application sur l'écran d'accueil du téléphone, et le bouton de déconnexion. Le changement de mot de passe demande l'ancien mot de passe puis le nouveau.
+
+## En cas d'erreur
+
+Si un écran affiche un message d'erreur, voir [En cas d'erreur](en-cas-d-erreur.md).

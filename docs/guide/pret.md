@@ -45,3 +45,7 @@ Un prêt est en retard dès que sa date de retour prévue est dépassée et qu'i
 - directement sur la carte **Prêt** de l'intervention concernée.
 
 ![La carte « Prêt » d'un appareil en retard](../captures/intervention-pret-en-retard--clair--1280.png)
+
+## En cas d'erreur
+
+Si un écran affiche un message d'erreur, voir [En cas d'erreur](en-cas-d-erreur.md).

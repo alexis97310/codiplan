@@ -8,6 +8,7 @@ Il est organisé selon qui l'utilise :
 - **[Le terrain](terrain.md)** — le technicien, sur son téléphone : sa journée, une intervention (démarrer, checklist, photos, signature, terminer), le fonctionnement hors réseau, son profil.
 - **[Le portail](portail.md)** — ce que voit un client de l'agence, une fois son accès ouvert.
 - **[Le prêt d'équipement](pret.md)** — prêter un appareil à un client en attendant une pièce, le bon signé, le retour.
+- **[En cas d'erreur](en-cas-d-erreur.md)** — que faire quand un message d'erreur s'affiche.
 
 ## Deux mots qu'on ne confond pas
 
