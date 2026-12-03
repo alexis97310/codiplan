@@ -56,7 +56,9 @@ export default async function PageAfficheInstallation() {
         { libelle: t("equipe.titre"), href: "/parametres/equipe" },
         { libelle: t("pwa.affiche.titre") },
       ]}
-      actions={<ImprimerAfficheInstallation />}
+      actions={
+        <ImprimerAfficheInstallation libelle={t("pwa.affiche.imprimer")} />
+      }
     >
       <Carte className="zone-impression-affiche mx-auto max-w-md">
         <div className="flex flex-col items-center gap-4 p-8 text-center">

@@ -1,7 +1,5 @@
 "use client";
 
-import { t } from "@/lib/i18n/fr";
-
 /**
  * « IMPRIMER POUR CE CLIENT » — LE GESTE D'UN REGISTRE GROUPÉ (MO-12, UX9-c,
  * D166).
@@ -21,10 +19,16 @@ import { t } from "@/lib/i18n/fr";
  * QUEL client a été choisi. `afterprint` retire la classe du corps ET la
  * classe `hidden` des zones écartées, à l'identique du nettoyage déjà fait
  * par les deux composants cités.
+ *
+ * `libelle` REÇU EN PROP, jamais `t()` appelé ici (9LA5) — même correction
+ * qu'`ActionsBonIntervention` (9L98) et `ImprimerAfficheInstallation` : un
+ * composant client qui n'a besoin que d'UN SEUL libellé entraînait tout
+ * `lib/i18n/fr.ts` dans le paquet du navigateur pour ce seul mot.
  */
 export function ImprimerRegistreVgp({
   clientId,
-}: Readonly<{ clientId: string }>) {
+  libelle,
+}: Readonly<{ clientId: string; libelle: string }>) {
   return (
     <button
       type="button"
@@ -56,7 +60,7 @@ export function ImprimerRegistreVgp({
       }}
       className="border-app-bord bg-app-surface inline-flex min-h-[32px] items-center justify-center rounded-md border px-[10px] py-[6px] text-[12px] font-bold"
     >
-      {t("vgp.impression.imprimer_client")}
+      {libelle}
     </button>
   );
 }

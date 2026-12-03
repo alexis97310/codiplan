@@ -1066,7 +1066,10 @@ function GroupeClientRegistre({
             )}
           </p>
         </div>
-        <ImprimerRegistreVgp clientId={groupe.clientId} />
+        <ImprimerRegistreVgp
+          clientId={groupe.clientId}
+          libelle={t("vgp.impression.imprimer_client")}
+        />
       </header>
 
       {/* L'EN-TÊTE DU DOCUMENT IMPRIMÉ (MO-12) — société émettrice, client,
