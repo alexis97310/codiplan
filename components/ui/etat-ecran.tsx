@@ -94,8 +94,7 @@ export function EtatErreur({
             tabIndex={-1}
             className="text-app-encre-faible text-[13px] font-bold"
           >
-            {t("etat.erreur.description")} {t("erreur.reference")}{" "}
-            {reference}
+            {t("etat.erreur.description")} {t("erreur.reference")} {reference}
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3">
             <ActionPrimaire type="button" onClick={reset}>
