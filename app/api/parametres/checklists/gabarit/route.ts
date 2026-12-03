@@ -3,6 +3,7 @@ import { exigerCapaciteComplete, motifDuRefus } from "@/lib/auth/porte";
 import { creerModeleDepuisGabarit } from "@/lib/checklists/depot";
 
 import { saisieGabaritRecue, versLeReferentiel } from "../saisie-recue";
+import { avecFiletChecklists } from "../filet";
 
 /**
  * PARTIR D'UN GABARIT DE DÉPART (9K20-CHECKLIST-DUPLIQUER-DEPART, étendue au
@@ -14,7 +15,9 @@ import { saisieGabaritRecue, versLeReferentiel } from "../saisie-recue";
  * `/api/parametres/checklists/creer`.
  */
 export async function POST(requete: Request): Promise<Response> {
-  return dansUnEchangeAuth(() => traiter(requete));
+  return dansUnEchangeAuth(() =>
+    avecFiletChecklists("gabarit", null, () => traiter(requete)),
+  );
 }
 
 async function traiter(requete: Request): Promise<Response> {

@@ -19,6 +19,7 @@ import { RefusAcces } from "@/components/ui/refus-acces";
 import { peutPleinement } from "@/lib/auth/habilitations";
 import { obtenirSession } from "@/lib/auth/session";
 import { estCleTraduction, t, type CleTraduction } from "@/lib/i18n/fr";
+import { estReferenceErreur } from "@/lib/reference-erreur";
 import {
   listerAppareilsPret,
   type AppareilPretEnListe,
@@ -73,6 +74,12 @@ export default async function PageParcDePret({
 
   const params = await searchParams;
   const motif = params.motif;
+  // VALIDÉE AVANT D'ÊTRE AFFICHÉE (L1-02f), même garde que `motif` ci-dessus
+  // (9LA1-REFERENCE-ERREUR-ROUTES-PARAMETRES, D291).
+  const reference =
+    typeof params.reference === "string" && estReferenceErreur(params.reference)
+      ? params.reference
+      : undefined;
   const idEdite = typeof params.id === "string" ? params.id : undefined;
   const appareilEdite =
     idEdite === undefined ? undefined : appareils.find((a) => a.id === idEdite);
@@ -96,7 +103,9 @@ export default async function PageParcDePret({
       sousTitre={t("prets.parc.sous_titre")}
     >
       {typeof motif === "string" && estCleTraduction(motif) ? (
-        <BandeauMotif motif={motif}>{t(motif)}</BandeauMotif>
+        <BandeauMotif motif={motif} reference={reference}>
+          {t(motif)}
+        </BandeauMotif>
       ) : null}
 
       <div className="flex items-center justify-between gap-2">

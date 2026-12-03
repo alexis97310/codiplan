@@ -3,6 +3,8 @@ import { exigerCapaciteComplete, motifDuRefus } from "@/lib/auth/porte";
 import { enregistrerRegleArrondi } from "@/lib/societes/identite";
 import { schemaRegleArrondi } from "@/lib/tarification/valorisation";
 
+import { avecFiletTarifs } from "../filet";
+
 /**
  * `POST /api/parametres/tarifs/regle-facturation` — ENREGISTRE LA RÈGLE
  * D'ARRONDI DU TEMPS FACTURÉ (9I8A1-REPRISE-9I8A, décision d'Alexis du
@@ -17,7 +19,9 @@ import { schemaRegleArrondi } from "@/lib/tarification/valorisation";
  * `/parametres/tarifs`.
  */
 export async function POST(requete: Request): Promise<Response> {
-  return dansUnEchangeAuth(() => traiter(requete));
+  return dansUnEchangeAuth(() =>
+    avecFiletTarifs("regle-facturation", () => traiter(requete)),
+  );
 }
 
 function versLecran(motif?: string): Response {

@@ -4,6 +4,7 @@ import { uuidv7 } from "@/lib/db/uuid";
 import { creerAppareilPret } from "@/lib/prets/depot";
 
 import { saisieAppareilPretRecue, versLeParcDePret } from "../saisie-recue";
+import { avecFiletPrets } from "../filet";
 
 /**
  * CRÉER UN APPAREIL DU PARC DE PRÊT (9L61-PRET-2-ECRANS-BUREAU, D287).
@@ -14,7 +15,9 @@ import { saisieAppareilPretRecue, versLeParcDePret } from "../saisie-recue";
  * la place de cette porte.
  */
 export async function POST(requete: Request): Promise<Response> {
-  return dansUnEchangeAuth(() => traiter(requete));
+  return dansUnEchangeAuth(() =>
+    avecFiletPrets("creer", null, () => traiter(requete)),
+  );
 }
 
 async function traiter(requete: Request): Promise<Response> {

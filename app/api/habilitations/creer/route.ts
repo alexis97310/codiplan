@@ -3,6 +3,7 @@ import { exigerCapacite, motifDuRefus } from "@/lib/auth/porte";
 import { creerHabilitation } from "@/lib/habilitations/depot";
 
 import { creationHabilitationRecue, versLeReferentiel } from "../saisie-recue";
+import { avecFiletHabilitations } from "../filet";
 
 /**
  * CRÉER UNE HABILITATION (ÉQUIPE-2).
@@ -11,7 +12,15 @@ import { creationHabilitationRecue, versLeReferentiel } from "../saisie-recue";
  * *un refus qui renvoie ailleurs fait perdre la saisie.*
  */
 export async function POST(requete: Request): Promise<Response> {
-  return dansUnEchangeAuth(() => traiter(requete));
+  return dansUnEchangeAuth(() =>
+    avecFiletHabilitations(
+      "creer",
+      null,
+      "/parametres/habilitations",
+      "habilitations.refus.erreur_serveur",
+      () => traiter(requete),
+    ),
+  );
 }
 
 async function traiter(requete: Request): Promise<Response> {

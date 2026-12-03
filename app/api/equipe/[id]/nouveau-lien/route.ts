@@ -3,6 +3,7 @@ import { dansUnEchangeAuth } from "@/lib/auth/echange";
 import { exigerCapacite, motifDuRefus } from "@/lib/auth/porte";
 
 import { versLEquipe } from "@/app/api/techniciens/saisie-recue";
+import { avecFiletEquipe } from "@/app/api/equipe/filet";
 
 /**
  * ENVOYER UN NOUVEAU LIEN D'ACCÈS À UN TECHNICIEN DONT L'ACCÈS EST DÉJÀ ACTIF
@@ -16,15 +17,23 @@ export async function POST(
   _requete: Request,
   { params }: { params: Promise<{ id: string }> },
 ): Promise<Response> {
-  return dansUnEchangeAuth(() => traiter(params));
+  const { id } = await params;
+  return dansUnEchangeAuth(() =>
+    avecFiletEquipe(
+      "[id]/nouveau-lien",
+      id,
+      "/parametres/equipe",
+      "equipe.refus.erreur_serveur",
+      () => traiter(id),
+    ),
+  );
 }
 
-async function traiter(params: Promise<{ id: string }>): Promise<Response> {
+async function traiter(id: string): Promise<Response> {
   const contexte = await exigerCapacite("administrer_utilisateurs");
   if (contexte === null) {
     return versLEquipe(await motifDuRefus());
   }
-  const { id } = await params;
   const resultat = await envoyerNouveauLienDAcces(contexte, id);
   if (!resultat.accepte) {
     return versLEquipe(

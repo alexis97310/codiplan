@@ -4,6 +4,7 @@ import { basculerActiviteChecklist } from "@/lib/checklists/depot";
 
 import { champ } from "../../../../interventions/actions";
 import { ACTIF, INACTIF, versLeReferentiel } from "../../saisie-recue";
+import { avecFiletChecklists } from "../../filet";
 
 /**
  * ACTIVER OU DÉSACTIVER UN MODÈLE DE CHECKLIST (9K19-CHECKLIST-PARAMETRAGE,
@@ -14,18 +15,17 @@ export async function POST(
   requete: Request,
   { params }: { params: Promise<{ id: string }> },
 ): Promise<Response> {
-  return dansUnEchangeAuth(() => traiter(requete, params));
+  const { id } = await params;
+  return dansUnEchangeAuth(() =>
+    avecFiletChecklists("[id]/activite", id, () => traiter(requete, id)),
+  );
 }
 
-async function traiter(
-  requete: Request,
-  params: Promise<{ id: string }>,
-): Promise<Response> {
+async function traiter(requete: Request, id: string): Promise<Response> {
   const contexte = await exigerCapaciteComplete("parametrer_societe");
   if (contexte === null) {
     return versLeReferentiel(await motifDuRefus());
   }
-  const { id } = await params;
   const vise = champ(await requete.formData(), "actif");
   if (vise !== ACTIF && vise !== INACTIF) {
     return versLeReferentiel("checklist.parametrage.refus.saisie");

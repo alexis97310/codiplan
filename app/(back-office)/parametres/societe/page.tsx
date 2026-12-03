@@ -12,6 +12,7 @@ import { RefusAcces } from "@/components/ui/refus-acces";
 import { peutPleinement } from "@/lib/auth/habilitations";
 import { obtenirSession } from "@/lib/auth/session";
 import { estCleTraduction, t } from "@/lib/i18n/fr";
+import { estReferenceErreur } from "@/lib/reference-erreur";
 import {
   lireAfficherMontants,
   lireDelaiRelanceSuite,
@@ -69,7 +70,15 @@ export default async function PageParametresSociete({
   const delaiRelanceSuite = await lireDelaiRelanceSuite(contexte);
   const majorationHorsOuverture =
     await lireMajorationHorsOuverturePct(contexte);
-  const motif = (await searchParams).motif;
+  const params = await searchParams;
+  const motif = params.motif;
+  // VALIDÉE AVANT D'ÊTRE AFFICHÉE (L1-02f), même garde que `motif` ci-dessus
+  // (9LA1-REFERENCE-ERREUR-ROUTES-PARAMETRES, D291).
+  const referenceBrute = params.reference;
+  const reference =
+    typeof referenceBrute === "string" && estReferenceErreur(referenceBrute)
+      ? referenceBrute
+      : undefined;
 
   return (
     <Page
@@ -86,6 +95,9 @@ export default async function PageParametresSociete({
           className="border-app-rouge-bord bg-app-rouge-fond text-app-rouge-encre rounded-md border px-3.5 py-2.5 text-13 font-bold"
         >
           {t(motif)}
+          {reference === undefined
+            ? null
+            : ` ${t("erreur.reference")} ${reference}`}
         </p>
       ) : null}
 

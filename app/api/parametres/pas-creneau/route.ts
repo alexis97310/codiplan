@@ -4,6 +4,7 @@ import { reglerLePas } from "@/lib/calendar/depot";
 import { avecContexteApplicatif } from "@/lib/db/client";
 
 import { champ } from "../../interventions/actions";
+import { avecFiletAgences } from "../agences/filet";
 
 /**
  * RÉGLER LE PAS DES CRÉNEAUX (lot 2, I7 ; amendé par R3-13).
@@ -25,7 +26,9 @@ import { champ } from "../../interventions/actions";
  * lisible, et par la contrainte `CHECK` en base, pour qu'il soit tenu.
  */
 export async function POST(requete: Request): Promise<Response> {
-  return dansUnEchangeAuth(() => traiter(requete));
+  return dansUnEchangeAuth(() =>
+    avecFiletAgences("pas-creneau", null, () => traiter(requete)),
+  );
 }
 
 async function traiter(requete: Request): Promise<Response> {

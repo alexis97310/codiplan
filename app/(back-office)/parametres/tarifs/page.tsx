@@ -24,6 +24,7 @@ import { lireFuseau } from "@/lib/calendar/fuseau-saisie";
 import { avecContexteApplicatif } from "@/lib/db/client";
 import { estCleTraduction, t } from "@/lib/i18n/fr";
 import { mot, motDansUnePhrase } from "@/lib/i18n/vocabulaire";
+import { estReferenceErreur } from "@/lib/reference-erreur";
 import { montant } from "@/lib/money";
 import { formatMoney } from "@/lib/money/format";
 import { ZONES_GEOGRAPHIQUES, type ZoneGeographique } from "@/lib/sites/zones";
@@ -150,6 +151,13 @@ export default async function PageTarifs({
 
   const parametres = await searchParams;
   const motif = parametres.motif;
+  // VALIDÉE AVANT D'ÊTRE AFFICHÉE (L1-02f), même garde que `motif` ci-dessus
+  // (9LA1-REFERENCE-ERREUR-ROUTES-PARAMETRES, D291).
+  const reference =
+    typeof parametres.reference === "string" &&
+    estReferenceErreur(parametres.reference)
+      ? parametres.reference
+      : undefined;
   const filtreSansForfait = parametres.vue === "sans-forfait";
 
   // LA RESOUMISSION APRÈS UN REFUS, préfixée `forfait_` (9BR-TP-A4b-MESSAGES,
@@ -324,6 +332,9 @@ export default async function PageTarifs({
           className="border-app-rouge-bord bg-app-rouge-fond text-app-rouge-encre rounded-md border px-3.5 py-2.5 text-13 font-bold"
         >
           {t(motif)}
+          {reference === undefined
+            ? null
+            : ` ${t("erreur.reference")} ${reference}`}
         </p>
       ) : null}
 

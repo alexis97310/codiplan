@@ -4,6 +4,7 @@ import { modifierForfait } from "@/lib/tarification/depot-forfaits";
 
 import { deviseDeLaSociete } from "../../devise";
 import { saisieForfaitRecue } from "../../saisie-recue";
+import { avecFiletForfaits } from "../../filet";
 
 /**
  * MODIFIER UN FORFAIT (R2-20).
@@ -15,14 +16,18 @@ export async function POST(
   requete: Request,
   { params }: { params: Promise<{ id: string }> },
 ): Promise<Response> {
-  return dansUnEchangeAuth(() => traiter(requete, params));
+  const { id } = await params;
+  return dansUnEchangeAuth(() =>
+    avecFiletForfaits(
+      "[id]/modifier",
+      id,
+      `/parametres/forfaits/${encodeURIComponent(id)}`,
+      () => traiter(requete, id),
+    ),
+  );
 }
 
-async function traiter(
-  requete: Request,
-  params: Promise<{ id: string }>,
-): Promise<Response> {
-  const { id } = await params;
+async function traiter(requete: Request, id: string): Promise<Response> {
   const vers = (cle: string): Response =>
     new Response(null, {
       status: 303,

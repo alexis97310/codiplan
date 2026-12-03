@@ -9,6 +9,7 @@ import {
 
 import { champ } from "../../../../interventions/actions";
 import { versLeParcDePret } from "../../saisie-recue";
+import { avecFiletPrets } from "../../filet";
 
 /**
  * PASSER UN APPAREIL « EN RÉVISION » / « DISPONIBLE » (9L61, D287).
@@ -23,19 +24,18 @@ export async function POST(
   requete: Request,
   { params }: { params: Promise<{ id: string }> },
 ): Promise<Response> {
-  return dansUnEchangeAuth(() => traiter(requete, params));
+  const { id } = await params;
+  return dansUnEchangeAuth(() =>
+    avecFiletPrets("[id]/statut", id, () => traiter(requete, id)),
+  );
 }
 
 function statutVise(valeur: string | null): StatutManuelAppareilPret | null {
   return valeur === "disponible" || valeur === "en_revision" ? valeur : null;
 }
 
-async function traiter(
-  requete: Request,
-  params: Promise<{ id: string }>,
-): Promise<Response> {
+async function traiter(requete: Request, id: string): Promise<Response> {
   const formulaire = await requete.formData();
-  const { id } = await params;
   const contexte = await exigerCapaciteComplete("gerer_prets");
   if (contexte === null) {
     return versLeParcDePret({ motif: await motifDuRefus() });

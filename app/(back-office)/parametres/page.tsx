@@ -15,6 +15,7 @@ import { obtenirSession } from "@/lib/auth/session";
 import { decalageUtc } from "@/lib/calendar/fuseau";
 import { avecContexteApplicatif } from "@/lib/db/client";
 import { estCleTraduction, t } from "@/lib/i18n/fr";
+import { estReferenceErreur } from "@/lib/reference-erreur";
 import {
   decomptesParametrage,
   type Decompte,
@@ -149,7 +150,15 @@ export default async function PageParametres({
   // LE RETOUR DE `/api/parametres/societe/mentions-legales` (même modèle que
   // `/parametres/societe` pour le logo) — une clé du dictionnaire, jamais un
   // texte : `estCleTraduction` ferme la porte à un paramètre forgé.
-  const motif = (await searchParams).motif;
+  const parametresUrl = await searchParams;
+  const motif = parametresUrl.motif;
+  // VALIDÉE AVANT D'ÊTRE AFFICHÉE (L1-02f), même garde que `motif` ci-dessus
+  // (9LA1-REFERENCE-ERREUR-ROUTES-PARAMETRES, D291).
+  const referenceBrute = parametresUrl.reference;
+  const reference =
+    typeof referenceBrute === "string" && estReferenceErreur(referenceBrute)
+      ? referenceBrute
+      : undefined;
   const peutModifierMentionsLegales = peutPleinement(
     role,
     "parametrer_societe",
@@ -163,7 +172,9 @@ export default async function PageParametres({
       sousTitre={t("parametres.index_sous_titre")}
     >
       {typeof motif === "string" && estCleTraduction(motif) ? (
-        <BandeauMotif motif={motif}>{t(motif)}</BandeauMotif>
+        <BandeauMotif motif={motif} reference={reference}>
+          {t(motif)}
+        </BandeauMotif>
       ) : null}
 
       {identite === null ? null : (

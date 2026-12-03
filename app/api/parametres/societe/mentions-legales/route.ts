@@ -2,6 +2,8 @@ import { dansUnEchangeAuth } from "@/lib/auth/echange";
 import { exigerCapaciteComplete, motifDuRefus } from "@/lib/auth/porte";
 import { enregistrerMentionsLegales } from "@/lib/societes/identite";
 
+import { avecFiletSociete } from "../filet";
+
 /**
  * `POST /api/parametres/societe/mentions-legales` — ENREGISTRE LE TEXTE DU
  * PIED DES DOCUMENTS (9I7A-MENTIONS-LEGALES-MODIFIABLES).
@@ -12,7 +14,11 @@ import { enregistrerMentionsLegales } from "@/lib/societes/identite";
  * Écran d'origine : la carte « Identité » du hub, `/parametres`.
  */
 export async function POST(requete: Request): Promise<Response> {
-  return dansUnEchangeAuth(() => traiter(requete));
+  return dansUnEchangeAuth(() =>
+    avecFiletSociete("mentions-legales", "/parametres", () =>
+      traiter(requete),
+    ),
+  );
 }
 
 function versLecran(motif?: string): Response {

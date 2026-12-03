@@ -4,6 +4,8 @@ import { dansUnEchangeAuth } from "@/lib/auth/echange";
 import { exigerCapaciteComplete, motifDuRefus } from "@/lib/auth/porte";
 import { enregistrerDelaiRelanceSuite } from "@/lib/societes/identite";
 
+import { avecFiletSociete } from "../filet";
+
 /**
  * `POST /api/parametres/societe/delai-relance-suite` — ENREGISTRE LE DÉLAI DE
  * RELANCE DES SUITES À DONNER (FLX-2/FLX-3, 9J19-SUITE-A-DONNER-
@@ -20,7 +22,11 @@ import { enregistrerDelaiRelanceSuite } from "@/lib/societes/identite";
  * défaut), un entier strictement positif les active.
  */
 export async function POST(requete: Request): Promise<Response> {
-  return dansUnEchangeAuth(() => traiter(requete));
+  return dansUnEchangeAuth(() =>
+    avecFiletSociete("delai-relance-suite", "/parametres/societe", () =>
+      traiter(requete),
+    ),
+  );
 }
 
 function versLecran(motif?: string): Response {

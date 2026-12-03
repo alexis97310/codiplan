@@ -6,6 +6,7 @@ import { champ } from "../../../interventions/actions";
 import { deviseDeLaSociete } from "../devise";
 import { saisieForfaitRecue } from "../saisie-recue";
 import { versLeFormulaire } from "./formulaire";
+import { avecFiletForfaits } from "../filet";
 
 /**
  * CRÉER UN FORFAIT (R2-20).
@@ -15,7 +16,11 @@ import { versLeFormulaire } from "./formulaire";
  * porte le formulaire, si bien que le retour est aussi le lieu de la correction.
  */
 export async function POST(requete: Request): Promise<Response> {
-  return dansUnEchangeAuth(() => traiter(requete));
+  return dansUnEchangeAuth(() =>
+    avecFiletForfaits("creer", null, "/parametres/tarifs", () =>
+      traiter(requete),
+    ),
+  );
 }
 
 async function traiter(requete: Request): Promise<Response> {

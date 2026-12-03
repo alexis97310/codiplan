@@ -14,6 +14,7 @@ import type { ContexteSession } from "@/lib/auth/contexte";
 import { avecContexteApplicatif } from "@/lib/db/client";
 import { estUuid } from "@/lib/identifiant";
 import { estCleTraduction, t } from "@/lib/i18n/fr";
+import { estReferenceErreur } from "@/lib/reference-erreur";
 import { ZONES_GEOGRAPHIQUES } from "@/lib/sites/zones";
 import { forfaitRetenu } from "@/lib/tarification/forfaits";
 
@@ -163,7 +164,15 @@ export default async function PageForfait({
   }
 
   const { id } = await params;
-  const motif = (await searchParams).motif;
+  const champsUrl = await searchParams;
+  const motif = champsUrl.motif;
+  // VALIDÉE AVANT D'ÊTRE AFFICHÉE (L1-02f), même garde que `motif` ci-dessus
+  // (9LA1-REFERENCE-ERREUR-ROUTES-PARAMETRES, D291).
+  const reference =
+    typeof champsUrl.reference === "string" &&
+    estReferenceErreur(champsUrl.reference)
+      ? champsUrl.reference
+      : undefined;
 
   // UN IDENTIFIANT MAL FORMÉ EST UN REFUS, JAMAIS UNE PANNE
   // (9EJ-CORRECTIFS-AUDIT-TUILES-ID) — même garde que `clients/[id]`.
@@ -182,7 +191,7 @@ export default async function PageForfait({
   // (`verdict`, `presentation.ts`). Le sélecteur n'existe donc que pour
   // cette nature ; les trois autres rendent `forfaits.non_applique` ou
   // `forfaits.inactif` quelle que soit la zone.
-  const demandee = (await searchParams).zone;
+  const demandee = champsUrl.zone;
   const zoneChoisie =
     typeof demandee === "string" &&
     (ZONES_GEOGRAPHIQUES as readonly string[]).includes(demandee)
@@ -226,6 +235,9 @@ export default async function PageForfait({
           className="border-app-rouge-bord bg-app-rouge-fond text-app-rouge-encre rounded-md border px-3.5 py-2.5 text-13 font-bold"
         >
           {t(motif)}
+          {reference === undefined
+            ? null
+            : ` ${t("erreur.reference")} ${reference}`}
         </p>
       ) : null}
 

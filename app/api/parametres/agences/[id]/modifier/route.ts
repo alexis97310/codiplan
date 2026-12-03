@@ -6,6 +6,7 @@ import { modifierAgence } from "@/lib/agences/depot";
 import { schemaModificationAgence } from "@/lib/agences/saisie";
 
 import { champ } from "../../../../interventions/actions";
+import { avecFiletAgences } from "../../filet";
 
 /**
  * MODIFIER UNE AGENCE (AGENCE-1).
@@ -28,14 +29,13 @@ export async function POST(
   requete: Request,
   { params }: { params: Promise<{ id: string }> },
 ): Promise<Response> {
-  return dansUnEchangeAuth(() => traiter(requete, params));
+  const { id } = await params;
+  return dansUnEchangeAuth(() =>
+    avecFiletAgences("[id]/modifier", id, () => traiter(requete, id)),
+  );
 }
 
-async function traiter(
-  requete: Request,
-  params: Promise<{ id: string }>,
-): Promise<Response> {
-  const { id } = await params;
+async function traiter(requete: Request, id: string): Promise<Response> {
   const versLeFormulaire = (cle: string): Response =>
     new Response(null, {
       status: 303,

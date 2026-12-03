@@ -1,13 +1,14 @@
 import { dansUnEchangeAuth } from "@/lib/auth/echange";
 import { exigerCapaciteComplete, motifDuRefus } from "@/lib/auth/porte";
 import { modifierModele } from "@/lib/materiel/depot";
-import { suiteRecue } from "@/lib/materiel/suite";
+import { suiteRecue, type Suite } from "@/lib/materiel/suite";
 
 import {
   champsResoumisModele,
   saisieModeleRecue,
   versLeReferentiel,
 } from "../../../saisie-recue";
+import { avecFiletMateriel } from "../../../filet";
 
 /**
  * MODIFIER UN MODÈLE DE MATÉRIEL (L1-05b).
@@ -20,16 +21,21 @@ export async function POST(
   requete: Request,
   { params }: { params: Promise<{ id: string }> },
 ): Promise<Response> {
-  return dansUnEchangeAuth(() => traiter(requete, params));
+  const { id } = await params;
+  const formulaire = await requete.formData();
+  const suite = suiteRecue(formulaire);
+  return dansUnEchangeAuth(() =>
+    avecFiletMateriel("modeles/[id]/modifier", id, suite, () =>
+      traiter(formulaire, id, suite),
+    ),
+  );
 }
 
 async function traiter(
-  requete: Request,
-  params: Promise<{ id: string }>,
+  formulaire: FormData,
+  id: string,
+  suite: Suite,
 ): Promise<Response> {
-  const formulaire = await requete.formData();
-  const suite = suiteRecue(formulaire);
-  const { id } = await params;
   const contexte = await exigerCapaciteComplete("parametrer_societe");
   if (contexte === null) {
     return versLeReferentiel({ suite, motif: await motifDuRefus() });

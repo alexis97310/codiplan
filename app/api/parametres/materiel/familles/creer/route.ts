@@ -1,13 +1,14 @@
 import { dansUnEchangeAuth } from "@/lib/auth/echange";
 import { exigerCapaciteComplete, motifDuRefus } from "@/lib/auth/porte";
 import { creerFamille } from "@/lib/materiel/depot";
-import { suiteRecue } from "@/lib/materiel/suite";
+import { suiteRecue, type Suite } from "@/lib/materiel/suite";
 
 import {
   champsResoumisFamille,
   saisieFamilleRecue,
   versLeReferentiel,
 } from "../../saisie-recue";
+import { avecFiletMateriel } from "../../filet";
 
 /**
  * CRÉER UNE FAMILLE DE MATÉRIEL (L1-05b).
@@ -21,12 +22,16 @@ import {
  * seconde qui ne connaît pas la première.*
  */
 export async function POST(requete: Request): Promise<Response> {
-  return dansUnEchangeAuth(() => traiter(requete));
-}
-
-async function traiter(requete: Request): Promise<Response> {
   const formulaire = await requete.formData();
   const suite = suiteRecue(formulaire);
+  return dansUnEchangeAuth(() =>
+    avecFiletMateriel("familles/creer", null, suite, () =>
+      traiter(formulaire, suite),
+    ),
+  );
+}
+
+async function traiter(formulaire: FormData, suite: Suite): Promise<Response> {
   const contexte = await exigerCapaciteComplete("parametrer_societe");
   if (contexte === null) {
     return versLeReferentiel({ suite, motif: await motifDuRefus() });

@@ -3,6 +3,7 @@ import { exigerSessionActive } from "@/lib/auth/porte";
 import { marquerLue } from "@/lib/notifications/depot";
 
 import { champ } from "../../interventions/actions";
+import { avecFiletNotifications } from "../filet";
 
 /**
  * MARQUER UNE NOTIFICATION LUE (9J10-NOTIFICATIONS-ECRAN).
@@ -16,7 +17,9 @@ import { champ } from "../../interventions/actions";
  * notification personnelle d'un collègue, n'écrit rien.
  */
 export async function POST(requete: Request): Promise<Response> {
-  return dansUnEchangeAuth(() => traiter(requete));
+  return dansUnEchangeAuth(() =>
+    avecFiletNotifications("marquer-lue", () => traiter(requete)),
+  );
 }
 
 async function traiter(requete: Request): Promise<Response> {

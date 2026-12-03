@@ -2,12 +2,16 @@ import { dansUnEchangeAuth } from "@/lib/auth/echange";
 import { exigerCapaciteComplete, motifDuRefus } from "@/lib/auth/porte";
 import { retirerLogo } from "@/lib/societes/logo";
 
+import { avecFiletSociete } from "../../filet";
+
 /**
  * `POST /api/parametres/societe/logo/retirer` — RETIRE LE LOGO DE LA SOCIÉTÉ
  * ACTIVE (9EZ-LOGO-SOCIETE-1). Même porte que le dépôt.
  */
 export async function POST(): Promise<Response> {
-  return dansUnEchangeAuth(traiter);
+  return dansUnEchangeAuth(() =>
+    avecFiletSociete("logo/retirer", "/parametres/societe", traiter),
+  );
 }
 
 function versLecran(motif?: string): Response {

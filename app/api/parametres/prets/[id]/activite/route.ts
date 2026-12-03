@@ -7,6 +7,7 @@ import {
 
 import { champ } from "../../../../interventions/actions";
 import { ACTIF, INACTIF, versLeParcDePret } from "../../saisie-recue";
+import { avecFiletPrets } from "../../filet";
 
 /**
  * ACTIVER OU DÉSACTIVER UN APPAREIL DU PARC DE PRÊT (9L61, D287) — le
@@ -17,15 +18,14 @@ export async function POST(
   requete: Request,
   { params }: { params: Promise<{ id: string }> },
 ): Promise<Response> {
-  return dansUnEchangeAuth(() => traiter(requete, params));
+  const { id } = await params;
+  return dansUnEchangeAuth(() =>
+    avecFiletPrets("[id]/activite", id, () => traiter(requete, id)),
+  );
 }
 
-async function traiter(
-  requete: Request,
-  params: Promise<{ id: string }>,
-): Promise<Response> {
+async function traiter(requete: Request, id: string): Promise<Response> {
   const formulaire = await requete.formData();
-  const { id } = await params;
   const contexte = await exigerCapaciteComplete("gerer_prets");
   if (contexte === null) {
     return versLeParcDePret({ motif: await motifDuRefus() });

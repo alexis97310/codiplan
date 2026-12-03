@@ -3,6 +3,7 @@ import { exigerCapacite, motifDuRefus } from "@/lib/auth/porte";
 import { retirerAttribution } from "@/lib/habilitations/depot";
 
 import { versLEquipe } from "../../../saisie-recue";
+import { avecFiletHabilitations } from "../../../filet";
 
 /**
  * RETIRER UNE ATTRIBUTION (ÉQUIPE-2).
@@ -15,18 +16,23 @@ export async function POST(
   _requete: Request,
   { params }: { params: Promise<{ id: string }> },
 ): Promise<Response> {
-  return dansUnEchangeAuth(() => traiter(_requete, params));
+  const { id } = await params;
+  return dansUnEchangeAuth(() =>
+    avecFiletHabilitations(
+      "attributions/[id]/retirer",
+      id,
+      "/parametres/equipe",
+      "equipe.refus.erreur_serveur",
+      () => traiter(id),
+    ),
+  );
 }
 
-async function traiter(
-  _requete: Request,
-  params: Promise<{ id: string }>,
-): Promise<Response> {
+async function traiter(id: string): Promise<Response> {
   const contexte = await exigerCapacite("administrer_utilisateurs");
   if (contexte === null) {
     return versLEquipe(await motifDuRefus());
   }
-  const { id } = await params;
   const resultat = await retirerAttribution(contexte, id);
   return versLEquipe(
     resultat.accepte ? undefined : `habilitations.refus.${resultat.motif}`,

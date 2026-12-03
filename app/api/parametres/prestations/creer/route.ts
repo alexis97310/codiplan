@@ -3,6 +3,7 @@ import { exigerCapaciteComplete, motifDuRefus } from "@/lib/auth/porte";
 import { creerPrestation } from "@/lib/prestations/depot";
 
 import { saisiePrestationRecue, versLeCatalogue } from "../saisie-recue";
+import { avecFiletPrestations } from "../filet";
 
 /**
  * CRÉER UNE PRESTATION (R3-15).
@@ -16,7 +17,9 @@ import { saisiePrestationRecue, versLeCatalogue } from "../saisie-recue";
  * différence de la route jumelle des forfaits.
  */
 export async function POST(requete: Request): Promise<Response> {
-  return dansUnEchangeAuth(() => traiter(requete));
+  return dansUnEchangeAuth(() =>
+    avecFiletPrestations("creer", null, () => traiter(requete)),
+  );
 }
 
 async function traiter(requete: Request): Promise<Response> {

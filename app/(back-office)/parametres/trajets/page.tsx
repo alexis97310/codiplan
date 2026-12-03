@@ -12,6 +12,7 @@ import { RefusAcces } from "@/components/ui/refus-acces";
 import { peut, peutPleinement } from "@/lib/auth/habilitations";
 import { obtenirSession } from "@/lib/auth/session";
 import { estCleTraduction, t } from "@/lib/i18n/fr";
+import { estReferenceErreur } from "@/lib/reference-erreur";
 import { lireCatalogueTrajets } from "@/lib/sites/depot";
 import {
   catalogueAffichable,
@@ -97,7 +98,14 @@ export default async function PageParametresTrajets({
   }
   const peutEcrire = peutPleinement(session.contexte.role, "regler_trajets");
 
-  const motif = (await searchParams).motif;
+  const params = await searchParams;
+  const motif = params.motif;
+  // VALIDÉE AVANT D'ÊTRE AFFICHÉE (L1-02f), même garde que `motif` ci-dessus
+  // (9LA1-REFERENCE-ERREUR-ROUTES-PARAMETRES, D291).
+  const referenceErreur =
+    typeof params.reference === "string" && estReferenceErreur(params.reference)
+      ? params.reference
+      : undefined;
 
   const lignes = catalogueAffichable(
     await lireCatalogueTrajets(session.contexte),
@@ -143,6 +151,9 @@ export default async function PageParametresTrajets({
           className="border-app-rouge-bord bg-app-rouge-fond text-app-rouge-encre rounded-md border px-3.5 py-2.5 text-13 font-bold"
         >
           {t(motif)}
+          {referenceErreur === undefined
+            ? null
+            : ` ${t("erreur.reference")} ${referenceErreur}`}
         </p>
       ) : null}
 

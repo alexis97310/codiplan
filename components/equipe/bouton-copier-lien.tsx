@@ -4,13 +4,18 @@ import { useId, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { estCleTraduction, t, type CleTraduction } from "@/lib/i18n/fr";
+import { estReferenceErreur } from "@/lib/reference-erreur";
 
 type EtatCopie =
   | { readonly etape: "repos" }
   | { readonly etape: "en_cours" }
   | { readonly etape: "copie" }
   | { readonly etape: "a_copier_a_la_main"; readonly url: string }
-  | { readonly etape: "refus"; readonly motif: string }
+  | {
+      readonly etape: "refus";
+      readonly motif: string;
+      readonly reference?: string;
+    }
   | { readonly etape: "erreur" };
 
 /**
@@ -70,10 +75,18 @@ export function BoutonCopierLien({
       setEtat({ etape: "erreur" });
       return;
     }
-    const corps: { readonly url?: unknown; readonly erreur?: unknown } =
-      await reponse.json();
+    const corps: {
+      readonly url?: unknown;
+      readonly erreur?: unknown;
+      readonly reference?: unknown;
+    } = await reponse.json();
     if (typeof corps.erreur === "string") {
-      setEtat({ etape: "refus", motif: corps.erreur });
+      const reference =
+        typeof corps.reference === "string" &&
+        estReferenceErreur(corps.reference)
+          ? corps.reference
+          : undefined;
+      setEtat({ etape: "refus", motif: corps.erreur, reference });
       return;
     }
     if (typeof corps.url !== "string" || corps.url === "") {
@@ -119,6 +132,9 @@ export function BoutonCopierLien({
       {etat.etape === "refus" ? (
         <p role="status" className="text-app-orange-encre text-12 font-bold">
           {libelleRefus(etat.motif)}
+          {etat.reference === undefined
+            ? null
+            : ` ${t("erreur.reference")} ${etat.reference}`}
         </p>
       ) : null}
       {etat.etape === "a_copier_a_la_main" ? (

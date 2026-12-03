@@ -25,6 +25,7 @@ import { Role } from "@/lib/auth/roles";
 import { obtenirSession } from "@/lib/auth/session";
 import { normaliserRaisonSociale } from "@/lib/excel/rapprochement";
 import { estCleTraduction, t } from "@/lib/i18n/fr";
+import { estReferenceErreur } from "@/lib/reference-erreur";
 import {
   listerLesFamilles,
   listerLesModeles,
@@ -145,6 +146,12 @@ export default async function PageMateriel({
 
   const params = await searchParams;
   const motif = params.motif;
+  // VALIDÉE AVANT D'ÊTRE AFFICHÉE (L1-02f), même garde que `motif` ci-dessus
+  // (9LA1-REFERENCE-ERREUR-ROUTES-PARAMETRES, D291).
+  const referenceErreur =
+    typeof params.reference === "string" && estReferenceErreur(params.reference)
+      ? params.reference
+      : undefined;
   const texteQ = typeof params.q === "string" ? params.q : "";
   const etat: EtatFiltre =
     params.etat === "tous" || params.etat === "inactifs"
@@ -283,6 +290,9 @@ export default async function PageMateriel({
           className="border-app-rouge-bord bg-app-rouge-fond text-app-rouge-encre rounded-md border px-3.5 py-2.5 text-13 font-bold"
         >
           {t(motif)}
+          {referenceErreur === undefined
+            ? null
+            : ` ${t("erreur.reference")} ${referenceErreur}`}
         </p>
       ) : null}
 

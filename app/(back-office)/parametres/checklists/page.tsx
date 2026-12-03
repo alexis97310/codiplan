@@ -25,6 +25,7 @@ import {
 } from "@/lib/checklists/depot";
 import { GABARITS_DE_DEPART } from "@/lib/checklists/gabarits-de-depart";
 import { estCleTraduction, t } from "@/lib/i18n/fr";
+import { estReferenceErreur } from "@/lib/reference-erreur";
 import { ChampsRattachement } from "./champs-rattachement";
 import { VoletPartirGabarit } from "./volet-partir-gabarit";
 import {
@@ -96,6 +97,12 @@ export default async function PageChecklists({
   const volet = typeof params.volet === "string" ? params.volet : undefined;
   const sourceId =
     typeof params.source === "string" ? params.source : undefined;
+  // VALIDÉE AVANT D'ÊTRE AFFICHÉE (L1-02f), même garde que `motif` ci-dessus
+  // (9LA1-REFERENCE-ERREUR-ROUTES-PARAMETRES, D291).
+  const reference =
+    typeof params.reference === "string" && estReferenceErreur(params.reference)
+      ? params.reference
+      : undefined;
 
   const [modeles, sousTypes, familles, machinesModeles] = await Promise.all([
     listerLesModelesChecklist(session.contexte),
@@ -141,6 +148,9 @@ export default async function PageChecklists({
             className="border-app-rouge-bord bg-app-rouge-fond text-app-rouge-encre rounded-md border px-3.5 py-2.5 text-13 font-bold"
           >
             {t(motif)}
+            {reference === undefined
+              ? null
+              : ` ${t("erreur.reference")} ${reference}`}
           </p>
         ) : null}
 

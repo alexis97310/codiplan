@@ -3,6 +3,7 @@ import { exigerCapaciteComplete, motifDuRefus } from "@/lib/auth/porte";
 import { changerActiviteForfait } from "@/lib/tarification/depot-forfaits";
 
 import { champ } from "../../../../interventions/actions";
+import { avecFiletForfaits } from "../../filet";
 
 /**
  * ACTIVER OU DÉSACTIVER UN FORFAIT (R2-20).
@@ -20,14 +21,15 @@ export async function POST(
   requete: Request,
   { params }: { params: Promise<{ id: string }> },
 ): Promise<Response> {
-  return dansUnEchangeAuth(() => traiter(requete, params));
+  const { id } = await params;
+  return dansUnEchangeAuth(() =>
+    avecFiletForfaits("[id]/activite", id, "/parametres/tarifs", () =>
+      traiter(requete, id),
+    ),
+  );
 }
 
-async function traiter(
-  requete: Request,
-  params: Promise<{ id: string }>,
-): Promise<Response> {
-  const { id } = await params;
+async function traiter(requete: Request, id: string): Promise<Response> {
   const vers = (cle: string | null): Response =>
     new Response(null, {
       status: 303,

@@ -4,6 +4,7 @@ import { basculerActiviteHabilitation } from "@/lib/habilitations/depot";
 
 import { champ } from "../../../interventions/actions";
 import { versLeReferentiel } from "../../saisie-recue";
+import { avecFiletHabilitations } from "../../filet";
 
 /**
  * ACTIVER OU DÉSACTIVER UNE HABILITATION (ÉQUIPE-2).
@@ -19,18 +20,23 @@ export async function POST(
   requete: Request,
   { params }: { params: Promise<{ id: string }> },
 ): Promise<Response> {
-  return dansUnEchangeAuth(() => traiter(requete, params));
+  const { id } = await params;
+  return dansUnEchangeAuth(() =>
+    avecFiletHabilitations(
+      "[id]/activite",
+      id,
+      "/parametres/habilitations",
+      "habilitations.refus.erreur_serveur",
+      () => traiter(requete, id),
+    ),
+  );
 }
 
-async function traiter(
-  requete: Request,
-  params: Promise<{ id: string }>,
-): Promise<Response> {
+async function traiter(requete: Request, id: string): Promise<Response> {
   const contexte = await exigerCapacite("administrer_utilisateurs");
   if (contexte === null) {
     return versLeReferentiel(await motifDuRefus());
   }
-  const { id } = await params;
   const formulaire = await requete.formData();
   const vise = champ(formulaire, "actif");
   if (vise !== ACTIF && vise !== INACTIF) {

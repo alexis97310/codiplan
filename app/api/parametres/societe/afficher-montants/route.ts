@@ -2,6 +2,8 @@ import { dansUnEchangeAuth } from "@/lib/auth/echange";
 import { exigerCapaciteComplete, motifDuRefus } from "@/lib/auth/porte";
 import { enregistrerAfficherMontants } from "@/lib/societes/identite";
 
+import { avecFiletSociete } from "../filet";
+
 /**
  * `POST /api/parametres/societe/afficher-montants` — ENREGISTRE LE RÉGLAGE
  * « AFFICHER LES MONTANTS » (9I8-AFFICHAGE-DES-MONTANTS, demande d'Alexis du
@@ -13,7 +15,11 @@ import { enregistrerAfficherMontants } from "@/lib/societes/identite";
  * exception. Écran d'origine : `/parametres/societe`.
  */
 export async function POST(requete: Request): Promise<Response> {
-  return dansUnEchangeAuth(() => traiter(requete));
+  return dansUnEchangeAuth(() =>
+    avecFiletSociete("afficher-montants", "/parametres/societe", () =>
+      traiter(requete),
+    ),
+  );
 }
 
 function versLecran(motif?: string): Response {

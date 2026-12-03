@@ -6,6 +6,7 @@ import {
   modificationHabilitationRecue,
   versLeReferentiel,
 } from "../../saisie-recue";
+import { avecFiletHabilitations } from "../../filet";
 
 /**
  * MODIFIER UNE HABILITATION (ÉQUIPE-2).
@@ -17,18 +18,23 @@ export async function POST(
   requete: Request,
   { params }: { params: Promise<{ id: string }> },
 ): Promise<Response> {
-  return dansUnEchangeAuth(() => traiter(requete, params));
+  const { id } = await params;
+  return dansUnEchangeAuth(() =>
+    avecFiletHabilitations(
+      "[id]/modifier",
+      id,
+      "/parametres/habilitations",
+      "habilitations.refus.erreur_serveur",
+      () => traiter(requete, id),
+    ),
+  );
 }
 
-async function traiter(
-  requete: Request,
-  params: Promise<{ id: string }>,
-): Promise<Response> {
+async function traiter(requete: Request, id: string): Promise<Response> {
   const contexte = await exigerCapacite("administrer_utilisateurs");
   if (contexte === null) {
     return versLeReferentiel(await motifDuRefus());
   }
-  const { id } = await params;
   const saisie = modificationHabilitationRecue(await requete.formData());
   if (saisie === null) {
     return versLeReferentiel("habilitations.refus.saisie");

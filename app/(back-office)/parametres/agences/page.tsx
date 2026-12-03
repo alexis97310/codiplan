@@ -17,6 +17,7 @@ import { lireParametrage } from "@/lib/calendar/parametrage";
 import { avecContexteApplicatif } from "@/lib/db/client";
 import { estCleTraduction, t } from "@/lib/i18n/fr";
 import { mot } from "@/lib/i18n/vocabulaire";
+import { estReferenceErreur } from "@/lib/reference-erreur";
 
 import { CarteAgence, LigneAgence, trierReglagesAgences } from "./composants";
 
@@ -143,7 +144,15 @@ export default async function PageParametresAgences({
     session.contexte.role !== null &&
     peut(session.contexte.role, "administrer_agences");
 
-  const motif = (await searchParams).motif;
+  const parametresUrl = await searchParams;
+  const motif = parametresUrl.motif;
+  // VALIDÉE AVANT D'ÊTRE AFFICHÉE (L1-02f), même garde que `motif` ci-dessus
+  // (9LA1-REFERENCE-ERREUR-ROUTES-PARAMETRES, D291).
+  const reference =
+    typeof parametresUrl.reference === "string" &&
+    estReferenceErreur(parametresUrl.reference)
+      ? parametresUrl.reference
+      : undefined;
 
   const reglages = await avecContexteApplicatif(
     session.contexte,
@@ -205,7 +214,9 @@ export default async function PageParametresAgences({
       }
     >
       {typeof motif === "string" && estCleTraduction(motif) ? (
-        <BandeauMotif motif={motif}>{t(motif)}</BandeauMotif>
+        <BandeauMotif motif={motif} reference={reference}>
+          {t(motif)}
+        </BandeauMotif>
       ) : null}
 
       <Carte className="max-[900px]:hidden">

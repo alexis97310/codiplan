@@ -8,9 +8,17 @@
  * motif que `/api/sante` (`app/api/sante/route.ts`) : le succès porte une
  * URL qui est un secret au porteur, jamais une valeur qu'un cache
  * intermédiaire ou le navigateur devrait pouvoir rejouer.
+ *
+ * `reference` (9LA1-REFERENCE-ERREUR-ROUTES-PARAMETRES, D291) — posée par le
+ * filet des quatre routes sur une panne IMPRÉVUE seulement ; un refus NOMMÉ
+ * n'en porte jamais.
  */
 export function reponseLienCopie(
-  corps: Readonly<{ readonly url?: string; readonly erreur?: string }>,
+  corps: Readonly<{
+    readonly url?: string;
+    readonly erreur?: string;
+    readonly reference?: string;
+  }>,
   init?: ResponseInit,
 ): Response {
   return Response.json(corps, {

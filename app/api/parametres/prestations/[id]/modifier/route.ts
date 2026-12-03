@@ -3,6 +3,7 @@ import { exigerCapaciteComplete, motifDuRefus } from "@/lib/auth/porte";
 import { modifierPrestation } from "@/lib/prestations/depot";
 
 import { saisiePrestationRecue, versLeCatalogue } from "../../saisie-recue";
+import { avecFiletPrestations } from "../../filet";
 
 /**
  * MODIFIER UNE PRESTATION (R3-15).
@@ -16,18 +17,17 @@ export async function POST(
   requete: Request,
   { params }: { params: Promise<{ id: string }> },
 ): Promise<Response> {
-  return dansUnEchangeAuth(() => traiter(requete, params));
+  const { id } = await params;
+  return dansUnEchangeAuth(() =>
+    avecFiletPrestations("[id]/modifier", id, () => traiter(requete, id)),
+  );
 }
 
-async function traiter(
-  requete: Request,
-  params: Promise<{ id: string }>,
-): Promise<Response> {
+async function traiter(requete: Request, id: string): Promise<Response> {
   const contexte = await exigerCapaciteComplete("parametrer_societe");
   if (contexte === null) {
     return versLeCatalogue(await motifDuRefus());
   }
-  const { id } = await params;
   const saisie = saisiePrestationRecue(await requete.formData());
   if (saisie === null) {
     return versLeCatalogue("prestations.refus.saisie");

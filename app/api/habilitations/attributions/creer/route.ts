@@ -3,6 +3,7 @@ import { exigerCapacite, motifDuRefus } from "@/lib/auth/porte";
 import { attribuerHabilitation } from "@/lib/habilitations/depot";
 
 import { attributionRecue, versLEquipe } from "../../saisie-recue";
+import { avecFiletHabilitations } from "../../filet";
 
 /**
  * ATTRIBUER UNE HABILITATION À UN TECHNICIEN, DATÉE (ÉQUIPE-2).
@@ -11,7 +12,15 @@ import { attributionRecue, versLEquipe } from "../../saisie-recue";
  * sur cet écran avec son motif, comme la création d'un technicien.
  */
 export async function POST(requete: Request): Promise<Response> {
-  return dansUnEchangeAuth(() => traiter(requete));
+  return dansUnEchangeAuth(() =>
+    avecFiletHabilitations(
+      "attributions/creer",
+      null,
+      "/parametres/equipe",
+      "equipe.refus.erreur_serveur",
+      () => traiter(requete),
+    ),
+  );
 }
 
 async function traiter(requete: Request): Promise<Response> {

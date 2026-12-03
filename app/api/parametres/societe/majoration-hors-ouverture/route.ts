@@ -3,6 +3,8 @@ import { exigerCapaciteComplete, motifDuRefus } from "@/lib/auth/porte";
 import { enregistrerMajorationHorsOuverturePct } from "@/lib/societes/identite";
 import { schemaMajorationHorsOuverturePct } from "@/lib/tarification/majoration";
 
+import { avecFiletSociete } from "../filet";
+
 /**
  * `POST /api/parametres/societe/majoration-hors-ouverture` — ENREGISTRE LE
  * POURCENTAGE DE MAJORATION HORS OUVERTURE (9L33-MAJORATION-REGLAGE-SOCIETE,
@@ -18,7 +20,13 @@ import { schemaMajorationHorsOuverturePct } from "@/lib/tarification/majoration"
  * garde sa `valorisation_figee` (D269/D272).
  */
 export async function POST(requete: Request): Promise<Response> {
-  return dansUnEchangeAuth(() => traiter(requete));
+  return dansUnEchangeAuth(() =>
+    avecFiletSociete(
+      "majoration-hors-ouverture",
+      "/parametres/societe",
+      () => traiter(requete),
+    ),
+  );
 }
 
 function versLecran(motif?: string): Response {

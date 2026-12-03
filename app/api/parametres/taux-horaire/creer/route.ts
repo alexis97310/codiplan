@@ -3,6 +3,7 @@ import { exigerCapaciteComplete, motifDuRefus } from "@/lib/auth/porte";
 import { succederTaux } from "@/lib/tarification/succession-taux";
 
 import { saisieTauxRecue } from "../saisie-recue";
+import { avecFiletTarifs } from "../../tarifs/filet";
 
 /**
  * POSER UN NOUVEAU TAUX HORAIRE — le chemin ORDINAIRE (TAUX-1).
@@ -19,7 +20,9 @@ import { saisieTauxRecue } from "../saisie-recue";
  * un montant ou une date refusés doivent se corriger, pas se reconfirmer.
  */
 export async function POST(requete: Request): Promise<Response> {
-  return dansUnEchangeAuth(() => traiter(requete));
+  return dansUnEchangeAuth(() =>
+    avecFiletTarifs("taux-horaire/creer", () => traiter(requete)),
+  );
 }
 
 function vers(parametres: Record<string, string>): Response {

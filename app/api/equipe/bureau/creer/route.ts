@@ -11,6 +11,7 @@ import {
   saisieCompteDeBureauRecue,
   versLEquipeBureau,
 } from "../saisie-recue";
+import { avecFiletEquipe } from "../../filet";
 
 /**
  * CRÉER UN COMPTE DE BUREAU (D196, 9ET-COMPTES-BUREAU-1).
@@ -31,7 +32,15 @@ import {
  * compte reste créé ; seul le motif du retour change.
  */
 export async function POST(requete: Request): Promise<Response> {
-  return dansUnEchangeAuth(() => traiter(requete));
+  return dansUnEchangeAuth(() =>
+    avecFiletEquipe(
+      "bureau/creer",
+      null,
+      "/parametres/equipe?onglet=bureau",
+      "equipe.bureau.refus.erreur_serveur",
+      () => traiter(requete),
+    ),
+  );
 }
 
 async function traiter(requete: Request): Promise<Response> {

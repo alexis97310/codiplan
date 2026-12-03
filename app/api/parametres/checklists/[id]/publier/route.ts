@@ -5,6 +5,7 @@ import { exigerCapaciteComplete, motifDuRefus } from "@/lib/auth/porte";
 import { publierVersion } from "@/lib/checklists/depot";
 
 import { saisieVersionRecue, versLeReferentiel } from "../../saisie-recue";
+import { avecFiletChecklists } from "../../filet";
 
 /**
  * PUBLIER UNE VERSION (9K19-CHECKLIST-PARAMETRAGE, CK3) — « Publier »
@@ -22,18 +23,17 @@ export async function POST(
   requete: Request,
   { params }: { params: Promise<{ id: string }> },
 ): Promise<Response> {
-  return dansUnEchangeAuth(() => traiter(requete, params));
+  const { id } = await params;
+  return dansUnEchangeAuth(() =>
+    avecFiletChecklists("[id]/publier", id, () => traiter(requete, id)),
+  );
 }
 
-async function traiter(
-  requete: Request,
-  params: Promise<{ id: string }>,
-): Promise<Response> {
+async function traiter(requete: Request, id: string): Promise<Response> {
   const contexte = await exigerCapaciteComplete("parametrer_societe");
   if (contexte === null) {
     return versLeReferentiel(await motifDuRefus());
   }
-  const { id } = await params;
   const points = saisieVersionRecue(await requete.formData());
   if (points === null) {
     return versLeReferentiel("checklist.parametrage.refus.saisie");

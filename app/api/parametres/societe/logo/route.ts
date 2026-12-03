@@ -2,6 +2,8 @@ import { dansUnEchangeAuth } from "@/lib/auth/echange";
 import { exigerCapaciteComplete, motifDuRefus } from "@/lib/auth/porte";
 import { enregistrerLogo, type RefusLogo } from "@/lib/societes/logo";
 
+import { avecFiletSociete } from "../filet";
+
 /**
  * `POST /api/parametres/societe/logo` — DÉPOSE LE LOGO DE LA SOCIÉTÉ ACTIVE
  * (9EZ-LOGO-SOCIETE-1, D87).
@@ -12,7 +14,9 @@ import { enregistrerLogo, type RefusLogo } from "@/lib/societes/logo";
  * nom, falsifiables sans effort.
  */
 export async function POST(requete: Request): Promise<Response> {
-  return dansUnEchangeAuth(() => traiter(requete));
+  return dansUnEchangeAuth(() =>
+    avecFiletSociete("logo", "/parametres/societe", () => traiter(requete)),
+  );
 }
 
 function versLecran(motif?: string): Response {

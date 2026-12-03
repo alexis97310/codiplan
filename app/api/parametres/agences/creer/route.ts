@@ -5,6 +5,7 @@ import { schemaCreationAgence } from "@/lib/agences/saisie";
 
 import { champ } from "../../../interventions/actions";
 import { versLeFormulaire } from "./formulaire";
+import { avecFiletAgences } from "../filet";
 
 /**
  * CRÉER UNE AGENCE ET SON CALENDRIER D'OUVERTURE (AGENCE-1).
@@ -20,7 +21,9 @@ import { versLeFormulaire } from "./formulaire";
  * repartir pour l'ouvrir.
  */
 export async function POST(requete: Request): Promise<Response> {
-  return dansUnEchangeAuth(() => traiter(requete));
+  return dansUnEchangeAuth(() =>
+    avecFiletAgences("creer", null, () => traiter(requete)),
+  );
 }
 
 async function traiter(requete: Request): Promise<Response> {

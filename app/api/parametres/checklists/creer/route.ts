@@ -3,6 +3,7 @@ import { exigerCapaciteComplete, motifDuRefus } from "@/lib/auth/porte";
 import { creerModele, motifModeleChecklist } from "@/lib/checklists/depot";
 
 import { saisieModeleChecklistRecue, versLeReferentiel } from "../saisie-recue";
+import { avecFiletChecklists } from "../filet";
 
 /**
  * CRÉER UN MODÈLE DE CHECKLIST (9K19-CHECKLIST-PARAMETRAGE, CK3).
@@ -13,7 +14,9 @@ import { saisieModeleChecklistRecue, versLeReferentiel } from "../saisie-recue";
  * jamais avant, par `motifModeleChecklist`.
  */
 export async function POST(requete: Request): Promise<Response> {
-  return dansUnEchangeAuth(() => traiter(requete));
+  return dansUnEchangeAuth(() =>
+    avecFiletChecklists("creer", null, () => traiter(requete)),
+  );
 }
 
 async function traiter(requete: Request): Promise<Response> {

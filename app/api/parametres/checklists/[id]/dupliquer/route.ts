@@ -6,6 +6,7 @@ import {
   saisieModeleChecklistRecue,
   versLeReferentiel,
 } from "../../saisie-recue";
+import { avecFiletChecklists } from "../../filet";
 
 /**
  * DUPLIQUER UN MODÈLE (9K20-CHECKLIST-DUPLIQUER-DEPART) — `id` dans le
@@ -18,18 +19,17 @@ export async function POST(
   requete: Request,
   { params }: { params: Promise<{ id: string }> },
 ): Promise<Response> {
-  return dansUnEchangeAuth(() => traiter(requete, params));
+  const { id } = await params;
+  return dansUnEchangeAuth(() =>
+    avecFiletChecklists("[id]/dupliquer", id, () => traiter(requete, id)),
+  );
 }
 
-async function traiter(
-  requete: Request,
-  params: Promise<{ id: string }>,
-): Promise<Response> {
+async function traiter(requete: Request, id: string): Promise<Response> {
   const contexte = await exigerCapaciteComplete("parametrer_societe");
   if (contexte === null) {
     return versLeReferentiel(await motifDuRefus());
   }
-  const { id } = await params;
   const saisie = saisieModeleChecklistRecue(await requete.formData());
   if (saisie === null) {
     return versLeReferentiel("checklist.parametrage.refus.saisie");

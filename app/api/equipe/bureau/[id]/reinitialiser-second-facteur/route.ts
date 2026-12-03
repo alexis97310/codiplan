@@ -10,6 +10,7 @@ import { Role } from "@/lib/auth/roles";
 import { prisma } from "@/lib/db/client";
 
 import { versLEquipeBureau } from "../../saisie-recue";
+import { avecFiletEquipe } from "../../../filet";
 
 /**
  * RÉINITIALISER LE SECOND FACTEUR D'UN COMPTE DE BUREAU (téléphone perdu,
@@ -44,15 +45,23 @@ export async function POST(
   _requete: Request,
   { params }: { params: Promise<{ id: string }> },
 ): Promise<Response> {
-  return dansUnEchangeAuth(() => traiter(params));
+  const { id } = await params;
+  return dansUnEchangeAuth(() =>
+    avecFiletEquipe(
+      "bureau/[id]/reinitialiser-second-facteur",
+      id,
+      "/parametres/equipe?onglet=bureau",
+      "equipe.bureau.refus.erreur_serveur",
+      () => traiter(id),
+    ),
+  );
 }
 
-async function traiter(params: Promise<{ id: string }>): Promise<Response> {
+async function traiter(id: string): Promise<Response> {
   const contexte = await exigerSessionActive();
   if (contexte === null) {
     return versLEquipeBureau(await motifDuRefus());
   }
-  const { id } = await params;
 
   const comptes = await listerComptesDeBureau(contexte);
   const cible = comptes.find((compte) => compte.utilisateurId === id);

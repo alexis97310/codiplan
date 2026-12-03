@@ -3723,6 +3723,11 @@ export const fr = {
     "La saisie est refusée : vérifier le code, le libellé, le rang (entier positif) et le montant (entier, en unités mineures).",
   "forfaits.refus.sans_devise":
     "Cette société ne porte aucune devise : un forfait ne peut pas être créé tant qu'elle n'en a pas.",
+  // MÊME TEXTE QUE `intervention.refus.erreur_serveur` (9LA1-REFERENCE-
+  // ERREUR-ROUTES-PARAMETRES, D291) — le filet partagé de `/api/parametres/
+  // forfaits/**` (`app/api/parametres/forfaits/filet.ts`).
+  "forfaits.refus.erreur_serveur":
+    "Une erreur est survenue pendant l'enregistrement. Rien n'a été modifié : réessayez.",
   "forfaits.titre": "Forfaits applicables",
   "forfaits.zone": "Zone géographique",
   "forfaits.voir": "Voir",
@@ -3820,6 +3825,12 @@ export const fr = {
     "Ne s'applique qu'aux interventions clôturées après l'enregistrement : la décomposition d'une intervention déjà clôturée reste celle qui a servi à la facturer.",
   "tarifs.regle_facturation.refus_saisie":
     "Réglage invalide : vérifiez les trois valeurs (le seuil ne peut pas dépasser le palier).",
+  // MÊME TEXTE QUE `intervention.refus.erreur_serveur` (9LA1-REFERENCE-
+  // ERREUR-ROUTES-PARAMETRES, D291) — le filet partagé de `/api/parametres/
+  // tarifs/regle-facturation` et `/api/parametres/taux-horaire/creer`
+  // (`app/api/parametres/tarifs/filet.ts`).
+  "tarifs.refus.erreur_serveur":
+    "Une erreur est survenue pendant l'enregistrement. Rien n'a été modifié : réessayez.",
   // `enregistrerRegleArrondi` (`lib/societes/identite.ts`) — revue de 9I8A1
   // (31/10/2026) : le motif était renvoyé par le code sans clé associée ici,
   // l'écran ne montrait donc rien au lieu du refus (9L51-I18N-MOTIFS-
@@ -4712,6 +4723,12 @@ export const fr = {
     "Cet établissement n'est pas lisible sous la société active.",
   "agence.refus.territoire_ecarts":
     "Ce territoire ne peut pas changer : des écarts de calendrier (jours fériés travaillés ou ponts) subsistent pour l'ancien territoire. Traitez-les d'abord, puis recommencez.",
+  // MÊME TEXTE QUE `intervention.refus.erreur_serveur` (9LA1-REFERENCE-
+  // ERREUR-ROUTES-PARAMETRES, D291) — le filet partagé de `/api/parametres/
+  // agences/**`, `/api/parametres/pas-creneau` et `/api/parametres/
+  // plages/**` (`app/api/parametres/agences/filet.ts`).
+  "agence.refus.erreur_serveur":
+    "Une erreur est survenue pendant l'enregistrement. Rien n'a été modifié : réessayez.",
 
   // LE VOLET (`components/ui/volet.tsx`, 9EC-TP-UX3-E-ABSENCES) — un lien de
   // fermeture, partagé par tout volet futur, jamais composé par écran.
@@ -4954,6 +4971,11 @@ export const fr = {
     "Cette famille de matériel n'est pas lisible sous la société active.",
   "prestations.refus.introuvable":
     "Cette prestation n'est pas lisible sous la société active.",
+  // MÊME TEXTE QUE `intervention.refus.erreur_serveur` (9LA1-REFERENCE-
+  // ERREUR-ROUTES-PARAMETRES, D291) — le filet partagé de `/api/parametres/
+  // prestations/**` (`app/api/parametres/prestations/filet.ts`).
+  "prestations.refus.erreur_serveur":
+    "Une erreur est survenue pendant l'enregistrement. Rien n'a été modifié : réessayez.",
 
   // ── LA PAGE QUI DONNE UNE PORTE AUX ÉCRANS DE PARAMÉTRAGE (R3-05) ────────
   //
@@ -5071,6 +5093,11 @@ export const fr = {
     "La majoration doit être un pourcentage entre 0 et 200, avec au plus deux décimales.",
   "majoration_hors_ouverture.refus.droit":
     "Votre rôle ne permet pas cette action.",
+  // MÊME TEXTE QUE `intervention.refus.erreur_serveur` (9LA1-REFERENCE-
+  // ERREUR-ROUTES-PARAMETRES, D291) — le filet partagé des six routes de
+  // `/api/parametres/societe/**` (`app/api/parametres/societe/filet.ts`).
+  "societe.refus.erreur_serveur":
+    "Une erreur est survenue pendant l'enregistrement. Rien n'a été modifié : réessayez.",
   // LES MENTIONS LÉGALES DEVIENNENT MODIFIABLES (9I7A-MENTIONS-LEGALES-
   // MODIFIABLES) — à côté de la ligne « Mentions légales » de la carte
   // « Identité », même modèle que le logo (9EZ-LOGO-SOCIETE-1).
@@ -5190,6 +5217,11 @@ export const fr = {
   "materiel.refus.famille_hors_societe":
     "Cette famille n\u2019existe pas dans cette société.",
   "materiel.refus.introuvable": "Cette ligne est introuvable.",
+  // MÊME TEXTE QUE `intervention.refus.erreur_serveur` (9LA1-REFERENCE-
+  // ERREUR-ROUTES-PARAMETRES, D291) — le filet partagé de `/api/parametres/
+  // materiel/**` (`app/api/parametres/materiel/filet.ts`).
+  "materiel.refus.erreur_serveur":
+    "Une erreur est survenue pendant l'enregistrement. Rien n'a été modifié : réessayez.",
   // 9I95-REFONTE-PARAMETRES-MATERIEL — onglets, recherche et filtre d'état,
   // ajoutés à l'écran existant ; aucune des clés ci-dessus ne change de sens.
   "materiel.modifier": "Modifier",
@@ -5251,6 +5283,11 @@ export const fr = {
   "prets.refus.introuvable": "Cet appareil est introuvable.",
   "prets.refus.statut_verrouille":
     "Cet appareil est prêté : seul son retour change son état.",
+  // MÊME TEXTE QUE `intervention.refus.erreur_serveur` (9LA1-REFERENCE-
+  // ERREUR-ROUTES-PARAMETRES, D291) — le filet partagé de `/api/parametres/
+  // prets/**` (`app/api/parametres/prets/filet.ts`).
+  "prets.refus.erreur_serveur":
+    "Une erreur est survenue pendant l'enregistrement. Rien n'a été modifié : réessayez.",
 
   // ── LE PRÊT SUR LA FICHE INTERVENTION ────────────────────────────────────
   "intervention.pret.titre": "Prêt d’appareil",
@@ -5392,6 +5429,11 @@ export const fr = {
   "checklist.parametrage.rattachement_suggere_aucun": "Aucun (générique)",
   "checklist.parametrage.refus.gabarit_inconnu":
     "Ce gabarit de départ n'existe pas.",
+  // MÊME TEXTE QUE `intervention.refus.erreur_serveur` (9LA1-REFERENCE-
+  // ERREUR-ROUTES-PARAMETRES, D291) — le filet partagé de `/api/parametres/
+  // checklists/**` (`app/api/parametres/checklists/filet.ts`).
+  "checklist.parametrage.refus.erreur_serveur":
+    "Une erreur est survenue pendant l'enregistrement. Rien n'a été modifié : réessayez.",
 
   // ── L'ÉDITEUR DE VERSION (9K19-CHECKLIST-PARAMETRAGE, CK3) ───────────────
   "checklist.parametrage.version_titre": "Publier une version",
@@ -5585,6 +5627,11 @@ export const fr = {
     "Déplacement par avion — estimation impossible, à saisir par intervention.",
   "trajets.refus":
     "Un temps de trajet se règle en minutes entières, entre 1 et 1440, et seulement sur une zone qui admet une estimation.",
+  // MÊME TEXTE QUE `intervention.refus.erreur_serveur` (9LA1-REFERENCE-
+  // ERREUR-ROUTES-PARAMETRES, D291) — le filet de `/api/parametres/
+  // trajet-zone` (`app/api/parametres/trajet-zone/filet.ts`).
+  "trajets.refus.erreur_serveur":
+    "Une erreur est survenue pendant l'enregistrement. Rien n'a été modifié : réessayez.",
   // Ce que cet écran affirme et ce qu'il n'affirme pas — écrit à l'écran plutôt
   // que dans le code, parce que c'est celui qui règle qui doit le lire.
   "trajets.explication_cascade":
@@ -6795,6 +6842,12 @@ export const fr = {
     "Ce lieu d'intervention n'appartient pas à la société active.",
   "habilitations.refus.deja_exigee":
     "Cette habilitation est déjà exigée par ce lieu d'intervention.",
+  // MÊME TEXTE QUE `intervention.refus.erreur_serveur` (9LA1-REFERENCE-
+  // ERREUR-ROUTES-PARAMETRES, D291) — le filet partagé de `/api/
+  // habilitations/**` (`app/api/habilitations/filet.ts`), hors attributions
+  // (qui réutilisent `equipe.refus.erreur_serveur`, même écran).
+  "habilitations.refus.erreur_serveur":
+    "Une erreur est survenue pendant l'enregistrement. Rien n'a été modifié : réessayez.",
 
   // Depuis la fiche d'un technicien (`/parametres/equipe`).
   "habilitations.technicien.titre": "Habilitations",
@@ -7492,6 +7545,13 @@ export const fr = {
   // société active.
   "equipe.acces.refus.autre_societe":
     "Ce compte appartient aussi à une autre société : le nouveau lien ne peut pas être copié.",
+  // MÊME TEXTE QUE `intervention.refus.erreur_serveur` (9LA1-REFERENCE-
+  // ERREUR-ROUTES-PARAMETRES, D291) — les deux routes « copier un lien
+  // d'accès » du technicien (`avecFiletLienCopie`,
+  // `app/api/equipe/filet.ts`) ; préfixe lu par `BoutonCopierLien`
+  // (`prefixeMotifRefus="equipe.acces.refus."`, son défaut).
+  "equipe.acces.refus.erreur_serveur":
+    "Une erreur est survenue pendant l'enregistrement. Rien n'a été modifié : réessayez.",
 
   // ── FIXTURES DE L'ÉPREUVE DE BOUT EN BOUT (tests/e2e/acces-technicien.spec.ts)
   //
@@ -7890,6 +7950,16 @@ export const fr = {
   // `equipe.bureau.acces.refus.autre_societe`, pour ce geste-ci.
   "equipe.bureau.refus.autre_societe_second_facteur":
     "Ce compte appartient aussi à une autre société : son second facteur ne peut pas être réinitialisé ici.",
+  // MÊME TEXTE QUE `intervention.refus.erreur_serveur` (9LA1-REFERENCE-
+  // ERREUR-ROUTES-PARAMETRES, D291) — le filet partagé de `/api/equipe/
+  // bureau/**` (`app/api/equipe/filet.ts`), onglet bureau.
+  "equipe.bureau.refus.erreur_serveur":
+    "Une erreur est survenue pendant l'enregistrement. Rien n'a été modifié : réessayez.",
+  // MÊME RAISON QUE CI-DESSUS, pour les deux routes « copier un lien
+  // d'accès » du compte de bureau (`avecFiletLienCopie`) — préfixe lu par
+  // `BoutonCopierLien` (`prefixeMotifRefus="equipe.bureau.acces.refus."`).
+  "equipe.bureau.acces.refus.erreur_serveur":
+    "Une erreur est survenue pendant l'enregistrement. Rien n'a été modifié : réessayez.",
 
   // ── RETIRER L'ACCÈS D'UN COMPTE INTERNE (9L03C, décision d'Alexis du
   // 10/11/2026 puis du 13/11/2026) — une seule famille de clés pour les deux
@@ -8328,6 +8398,11 @@ export const fr = {
   "notifications.non_lues_suffixe_une": " notification non lue",
   "notifications.non_lues_suffixe": " notifications non lues",
   "notifications.recue_prefixe": "Reçue le",
+  // MÊME TEXTE QUE `intervention.refus.erreur_serveur` (9LA1-REFERENCE-
+  // ERREUR-ROUTES-PARAMETRES, D291) — le filet de `/api/notifications/
+  // marquer-lue` (`app/api/notifications/filet.ts`).
+  "notifications.refus.erreur_serveur":
+    "Une erreur est survenue pendant l'enregistrement. Rien n'a été modifié : réessayez.",
   // Le libellé de CHAQUE valeur de `EvenementNotification`
   // (`prisma/schema.prisma`) — une ligne par membre de l'énumération, jamais
   // un texte composé depuis son nom technique (L0-11).

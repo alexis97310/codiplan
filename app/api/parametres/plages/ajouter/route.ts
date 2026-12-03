@@ -5,6 +5,7 @@ import { avecContexteApplicatif } from "@/lib/db/client";
 
 import { champ } from "../../../interventions/actions";
 import { bornes, motifDe, versLeCalendrier, versLesAgences } from "../actions";
+import { avecFiletAgences } from "../../agences/filet";
 
 /**
  * OUVRIR UN JOUR, OU LUI AJOUTER UNE SECONDE PLAGE (R3-13, I7).
@@ -18,7 +19,9 @@ import { bornes, motifDe, versLeCalendrier, versLesAgences } from "../actions";
  * critère.
  */
 export async function POST(requete: Request): Promise<Response> {
-  return dansUnEchangeAuth(() => traiter(requete));
+  return dansUnEchangeAuth(() =>
+    avecFiletAgences("plages/ajouter", null, () => traiter(requete)),
+  );
 }
 
 async function traiter(requete: Request): Promise<Response> {

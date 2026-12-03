@@ -3,6 +3,7 @@ import { dansUnEchangeAuth } from "@/lib/auth/echange";
 import { exigerCapacite, motifDuRefus } from "@/lib/auth/porte";
 
 import { versLEquipeBureau } from "../../saisie-recue";
+import { avecFiletEquipe } from "../../../filet";
 
 /**
  * ENVOYER UN NOUVEAU LIEN D'ACCÈS À UN COMPTE DE BUREAU DONT L'ACCÈS EST
@@ -15,15 +16,23 @@ export async function POST(
   _requete: Request,
   { params }: { params: Promise<{ id: string }> },
 ): Promise<Response> {
-  return dansUnEchangeAuth(() => traiter(params));
+  const { id } = await params;
+  return dansUnEchangeAuth(() =>
+    avecFiletEquipe(
+      "bureau/[id]/nouveau-lien",
+      id,
+      "/parametres/equipe?onglet=bureau",
+      "equipe.bureau.refus.erreur_serveur",
+      () => traiter(id),
+    ),
+  );
 }
 
-async function traiter(params: Promise<{ id: string }>): Promise<Response> {
+async function traiter(id: string): Promise<Response> {
   const contexte = await exigerCapacite("administrer_utilisateurs");
   if (contexte === null) {
     return versLEquipeBureau(await motifDuRefus());
   }
-  const { id } = await params;
   const resultat = await envoyerNouveauLienDAccesBureau(contexte, id);
   if (!resultat.accepte) {
     return versLEquipeBureau(

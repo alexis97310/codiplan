@@ -3,6 +3,7 @@ import { exigerCapacite, motifDuRefus } from "@/lib/auth/porte";
 import { renouvelerAttribution } from "@/lib/habilitations/depot";
 
 import { renouvellementRecu, versLEquipe } from "../../../saisie-recue";
+import { avecFiletHabilitations } from "../../../filet";
 
 /**
  * RENOUVELER UNE ATTRIBUTION EXPIRÉE (9EY-EQUIPE-ALERTE-TOUT-ENVOYER,
@@ -15,13 +16,19 @@ export async function POST(
   requete: Request,
   { params }: { params: Promise<{ id: string }> },
 ): Promise<Response> {
-  return dansUnEchangeAuth(() => traiter(requete, params));
+  const { id } = await params;
+  return dansUnEchangeAuth(() =>
+    avecFiletHabilitations(
+      "attributions/[id]/renouveler",
+      id,
+      "/parametres/equipe",
+      "equipe.refus.erreur_serveur",
+      () => traiter(requete, id),
+    ),
+  );
 }
 
-async function traiter(
-  requete: Request,
-  params: Promise<{ id: string }>,
-): Promise<Response> {
+async function traiter(requete: Request, id: string): Promise<Response> {
   const contexte = await exigerCapacite("administrer_utilisateurs");
   if (contexte === null) {
     return versLEquipe(await motifDuRefus());
@@ -30,7 +37,6 @@ async function traiter(
   if (saisie === null) {
     return versLEquipe("habilitations.refus.saisie");
   }
-  const { id } = await params;
   const resultat = await renouvelerAttribution(contexte, id, saisie);
   return versLEquipe(
     resultat.accepte ? undefined : `habilitations.refus.${resultat.motif}`,

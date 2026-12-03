@@ -7,6 +7,7 @@ import {
 } from "@/lib/sites/trajet-zone";
 
 import { champ } from "../../interventions/actions";
+import { avecFiletTrajetZone } from "./filet";
 
 /**
  * RÉGLER OU RETIRER UN TEMPS DE TRAJET PAR ZONE (R3-03, D107).
@@ -33,7 +34,9 @@ import { champ } from "../../interventions/actions";
  * informatif* (D50).
  */
 export async function POST(requete: Request): Promise<Response> {
-  return dansUnEchangeAuth(() => traiter(requete));
+  return dansUnEchangeAuth(() =>
+    avecFiletTrajetZone(() => traiter(requete)),
+  );
 }
 
 async function traiter(requete: Request): Promise<Response> {

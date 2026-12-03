@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 
 import { Page } from "@/components/mise-en-page/page";
 import { Badge } from "@/components/ui/badge";
+import { BandeauMotif } from "@/components/ui/bandeau-motif";
 import { Button } from "@/components/ui/button";
 import { Carte } from "@/components/ui/carte";
 import { EtatVide } from "@/components/ui/etat-vide";
@@ -12,11 +13,12 @@ import { obtenirSession } from "@/lib/auth/session";
 import { type Fuseau } from "@/lib/calendar/fuseau";
 import { lireFuseau } from "@/lib/calendar/fuseau-saisie";
 import { avecContexteApplicatif } from "@/lib/db/client";
-import { t } from "@/lib/i18n/fr";
+import { estCleTraduction, t } from "@/lib/i18n/fr";
 import {
   listerNotifications,
   type NotificationEnListe,
 } from "@/lib/notifications/depot";
+import { estReferenceErreur } from "@/lib/reference-erreur";
 
 import { dateNotification, libelleEvenement } from "./presentation";
 
@@ -36,7 +38,11 @@ export const metadata: Metadata = { title: t("notifications.titre") };
  * mais l'URL elle-même reste ouverte à toute session active, comme
  * `/demandes`.
  */
-export default async function PageNotifications() {
+export default async function PageNotifications({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const session = await obtenirSession(await headers());
   if (session === null) {
     redirect("/connexion");
@@ -44,6 +50,17 @@ export default async function PageNotifications() {
   if (session.contexte.societeId === null) {
     redirect("/arrivee");
   }
+
+  const params = await searchParams;
+  const motif = params.motif;
+  // VALIDÉE AVANT D'ÊTRE AFFICHÉE (L1-02f), même garde que `motif` ci-dessus
+  // (9LA1-REFERENCE-ERREUR-ROUTES-PARAMETRES, D291) — la SEULE source de
+  // `motif` sur cet écran aujourd'hui est le filet de `marquer-lue`.
+  const referenceBrute = params.reference;
+  const reference =
+    typeof referenceBrute === "string" && estReferenceErreur(referenceBrute)
+      ? referenceBrute
+      : undefined;
 
   const [notifications, societe] = await Promise.all([
     listerNotifications(session.contexte),
@@ -62,6 +79,12 @@ export default async function PageNotifications() {
       titre={t("notifications.titre")}
       sousTitre={t("notifications.sous_titre")}
     >
+      {typeof motif === "string" && estCleTraduction(motif) ? (
+        <BandeauMotif motif={motif} reference={reference}>
+          {t(motif)}
+        </BandeauMotif>
+      ) : null}
+
       <p className="text-13 font-bold" role="status">
         {nonLues === 0
           ? t("notifications.toutes_lues")

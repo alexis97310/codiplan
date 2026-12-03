@@ -24,6 +24,7 @@ import {
   type LignePrestation,
 } from "@/lib/prestations/depot";
 import { estCleTraduction, t } from "@/lib/i18n/fr";
+import { estReferenceErreur } from "@/lib/reference-erreur";
 
 export const metadata: Metadata = { title: t("prestations.titre") };
 
@@ -108,7 +109,15 @@ export default async function PagePrestations({
     session.contexte.role !== null &&
     peutPleinement(session.contexte.role, "parametrer_societe");
 
-  const motif = (await searchParams).motif;
+  const params = await searchParams;
+  const motif = params.motif;
+  // VALIDÉE AVANT D'ÊTRE AFFICHÉE (L1-02f), même garde que `motif` ci-dessus
+  // (9LA1-REFERENCE-ERREUR-ROUTES-PARAMETRES, D291).
+  const referenceBrute = params.reference;
+  const reference =
+    typeof referenceBrute === "string" && estReferenceErreur(referenceBrute)
+      ? referenceBrute
+      : undefined;
 
   const prestations = await listerLesPrestations(session.contexte);
   const familles = await famillesVisables(session.contexte);
@@ -131,6 +140,9 @@ export default async function PagePrestations({
           className="border-app-rouge-bord bg-app-rouge-fond text-app-rouge-encre rounded-md border px-3.5 py-2.5 text-13 font-bold"
         >
           {t(motif)}
+          {reference === undefined
+            ? null
+            : ` ${t("erreur.reference")} ${reference}`}
         </p>
       ) : null}
 

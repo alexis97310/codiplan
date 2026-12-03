@@ -13,6 +13,7 @@ import { exigerCapacite, motifDuRefus } from "@/lib/auth/porte";
 import { listerLesTechniciens } from "@/lib/techniciens/depot";
 
 import { versLEquipe } from "@/app/api/techniciens/saisie-recue";
+import { avecFiletEquipe } from "@/app/api/equipe/filet";
 
 /**
  * « TOUT ENVOYER » — envoie (ou réémet) le lien d'accès de CHAQUE personne
@@ -34,7 +35,15 @@ import { versLEquipe } from "@/app/api/techniciens/saisie-recue";
  * création d'un technicien dont l'envoi échoue (solde 174).
  */
 export async function POST(requete: Request): Promise<Response> {
-  return dansUnEchangeAuth(() => traiter(requete));
+  return dansUnEchangeAuth(() =>
+    avecFiletEquipe(
+      "envoyer-acces/tous",
+      null,
+      "/parametres/equipe",
+      "equipe.refus.erreur_serveur",
+      () => traiter(requete),
+    ),
+  );
 }
 
 async function traiter(requete: Request): Promise<Response> {

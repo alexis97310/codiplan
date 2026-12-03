@@ -4,6 +4,7 @@ import { creerExigence } from "@/lib/habilitations/depot";
 
 import { champ } from "../../../interventions/actions";
 import { exigenceRecue, versLeSite } from "../../saisie-recue";
+import { avecFiletHabilitations } from "../../filet";
 
 /**
  * DÉCLARER UNE EXIGENCE SUR UN SITE (ÉQUIPE-2).
@@ -13,12 +14,12 @@ import { exigenceRecue, versLeSite } from "../../saisie-recue";
  * l'utilisateur — et sert aussi de cible de retour : même une saisie invalide
  * doit revenir sur LA FICHE, pas sur une page blanche ni sur la liste des
  * sites.
+ *
+ * Le filet (9LA1-REFERENCE-ERREUR-ROUTES-PARAMETRES, D291) n'entoure QUE la
+ * suite, une fois `site_id` connu — SANS lui, aucune destination sûre
+ * n'existe, exactement le cas que la réponse brute ci-dessous couvre déjà.
  */
 export async function POST(requete: Request): Promise<Response> {
-  return dansUnEchangeAuth(() => traiter(requete));
-}
-
-async function traiter(requete: Request): Promise<Response> {
   const formulaire = await requete.formData();
   const siteId = champ(formulaire, "site_id");
   if (siteId === null) {
@@ -30,6 +31,21 @@ async function traiter(requete: Request): Promise<Response> {
       headers: { Location: "/sites?motif=habilitations.refus.saisie" },
     });
   }
+  return dansUnEchangeAuth(() =>
+    avecFiletHabilitations(
+      "exigences/creer",
+      siteId,
+      `/sites/${siteId}`,
+      "habilitations.refus.erreur_serveur",
+      () => traiter(formulaire, siteId),
+    ),
+  );
+}
+
+async function traiter(
+  formulaire: FormData,
+  siteId: string,
+): Promise<Response> {
   const contexte = await exigerCapacite("gerer_client_site");
   if (contexte === null) {
     return versLeSite(siteId, await motifDuRefus());
