@@ -279,6 +279,7 @@ pnpm verify:full      # verify + feries:horizon + audit:partitions + test:fuseau
    Le gardien lit tout le dépôt et **déduit** ce qui est concerné — trois marques : le fichier contient du JSX, il exporte les `metadata` de Next.js, il interroge l'écran. Aucune liste de répertoires à compléter, donc aucune liste à oublier.
 6. Les nouvelles requêtes portent le filtre société.
 7. Le message de commit décrit le *pourquoi*.
+8. **Toute route d'écriture de `app/api/` passe par un filet D291** — une exception imprévue ramène à l'écran avec une référence, jamais une page d'erreur brute. Un gardien déduit la population du dépôt (toute route qui exporte `POST`/`PUT`/`PATCH`/`DELETE`) et confronte chaque route à un appel RÉSOLU vers un filet reconnu (import + appel, jamais une recherche de texte) — sauf une liste d'exemptions explicite et commentée, gardée dans les deux sens (`scripts/lib/routes-sous-filet.ts`, `tests/unit/gardiens/routes-ecriture-sous-filet.test.ts`, 9LA4).
 
 **Interdit absolu :** modifier, désactiver ou assouplir un test pour faire passer la vérification. Si un test échoue, c'est le code qui est faux — ou le test révèle une ambiguïté, auquel cas il faut s'arrêter et le signaler.
 
