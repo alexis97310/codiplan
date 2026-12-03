@@ -23,7 +23,11 @@ function fabriquerClient(options: {
   readonly societe?: {
     readonly raison_sociale: string;
     readonly fuseau_horaire: string;
-    readonly devise: { code: string; decimales: number; symbole: string | null };
+    readonly devise: {
+      code: string;
+      decimales: number;
+      symbole: string | null;
+    };
   } | null;
   readonly tauxExistants?: number;
 }): { client: PrismaClient; cree: unknown[] } {

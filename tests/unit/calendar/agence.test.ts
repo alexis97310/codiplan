@@ -77,7 +77,10 @@ function txAgenceFactice(options: {
   } as unknown as Prisma.TransactionClient;
 }
 
-const FENETRE = { du: lireCleJour("2026-01-01"), au: lireCleJour("2026-12-31") };
+const FENETRE = {
+  du: lireCleJour("2026-01-01"),
+  au: lireCleJour("2026-12-31"),
+};
 
 describe("chargerCalendrierAgence — paramétrage absent, jamais un calendrier inventé (I7)", () => {
   it("rend null quand l'agence n'existe pas dans la société", async () => {
@@ -141,11 +144,18 @@ describe("chargerCalendrierAgence — le chemin ordinaire", () => {
       agence: {
         ...AGENCE_COMPLETE,
         ecarts: [
-          { date: new Date("2026-07-14T00:00:00.000Z"), travaille: true, motif: "Pont" },
+          {
+            date: new Date("2026-07-14T00:00:00.000Z"),
+            travaille: true,
+            motif: "Pont",
+          },
         ],
       },
       joursFeries: [
-        { date: new Date("2026-07-14T00:00:00.000Z"), libelle: "Fête nationale" },
+        {
+          date: new Date("2026-07-14T00:00:00.000Z"),
+          libelle: "Fête nationale",
+        },
       ],
     });
     const calendrier = await chargerCalendrierAgence(tx, {
@@ -242,7 +252,10 @@ describe("chargerCalendrierAgence — le CACHE, posé pour la durée d'un seul c
       {
         societeId: "s0",
         agenceId: "a0",
-        fenetre: { du: lireCleJour("2027-01-01"), au: lireCleJour("2027-12-31") },
+        fenetre: {
+          du: lireCleJour("2027-01-01"),
+          au: lireCleJour("2027-12-31"),
+        },
       },
       cache,
     );
@@ -277,7 +290,10 @@ describe("territoiresConnus — un référentiel partagé, jamais filtré par so
   it("rend les territoires distincts, triés", async () => {
     const tx = {
       jourFerie: {
-        findMany: async (argument: { distinct?: unknown; orderBy?: unknown }) => {
+        findMany: async (argument: {
+          distinct?: unknown;
+          orderBy?: unknown;
+        }) => {
           expect(argument.distinct).toEqual(["territoire"]);
           return [{ territoire: "FR" }, { territoire: "NC" }];
         },

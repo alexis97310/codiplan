@@ -96,7 +96,9 @@ describe("resoudreParJeton — la borne de taille, jamais un contrôle de forme"
 describe("resoudreParJeton — un seul refus pour deux causes (D35, D50)", () => {
   it("jeton inconnu : rend null", async () => {
     const { client } = fabriquerClient([]);
-    expect(await resoudreParJeton(CONTEXTE, "JETON-INCONNU", client)).toBeNull();
+    expect(
+      await resoudreParJeton(CONTEXTE, "JETON-INCONNU", client),
+    ).toBeNull();
   });
 
   it("machine résolue : rend la fiche minimale, rien de plus", async () => {

@@ -38,7 +38,9 @@ function txFactice(options: {
 describe("tauxEnVigueur — aucun taux posé", () => {
   it("rend null plutôt que de facturer à zéro", async () => {
     const tx = txFactice({ ligne: null });
-    expect(await tauxEnVigueur(tx, new Date("2026-06-01T00:00:00Z"))).toBeNull();
+    expect(
+      await tauxEnVigueur(tx, new Date("2026-06-01T00:00:00Z")),
+    ).toBeNull();
   });
 });
 

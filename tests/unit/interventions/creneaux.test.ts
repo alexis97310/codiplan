@@ -30,7 +30,10 @@ function instantLocal(
   heures: number,
   minutes = 0,
 ): Date {
-  return versInstant({ ...jour, heures, minutes, secondes: 0 }, calendrier.fuseau);
+  return versInstant(
+    { ...jour, heures, minutes, secondes: 0 },
+    calendrier.fuseau,
+  );
 }
 
 /** Bien avant toute plage ouverte — ne filtre jamais rien par le passé. */
