@@ -57,7 +57,22 @@ export function EtatIntrouvable({
  * `reference` (9L97-ERREURS-SERVEUR-REFERENCE) — posée par l'appelant
  * (`error.tsx` de chaque espace), déjà la même chaîne que celle écrite au
  * journal : rien à valider ici, ce n'est pas une donnée venue de l'URL.
+ *
+ * LE MESSAGE EST UN SEUL PARAGRAPHE, FOCALISÉ À SON MONTAGE
+ * (9LA6-ACCESSIBILITE-ETATS-ERREUR, même `focaliser` que `BandeauMotif` —
+ * voir sa note : `autoFocus` ne pose pas `.focus()` sur un `<p>`). Cette
+ * carte REMPLACE tout un segment — aucun formulaire ne concurrence son
+ * focus, à la différence de `BandeauMotif`, et il n'existe AUCUN cas où
+ * `EtatErreur` s'affiche sans référence : le focus n'a donc pas à être
+ * conditionné ici. Description et référence sont fondues dans le MÊME `<p>`
+ * (comme `BandeauMotif` le fait déjà) pour qu'un lecteur d'écran qui lit
+ * l'élément focalisé lise les deux d'un seul tenant plutôt que de s'arrêter
+ * au premier.
  */
+function focaliser(noeud: HTMLElement | null): void {
+  noeud?.focus();
+}
+
 export function EtatErreur({
   reset,
   hrefAccueil,
@@ -73,11 +88,14 @@ export function EtatErreur({
     <div className="flex min-h-dvh items-center justify-center px-5 py-16">
       <Carte titre={t("etat.erreur.titre")} className="w-full max-w-md">
         <div className="flex flex-col items-center gap-4 px-4 py-8 text-center">
-          <p className="text-app-encre-faible text-[13px] font-bold">
-            {t("etat.erreur.description")}
-          </p>
-          <p className="text-app-encre-faible text-[13px] font-bold">
-            {t("erreur.reference")} {reference}
+          <p
+            ref={focaliser}
+            role="status"
+            tabIndex={-1}
+            className="text-app-encre-faible text-[13px] font-bold"
+          >
+            {t("etat.erreur.description")} {t("erreur.reference")}{" "}
+            {reference}
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3">
             <ActionPrimaire type="button" onClick={reset}>

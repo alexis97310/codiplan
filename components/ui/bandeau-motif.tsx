@@ -51,7 +51,30 @@ export function tonDuMotifDeFiche(cle: string): TonMessage {
  * `reference` (9L97-ERREURS-SERVEUR-REFERENCE) — posée par un appelant qui a
  * déjà validé la chaîne venue de l'URL (`estReferenceErreur`) : ce composant
  * ne refiltre pas, il affiche ce qu'on lui donne, comme `motif` lui-même.
+ *
+ * LE FOCUS, SEULEMENT QUAND `reference` EST POSÉE (9LA6-ACCESSIBILITE-ETATS-ERREUR).
+ * Ce bandeau rend un message qui existe déjà au premier rendu de l'écran
+ * (après la redirection qui suit l'envoi d'un formulaire) : `role="status"`
+ * seul ne suffit pas, un lecteur d'écran n'annonce de façon fiable qu'une
+ * MUTATION d'une région déjà présente, pas un nœud entier inséré avec le
+ * reste de la page. Le focus est la technique qui marche dans les deux cas —
+ * `autoFocus` ne suffit pas non plus : React ne pose `.focus()` à son compte
+ * que sur les éléments de formulaire (`input`/`select`/`textarea`/`button`),
+ * jamais sur un `<p>` (mesuré, jsdom ET lecture du moteur React) ; `focaliser`
+ * (callback ref STABLE, posée en dehors du rendu — un callback ref recréé à
+ * chaque rendu serait détaché puis rattaché à CHAQUE rendu du parent, qui
+ * voler le focus hors de ce premier montage). Restreint à
+ * `reference !== undefined` — c'est-à-dire aux seuls refus D291 (une
+ * exception serveur captée par un filet) — pour ne jamais concurrencer le
+ * focus déjà posé sur UN CHAMP en cause par un refus de validation
+ * (GR17-M14, `champ-fautif.spec.ts` ;
+ * `numero_serie_pris`/`reference_interne_prise` de `FormulaireMachine`) :
+ * ces refus-là ne portent jamais de référence.
  */
+function focaliser(noeud: HTMLElement | null): void {
+  noeud?.focus();
+}
+
 export function BandeauMotif({
   motif,
   reference,
@@ -60,8 +83,10 @@ export function BandeauMotif({
   const classes = CLASSES_TON[tonDuMotifDeFiche(motif)];
   return (
     <p
+      ref={reference === undefined ? undefined : focaliser}
       role="status"
       data-motif={motif}
+      tabIndex={reference === undefined ? undefined : -1}
       className={`${classes} rounded-md border px-3.5 py-2.5 text-13 font-bold`}
     >
       {children}

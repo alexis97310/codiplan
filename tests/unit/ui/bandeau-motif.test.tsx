@@ -97,4 +97,30 @@ describe("BandeauMotif — reference", () => {
       ),
     );
   });
+
+  /**
+   * 9LA6-ACCESSIBILITE-ETATS-ERREUR — SEULE une référence pose le focus :
+   * un refus de validation (jamais de référence) laisse le focus où il est
+   * déjà, posé sur le champ en cause par ailleurs (GR17-M14).
+   */
+  it("avec reference, le bandeau se focalise à son montage", () => {
+    render(
+      <BandeauMotif
+        motif="intervention.refus.erreur_serveur"
+        reference="AB2345"
+      >
+        {fr["intervention.refus.erreur_serveur"]}
+      </BandeauMotif>,
+    );
+    expect(screen.getByRole("status")).toHaveFocus();
+  });
+
+  it("sans reference, le bandeau ne vole pas le focus", () => {
+    render(
+      <BandeauMotif motif="intervention.refus.erreur_serveur">
+        {fr["intervention.refus.erreur_serveur"]}
+      </BandeauMotif>,
+    );
+    expect(screen.getByRole("status")).not.toHaveFocus();
+  });
 });
