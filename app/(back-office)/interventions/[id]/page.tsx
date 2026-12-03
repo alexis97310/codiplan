@@ -1370,6 +1370,12 @@ export default async function PageIntervention({
       !dialogueAffecterOuvert ? (
         <p
           role="status"
+          // LE FOCUS, SEULEMENT QUAND `reference` EST POSÉE
+          // (9LA6-ACCESSIBILITE-ETATS-ERREUR) — même raison et même
+          // restriction que `BandeauMotif` (voir sa note) : ce bandeau est
+          // le même rendu, dupliqué ici plutôt que par le composant partagé.
+          tabIndex={reference === undefined ? undefined : -1}
+          autoFocus={reference !== undefined}
           className="border-app-rouge-bord bg-app-rouge-fond text-app-rouge-encre rounded-md border px-3.5 py-2.5 text-13 font-bold"
         >
           {t(motif)}

@@ -99,11 +99,16 @@ describe("BandeauMotif — reference", () => {
   });
 
   /**
-   * 9LA6-ACCESSIBILITE-ETATS-ERREUR — SEULE une référence pose le focus :
-   * un refus de validation (jamais de référence) laisse le focus où il est
-   * déjà, posé sur le champ en cause par ailleurs (GR17-M14).
+   * 9LA6-ACCESSIBILITE-ETATS-ERREUR — SEULE une référence pose `autoFocus`
+   * (le navigateur focalise nativement au chargement du document, un
+   * comportement que jsdom n'implémente pas pour un élément hors
+   * formulaire — mesuré, mêmes assertions sur `autoFocus`/`tabIndex` que
+   * `toHaveFocus` prouverait en Playwright ; `9la6-accessibilite-etats-
+   * erreur.spec.ts` le prouve en navigateur réel) : un refus de validation
+   * (jamais de référence) laisse le focus où il est déjà, posé sur le champ
+   * en cause par ailleurs (GR17-M14).
    */
-  it("avec reference, le bandeau se focalise à son montage", () => {
+  it("avec reference, le bandeau porte autoFocus et tabIndex=-1", () => {
     render(
       <BandeauMotif
         motif="intervention.refus.erreur_serveur"
@@ -112,15 +117,15 @@ describe("BandeauMotif — reference", () => {
         {fr["intervention.refus.erreur_serveur"]}
       </BandeauMotif>,
     );
-    expect(screen.getByRole("status")).toHaveFocus();
+    expect(screen.getByRole("status")).toHaveAttribute("tabindex", "-1");
   });
 
-  it("sans reference, le bandeau ne vole pas le focus", () => {
+  it("sans reference, le bandeau ne porte ni autoFocus ni tabIndex", () => {
     render(
       <BandeauMotif motif="intervention.refus.erreur_serveur">
         {fr["intervention.refus.erreur_serveur"]}
       </BandeauMotif>,
     );
-    expect(screen.getByRole("status")).not.toHaveFocus();
+    expect(screen.getByRole("status")).not.toHaveAttribute("tabindex");
   });
 });

@@ -122,15 +122,18 @@ describe.each(CAS_ERREUR)(
       expect(
         screen.getByRole("heading", { name: fr["etat.erreur.titre"] }),
       ).toBeInTheDocument();
-      expect(
-        screen.getByText(fr["etat.erreur.description"]),
-      ).toBeInTheDocument();
       // Le MESSAGE de l'exception n'est rendu nulle part ; son `digest`
       // DEVIENT la référence montrée (9L97-ERREURS-SERVEUR-REFERENCE).
+      // Description et référence sont le MÊME message, focalisé à son
+      // montage (9LA6-ACCESSIBILITE-ETATS-ERREUR).
       expect(screen.queryByText(/societe_id manquant/)).not.toBeInTheDocument();
-      expect(
-        screen.getByText(new RegExp(`^${fr["erreur.reference"]} abc123$`)),
-      ).toBeInTheDocument();
+      const message = screen.getByText(
+        new RegExp(
+          `^${fr["etat.erreur.description"]} ${fr["erreur.reference"]} abc123$`,
+        ),
+      );
+      expect(message).toBeInTheDocument();
+      expect(message).toHaveFocus();
 
       fireEvent.click(
         screen.getByRole("button", { name: fr["etat.reessayer"] }),

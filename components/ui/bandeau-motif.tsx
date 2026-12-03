@@ -57,24 +57,19 @@ export function tonDuMotifDeFiche(cle: string): TonMessage {
  * (après la redirection qui suit l'envoi d'un formulaire) : `role="status"`
  * seul ne suffit pas, un lecteur d'écran n'annonce de façon fiable qu'une
  * MUTATION d'une région déjà présente, pas un nœud entier inséré avec le
- * reste de la page. Le focus est la technique qui marche dans les deux cas —
- * `autoFocus` ne suffit pas non plus : React ne pose `.focus()` à son compte
- * que sur les éléments de formulaire (`input`/`select`/`textarea`/`button`),
- * jamais sur un `<p>` (mesuré, jsdom ET lecture du moteur React) ; `focaliser`
- * (callback ref STABLE, posée en dehors du rendu — un callback ref recréé à
- * chaque rendu serait détaché puis rattaché à CHAQUE rendu du parent, qui
- * voler le focus hors de ce premier montage). Restreint à
- * `reference !== undefined` — c'est-à-dire aux seuls refus D291 (une
- * exception serveur captée par un filet) — pour ne jamais concurrencer le
- * focus déjà posé sur UN CHAMP en cause par un refus de validation
+ * reste de la page. **`autoFocus`, pas un `ref`** : `BandeauMotif` est rendu
+ * par des composants SERVEUR (chaque `page.tsx` qui l'appelle), et un `ref`
+ * — une fonction — ne traverse jamais la frontière RSC (mesuré : la fonction
+ * ne s'exécute jamais, silencieusement). `autoFocus` est un attribut HTML
+ * ordinaire, posé dans le balisage servi, que le NAVIGATEUR applique
+ * nativement au chargement du document — aucune exécution React requise.
+ * Restreint à `reference !== undefined` — c'est-à-dire aux seuls refus D291
+ * (une exception serveur captée par un filet) — pour ne jamais concurrencer
+ * le focus déjà posé sur UN CHAMP en cause par un refus de validation
  * (GR17-M14, `champ-fautif.spec.ts` ;
  * `numero_serie_pris`/`reference_interne_prise` de `FormulaireMachine`) :
  * ces refus-là ne portent jamais de référence.
  */
-function focaliser(noeud: HTMLElement | null): void {
-  noeud?.focus();
-}
-
 export function BandeauMotif({
   motif,
   reference,
@@ -83,10 +78,10 @@ export function BandeauMotif({
   const classes = CLASSES_TON[tonDuMotifDeFiche(motif)];
   return (
     <p
-      ref={reference === undefined ? undefined : focaliser}
       role="status"
       data-motif={motif}
       tabIndex={reference === undefined ? undefined : -1}
+      autoFocus={reference !== undefined}
       className={`${classes} rounded-md border px-3.5 py-2.5 text-13 font-bold`}
     >
       {children}

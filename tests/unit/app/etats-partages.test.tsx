@@ -63,16 +63,21 @@ describe("l'erreur (app/error.tsx)", () => {
     expect(
       screen.getByRole("heading", { name: fr["etat.erreur.titre"] }),
     ).toBeInTheDocument();
-    expect(screen.getByText(fr["etat.erreur.description"])).toBeInTheDocument();
     // Le MESSAGE de l'exception n'est RENDU NULLE PART : ce que `error` porte
     // est un canal de développeur, jamais l'écran (D50). Son `digest`, lui,
     // DEVIENT la référence montrée (9L97-ERREURS-SERVEUR-REFERENCE) — ce
     // n'est plus une trace technique mais un identifiant de corrélation,
     // volontairement visible pour retrouver l'incident dans Vercel.
+    // Description et référence sont désormais le MÊME message, focalisé à
+    // son montage (9LA6-ACCESSIBILITE-ETATS-ERREUR) — voir `etat-ecran.tsx`.
     expect(screen.queryByText(/societe_id manquant/)).not.toBeInTheDocument();
-    expect(
-      screen.getByText(new RegExp(`^${fr["erreur.reference"]} abc123$`)),
-    ).toBeInTheDocument();
+    const message = screen.getByText(
+      new RegExp(
+        `^${fr["etat.erreur.description"]} ${fr["erreur.reference"]} abc123$`,
+      ),
+    );
+    expect(message).toBeInTheDocument();
+    expect(message).toHaveFocus();
 
     fireEvent.click(screen.getByRole("button", { name: fr["etat.reessayer"] }));
     expect(reset).toHaveBeenCalledTimes(1);
