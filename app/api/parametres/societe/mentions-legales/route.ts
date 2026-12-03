@@ -15,9 +15,7 @@ import { avecFiletSociete } from "../filet";
  */
 export async function POST(requete: Request): Promise<Response> {
   return dansUnEchangeAuth(() =>
-    avecFiletSociete("mentions-legales", "/parametres", () =>
-      traiter(requete),
-    ),
+    avecFiletSociete("mentions-legales", "/parametres", () => traiter(requete)),
   );
 }
 

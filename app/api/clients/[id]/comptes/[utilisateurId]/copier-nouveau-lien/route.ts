@@ -25,16 +25,11 @@ export async function POST(
 ): Promise<Response> {
   const { id, utilisateurId } = await params;
   return dansUnEchangeAuth(() =>
-    avecFiletLienCopieClient(utilisateurId, () =>
-      traiter(id, utilisateurId),
-    ),
+    avecFiletLienCopieClient(utilisateurId, () => traiter(id, utilisateurId)),
   );
 }
 
-async function traiter(
-  id: string,
-  utilisateurId: string,
-): Promise<Response> {
+async function traiter(id: string, utilisateurId: string): Promise<Response> {
   const contexte = await exigerCapacite("administrer_utilisateurs");
   if (contexte === null) {
     return reponseLienCopie({ erreur: "acces_refuse" }, { status: 403 });

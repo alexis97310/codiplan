@@ -100,15 +100,7 @@ describe("gardien — chaque route d'habilitations appelle le filet attendu", ()
       "route.ts",
     ],
     ["app", "api", "habilitations", "exigences", "creer", "route.ts"],
-    [
-      "app",
-      "api",
-      "habilitations",
-      "exigences",
-      "[id]",
-      "retirer",
-      "route.ts",
-    ],
+    ["app", "api", "habilitations", "exigences", "[id]", "retirer", "route.ts"],
   ] as const;
 
   for (const chemin of CAS) {

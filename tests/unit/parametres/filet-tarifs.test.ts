@@ -9,7 +9,10 @@ import { estReferenceErreur } from "@/lib/reference-erreur";
 describe("avecFiletTarifs", () => {
   it("rend la réponse de l'action, inchangée, quand elle réussit", async () => {
     const reponse = new Response(null, { status: 303 });
-    const resultat = await avecFiletTarifs("regle-facturation", async () => reponse);
+    const resultat = await avecFiletTarifs(
+      "regle-facturation",
+      async () => reponse,
+    );
     expect(resultat).toBe(reponse);
   });
 

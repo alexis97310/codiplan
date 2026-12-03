@@ -34,9 +34,7 @@ import { avecFiletTrajetZone } from "./filet";
  * informatif* (D50).
  */
 export async function POST(requete: Request): Promise<Response> {
-  return dansUnEchangeAuth(() =>
-    avecFiletTrajetZone(() => traiter(requete)),
-  );
+  return dansUnEchangeAuth(() => avecFiletTrajetZone(() => traiter(requete)));
 }
 
 async function traiter(requete: Request): Promise<Response> {

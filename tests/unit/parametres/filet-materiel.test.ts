@@ -7,7 +7,10 @@ import { avecFiletMateriel } from "@/app/api/parametres/materiel/filet";
 import { estReferenceErreur } from "@/lib/reference-erreur";
 import type { Suite } from "@/lib/materiel/suite";
 
-const SUITE_DEFAUT: Suite = { onglet: "familles", filtres: { q: "", etat: "actifs" } };
+const SUITE_DEFAUT: Suite = {
+  onglet: "familles",
+  filtres: { q: "", etat: "actifs" },
+};
 
 describe("avecFiletMateriel", () => {
   it("rend la réponse de l'action, inchangée, quand elle réussit", async () => {
@@ -47,7 +50,9 @@ describe("avecFiletMateriel", () => {
       expect(url.searchParams.get("onglet")).toBe("modeles");
       expect(url.searchParams.get("q")).toBe("perceuse");
       expect(url.searchParams.get("etat")).toBe("tous");
-      expect(url.searchParams.get("motif")).toBe("materiel.refus.erreur_serveur");
+      expect(url.searchParams.get("motif")).toBe(
+        "materiel.refus.erreur_serveur",
+      );
       const reference = url.searchParams.get("reference");
       expect(estReferenceErreur(reference ?? "")).toBe(true);
       const [ligne] = espionErreur.mock.calls[0] as [string];
@@ -115,15 +120,7 @@ describe("gardien — chaque route de matériel appelle le filet attendu", () =>
       "activite",
       "route.ts",
     ],
-    [
-      "app",
-      "api",
-      "parametres",
-      "materiel",
-      "sous-types",
-      "creer",
-      "route.ts",
-    ],
+    ["app", "api", "parametres", "materiel", "sous-types", "creer", "route.ts"],
     [
       "app",
       "api",

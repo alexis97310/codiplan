@@ -9,7 +9,11 @@ import { estReferenceErreur } from "@/lib/reference-erreur";
 describe("avecFiletPrestations", () => {
   it("rend la réponse de l'action, inchangée, quand elle réussit", async () => {
     const reponse = new Response(null, { status: 303 });
-    const resultat = await avecFiletPrestations("creer", null, async () => reponse);
+    const resultat = await avecFiletPrestations(
+      "creer",
+      null,
+      async () => reponse,
+    );
     expect(resultat).toBe(reponse);
   });
 
@@ -60,24 +64,8 @@ describe("avecFiletPrestations", () => {
 describe("gardien — chaque route de prestations appelle le filet attendu", () => {
   const CAS = [
     ["app", "api", "parametres", "prestations", "creer", "route.ts"],
-    [
-      "app",
-      "api",
-      "parametres",
-      "prestations",
-      "[id]",
-      "modifier",
-      "route.ts",
-    ],
-    [
-      "app",
-      "api",
-      "parametres",
-      "prestations",
-      "[id]",
-      "activite",
-      "route.ts",
-    ],
+    ["app", "api", "parametres", "prestations", "[id]", "modifier", "route.ts"],
+    ["app", "api", "parametres", "prestations", "[id]", "activite", "route.ts"],
   ] as const;
 
   for (const chemin of CAS) {

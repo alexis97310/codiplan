@@ -46,7 +46,8 @@ export async function avecFiletGenerique(
       throw erreur;
     }
     const reference = genererReferenceErreur();
-    const journal = id === null ? `${domaine} ${route}` : `${domaine} ${route} (${id})`;
+    const journal =
+      id === null ? `${domaine} ${route}` : `${domaine} ${route} (${id})`;
     console.error(`[ref ${reference}] ${journal}`, erreur);
     return construireReponseErreur(reference);
   }

@@ -21,10 +21,8 @@ import { avecFiletSociete } from "../filet";
  */
 export async function POST(requete: Request): Promise<Response> {
   return dansUnEchangeAuth(() =>
-    avecFiletSociete(
-      "majoration-hors-ouverture",
-      "/parametres/societe",
-      () => traiter(requete),
+    avecFiletSociete("majoration-hors-ouverture", "/parametres/societe", () =>
+      traiter(requete),
     ),
   );
 }

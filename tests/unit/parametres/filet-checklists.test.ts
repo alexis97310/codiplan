@@ -9,7 +9,11 @@ import { estReferenceErreur } from "@/lib/reference-erreur";
 describe("avecFiletChecklists", () => {
   it("rend la réponse de l'action, inchangée, quand elle réussit", async () => {
     const reponse = new Response(null, { status: 303 });
-    const resultat = await avecFiletChecklists("creer", null, async () => reponse);
+    const resultat = await avecFiletChecklists(
+      "creer",
+      null,
+      async () => reponse,
+    );
     expect(resultat).toBe(reponse);
   });
 
@@ -61,15 +65,7 @@ describe("gardien — chaque route de checklists appelle le filet attendu", () =
   const CAS = [
     ["app", "api", "parametres", "checklists", "creer", "route.ts"],
     ["app", "api", "parametres", "checklists", "[id]", "activite", "route.ts"],
-    [
-      "app",
-      "api",
-      "parametres",
-      "checklists",
-      "[id]",
-      "dupliquer",
-      "route.ts",
-    ],
+    ["app", "api", "parametres", "checklists", "[id]", "dupliquer", "route.ts"],
     ["app", "api", "parametres", "checklists", "[id]", "publier", "route.ts"],
     ["app", "api", "parametres", "checklists", "gabarit", "route.ts"],
   ] as const;

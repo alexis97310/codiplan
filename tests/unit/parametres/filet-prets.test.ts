@@ -18,9 +18,13 @@ describe("avecFiletPrets", () => {
       // rien
     });
     try {
-      const resultat = await avecFiletPrets("[id]/statut", "APPAREIL-1", async () => {
-        throw new Error("base injoignable");
-      });
+      const resultat = await avecFiletPrets(
+        "[id]/statut",
+        "APPAREIL-1",
+        async () => {
+          throw new Error("base injoignable");
+        },
+      );
       expect(resultat.status).toBe(303);
       const url = new URL(
         resultat.headers.get("Location") as string,

@@ -67,7 +67,8 @@ describe("avecFiletGenerique", () => {
         "domaine",
         "route",
         "ID-123",
-        (reference) => new Response(null, { status: 303, statusText: reference }),
+        (reference) =>
+          new Response(null, { status: 303, statusText: reference }),
         async () => {
           throw new Error("base injoignable");
         },
@@ -101,7 +102,11 @@ describe("avecFiletGenerique", () => {
 
 describe("redirectionEnErreur", () => {
   it("pose motif et reference sur une destination sans paramètre existant", () => {
-    const reponse = redirectionEnErreur("/parametres/equipe", "cle.motif", "AB2345");
+    const reponse = redirectionEnErreur(
+      "/parametres/equipe",
+      "cle.motif",
+      "AB2345",
+    );
     expect(reponse.status).toBe(303);
     const url = new URL(
       reponse.headers.get("Location") as string,

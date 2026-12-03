@@ -27,7 +27,9 @@ describe("avecFiletTrajetZone", () => {
         "http://localhost",
       );
       expect(url.pathname).toBe("/parametres/trajets");
-      expect(url.searchParams.get("motif")).toBe("trajets.refus.erreur_serveur");
+      expect(url.searchParams.get("motif")).toBe(
+        "trajets.refus.erreur_serveur",
+      );
       const reference = url.searchParams.get("reference");
       expect(estReferenceErreur(reference ?? "")).toBe(true);
       const [ligne] = espionErreur.mock.calls[0] as [string];
@@ -52,7 +54,14 @@ describe("avecFiletTrajetZone", () => {
 describe("gardien — la route de trajet-zone appelle le filet attendu", () => {
   it("app/api/parametres/trajet-zone/route.ts appelle le filet partagé", () => {
     const contenu = readFileSync(
-      join(process.cwd(), "app", "api", "parametres", "trajet-zone", "route.ts"),
+      join(
+        process.cwd(),
+        "app",
+        "api",
+        "parametres",
+        "trajet-zone",
+        "route.ts",
+      ),
       "utf8",
     );
     expect(contenu).toMatch(/\bavecFiletTrajetZone\(/);

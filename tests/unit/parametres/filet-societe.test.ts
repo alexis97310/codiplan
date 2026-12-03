@@ -39,7 +39,9 @@ describe("avecFiletSociete", () => {
         "http://localhost",
       );
       expect(url.pathname).toBe("/parametres");
-      expect(url.searchParams.get("motif")).toBe("societe.refus.erreur_serveur");
+      expect(url.searchParams.get("motif")).toBe(
+        "societe.refus.erreur_serveur",
+      );
       const reference = url.searchParams.get("reference");
       expect(estReferenceErreur(reference ?? "")).toBe(true);
       const [ligne] = espionErreur.mock.calls[0] as [string];
@@ -66,14 +68,7 @@ describe("avecFiletSociete", () => {
 describe("gardien — chaque route de societe appelle le filet attendu", () => {
   const CAS = [
     ["app", "api", "parametres", "societe", "afficher-montants", "route.ts"],
-    [
-      "app",
-      "api",
-      "parametres",
-      "societe",
-      "delai-relance-suite",
-      "route.ts",
-    ],
+    ["app", "api", "parametres", "societe", "delai-relance-suite", "route.ts"],
     ["app", "api", "parametres", "societe", "logo", "route.ts"],
     ["app", "api", "parametres", "societe", "logo", "retirer", "route.ts"],
     [
