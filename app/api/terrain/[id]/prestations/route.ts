@@ -5,6 +5,8 @@ import { estUuid } from "@/lib/identifiant";
 import { definirPrestationsRealiseesDepuisFile } from "@/lib/interventions/depot-rapport-terrain";
 import { perimetreDuPlanning } from "@/lib/interventions/perimetre-technicien";
 
+import { avecFiletTerrain } from "../filet";
+
 /**
  * `POST /api/terrain/{id}/prestations` — LES PRESTATIONS RÉALISÉES (17-BON-2).
  *
@@ -67,6 +69,15 @@ export async function POST(
 }
 
 async function traiter(requete: Request, id: string): Promise<Response> {
+  return avecFiletTerrain(requete, id, "prestations", () =>
+    definirLesPrestations(requete, id),
+  );
+}
+
+async function definirLesPrestations(
+  requete: Request,
+  id: string,
+): Promise<Response> {
   const contexte = await contexteDuTerrain();
   if (contexte === null) {
     return reponse(requete, id, false, await motifDuRefus());

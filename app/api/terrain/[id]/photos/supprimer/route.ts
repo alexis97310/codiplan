@@ -9,6 +9,8 @@ import {
 } from "@/lib/documents/depot";
 import { perimetreDuPlanning } from "@/lib/interventions/perimetre-technicien";
 
+import { avecFiletTerrain } from "../../filet";
+
 /**
  * `POST /api/terrain/{id}/photos/supprimer` — SUPPRIME UNE PHOTO DE
  * L'INTERVENTION (décision d'Alexis du 13/11/2026, 9L04E-TERRAIN-PHOTOS-
@@ -62,6 +64,15 @@ export async function POST(
 }
 
 async function traiter(requete: Request, id: string): Promise<Response> {
+  return avecFiletTerrain(requete, id, "photos/supprimer", () =>
+    supprimerLaPhoto(requete, id),
+  );
+}
+
+async function supprimerLaPhoto(
+  requete: Request,
+  id: string,
+): Promise<Response> {
   const contexte = await contexteDuTerrain();
   if (contexte === null) {
     return reponse(requete, id, await motifDuRefus());

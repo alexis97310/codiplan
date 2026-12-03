@@ -10,6 +10,7 @@ import {
 import { perimetreDuPlanning } from "@/lib/interventions/perimetre-technicien";
 
 import { champ } from "../../../interventions/actions";
+import { avecFiletTerrain } from "../filet";
 
 /**
  * L'IDENTIFIANT D'OPÉRATION, FABRIQUÉ PAR L'APPAREIL (9F4H2-HORS-RESEAU-
@@ -90,6 +91,15 @@ function motifDEchec(formulaire: FormData): string {
 }
 
 async function traiter(requete: Request, id: string): Promise<Response> {
+  return avecFiletTerrain(requete, id, "signature", () =>
+    enregistrerLaSignature(requete, id),
+  );
+}
+
+async function enregistrerLaSignature(
+  requete: Request,
+  id: string,
+): Promise<Response> {
   const contexte = await contexteDuTerrain();
   if (contexte === null) {
     return reponse(requete, id, false, await motifDuRefus());

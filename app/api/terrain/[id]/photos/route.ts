@@ -12,6 +12,8 @@ import { formatImageReconnu } from "@/lib/documents/formats-image";
 import { perimetreDuPlanning } from "@/lib/interventions/perimetre-technicien";
 import { schemaSaisieDifferee } from "@/lib/interventions/saisie-differee";
 
+import { avecFiletTerrain } from "../filet";
+
 /**
  * `POST /api/terrain/{id}/photos` — DÉPOSE UNE PHOTO SUR UNE INTERVENTION
  * (17-BON-2 ; plafond et format resserrés par 9EWB-PHOTOS-EN-BASE, la photo
@@ -122,6 +124,12 @@ export async function POST(
 }
 
 async function traiter(requete: Request, id: string): Promise<Response> {
+  return avecFiletTerrain(requete, id, "photos", () =>
+    deposerLaPhoto(requete, id),
+  );
+}
+
+async function deposerLaPhoto(requete: Request, id: string): Promise<Response> {
   const contexte = await contexteDuTerrain();
   if (contexte === null) {
     return reponse(requete, id, await motifDuRefus());

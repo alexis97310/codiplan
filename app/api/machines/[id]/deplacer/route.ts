@@ -4,6 +4,7 @@ import { deplacerMachine } from "@/lib/machines/depot";
 import { schemaDeplacementMachine } from "@/lib/machines/saisie";
 
 import { champ } from "../../../interventions/actions";
+import { avecFiletRetourMachine } from "../../filet";
 
 /**
  * DÉPLACER UNE MACHINE VERS UN AUTRE SITE (9L20-DEPLACER-MACHINE, décision
@@ -25,7 +26,12 @@ export async function POST(
   requete: Request,
   { params }: { params: Promise<{ id: string }> },
 ): Promise<Response> {
-  return dansUnEchangeAuth(() => traiter(requete, params));
+  const { id } = await params;
+  return dansUnEchangeAuth(() =>
+    avecFiletRetourMachine(`/parc/${id}`, "[id]/deplacer", id, () =>
+      traiter(requete, id),
+    ),
+  );
 }
 
 function versLaFiche(id: string, motif?: string, nombre?: number): Response {
@@ -43,11 +49,7 @@ function versLaFiche(id: string, motif?: string, nombre?: number): Response {
   });
 }
 
-async function traiter(
-  requete: Request,
-  params: Promise<{ id: string }>,
-): Promise<Response> {
-  const { id } = await params;
+async function traiter(requete: Request, id: string): Promise<Response> {
   const formulaire = await requete.formData();
 
   const contexte = await exigerCapacite("deplacer_machine");

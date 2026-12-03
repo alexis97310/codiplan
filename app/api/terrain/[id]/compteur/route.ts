@@ -15,6 +15,8 @@ import {
   type SaisieDifferee,
 } from "@/lib/interventions/saisie-differee";
 
+import { avecFiletTerrain } from "../filet";
+
 /**
  * LE COMPTEUR, DEPUIS LE TERRAIN (R5-02, D119).
  *
@@ -156,6 +158,12 @@ function differeDuFormulaire(formulaire: FormData): SaisieDiffereeOuRefus {
 }
 
 async function traiter(requete: Request, id: string): Promise<Response> {
+  return avecFiletTerrain(requete, id, "compteur", () =>
+    traiterLeGeste(requete, id),
+  );
+}
+
+async function traiterLeGeste(requete: Request, id: string): Promise<Response> {
   const contexte = await contexteDuTerrain();
   if (contexte === null) {
     return reponse(requete, id, false, await motifDuRefus());
