@@ -11,7 +11,7 @@
  * à la page en forgeant un lien (L1-02f).
  */
 
-import { genererReferenceErreur } from "@/lib/reference-erreur";
+import { avecFiletGenerique } from "@/lib/filet-erreur";
 
 /**
  * Redirige après un POST — 303, pour que le navigateur suive en GET.
@@ -73,12 +73,12 @@ export function champ(formulaire: FormData, nom: string): string | null {
 /**
  * LE FILET (74-FORMULAIRES-3, SAV-02) — une panne pendant une action de la
  * fiche ramène à la fiche avec un message, jamais une page d'erreur brute.
+ * Repose depuis 9LA3-FILETS-SUR-LE-COEUR-PARTAGE sur `avecFiletGenerique`
+ * (`lib/filet-erreur.ts`), qui porte le `try`/`catch`, la garde `NEXT_` et la
+ * ligne de journal.
  *
- * Une exception de REDIRECTION Next (`redirect()`, `notFound()`) porte un
- * `digest` commençant par `NEXT_` : ce n'est pas une panne, c'est le mécanisme
- * de navigation lui-même, et elle doit continuer sa route sans être avalée.
- * Toute autre erreur est journalisée — jamais le contenu du formulaire, qui
- * peut porter une donnée client — puis ramène à la fiche.
+ * Toute erreur IMPRÉVUE est journalisée — jamais le contenu du formulaire,
+ * qui peut porter une donnée client — puis ramène à la fiche.
  *
  * `reference` (9L97-ERREURS-SERVEUR-REFERENCE) — EN TÊTE de la ligne de
  * journal et dans le message montré, pour que la même chaîne retrouve
@@ -90,23 +90,14 @@ export async function avecFilet(
   route: string,
   action: () => Promise<Response>,
 ): Promise<Response> {
-  try {
-    return await action();
-  } catch (erreur) {
-    const digest =
-      erreur !== null &&
-      typeof erreur === "object" &&
-      "digest" in erreur &&
-      typeof erreur.digest === "string"
-        ? erreur.digest
-        : undefined;
-    if (digest !== undefined && digest.startsWith("NEXT_")) {
-      throw erreur;
-    }
-    const reference = genererReferenceErreur();
-    console.error(`[ref ${reference}] intervention ${route} (${id})`, erreur);
-    return versLaFiche(id, "intervention.refus.erreur_serveur", undefined, {
-      reference,
-    });
-  }
+  return avecFiletGenerique(
+    "intervention",
+    route,
+    id,
+    (reference) =>
+      versLaFiche(id, "intervention.refus.erreur_serveur", undefined, {
+        reference,
+      }),
+    action,
+  );
 }
