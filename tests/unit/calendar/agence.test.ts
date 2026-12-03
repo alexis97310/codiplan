@@ -135,6 +135,36 @@ describe("chargerCalendrierAgence — le chemin ordinaire", () => {
     expect(calendrier?.territoire).toBe("NC");
     expect(calendrier?.code).toBe("DEMO-NOUMEA");
   });
+
+  it("compose le fait public du territoire ET l'écart local de l'agence, dans cet ordre (D46)", async () => {
+    const tx = txAgenceFactice({
+      agence: {
+        ...AGENCE_COMPLETE,
+        ecarts: [
+          { date: new Date("2026-07-14T00:00:00.000Z"), travaille: true, motif: "Pont" },
+        ],
+      },
+      joursFeries: [
+        { date: new Date("2026-07-14T00:00:00.000Z"), libelle: "Fête nationale" },
+      ],
+    });
+    const calendrier = await chargerCalendrierAgence(tx, {
+      societeId: "s0",
+      agenceId: "a0",
+      fenetre: FENETRE,
+    });
+    // Le fait public est « Fête nationale », chômé par défaut ; l'écart local
+    // de l'agence le travaille — le libellé du fait public SURVIT (D46,
+    // complément 2 : l'écart tranche, il ne renomme pas).
+    expect(calendrier?.jours_particuliers).toEqual([
+      {
+        date: "2026-07-14",
+        libelle: "Fête nationale",
+        ouvre: true,
+        origine: "agence",
+      },
+    ]);
+  });
 });
 
 describe("chargerCalendrierAgence — le CACHE, posé pour la durée d'un seul calcul (PERF-2)", () => {
