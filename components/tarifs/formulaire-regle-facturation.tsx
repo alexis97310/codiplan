@@ -8,7 +8,7 @@ import { t } from "@/lib/i18n/fr";
 import {
   arrondirSelonRegle,
   type RegleArrondi,
-} from "@/lib/tarification/valorisation";
+} from "@/lib/tarification/arrondi";
 
 /**
  * L'EXEMPLE CITÉ PAR ALEXIS (9I8A1-REPRISE-9I8A, 29/10/2026) — 1 h 05, qui
@@ -20,7 +20,8 @@ const EXEMPLE_MINUTES_REELLES = 65;
 /**
  * LE RÉSULTAT DE L'EXEMPLE, PAR LA MÊME FORMULE QUE LA CLÔTURE —
  * `arrondirSelonRegle` est une fonction PURE de `lib/tarification/
- * valorisation.ts`, la même que le serveur appelle : un exemple qui
+ * arrondi.ts`, la même que le serveur appelle (via `lib/tarification/
+ * valorisation.ts`, qui la réexporte) : un exemple qui
  * recalculerait sa propre formule divergerait en silence le jour où l'une
  * des deux change (§9, 01/09). `null` quand le réglage saisi est hors bornes
  * (le seuil doit être dans `[1, palier]`) : un exemple qui afficherait un

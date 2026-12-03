@@ -6,10 +6,9 @@ import {
   plageLaPlusCourte,
   plageQuiChevauche,
   plageTientLePas,
-  schemaPasCreneau,
-  schemaPlage,
   type Plage,
 } from "./parametrage";
+import { schemaPasCreneau, schemaPlage } from "./parametrage-saisie";
 
 /**
  * LE CHEMIN D'ÉCRITURE DES HORAIRES D'OUVERTURE (R3-13, I7).

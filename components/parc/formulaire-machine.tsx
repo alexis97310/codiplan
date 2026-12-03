@@ -23,8 +23,8 @@ import { mot } from "@/lib/i18n/vocabulaire";
 import {
   CRITICITES_MACHINE,
   PREFIXE_SERIE_INCONNUE,
-  type SaisieMachine,
-} from "@/lib/machines/saisie";
+} from "@/lib/machines/constantes";
+import type { SaisieMachine } from "@/lib/machines/saisie";
 import { estReferenceErreur } from "@/lib/reference-erreur";
 
 /**

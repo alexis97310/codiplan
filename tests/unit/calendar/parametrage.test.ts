@@ -4,9 +4,9 @@ import {
   creneauxDuJour,
   enHeure,
   joursTravailles,
-  schemaPasCreneau,
   type Parametrage,
 } from "@/lib/calendar/parametrage";
+import { schemaPasCreneau } from "@/lib/calendar/parametrage-saisie";
 
 /**
  * I7 — « Ducos ouvre du lundi au samedi, Koné du lundi au vendredi. **Aucun

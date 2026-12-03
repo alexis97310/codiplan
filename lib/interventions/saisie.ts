@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { STATUTS_MACHINE_FORMULAIRE } from "@/lib/machines/saisie";
+import { STATUTS_MACHINE_FORMULAIRE } from "@/lib/machines/constantes";
 
 import {
   MODES_VALORISATION,

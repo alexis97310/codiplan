@@ -15,10 +15,10 @@ import { obtenirSession } from "@/lib/auth/session";
 import {
   creneauxDuJour,
   enHeure,
-  lireParametrage,
   type Parametrage,
   type Plage,
 } from "@/lib/calendar/parametrage";
+import { lireParametrage } from "@/lib/calendar/parametrage-saisie";
 import { avecContexteApplicatif } from "@/lib/db/client";
 import { estUuid } from "@/lib/identifiant";
 import { estCleTraduction, t } from "@/lib/i18n/fr";

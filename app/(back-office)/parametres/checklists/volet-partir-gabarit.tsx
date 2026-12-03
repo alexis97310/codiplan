@@ -12,7 +12,7 @@ import type { GabaritDeDepart } from "@/lib/checklists/gabarits-de-depart";
 import {
   TYPES_INTERVENTION,
   type TypeIntervention,
-} from "@/lib/interventions/saisie";
+} from "@/lib/interventions/constantes";
 import type {
   LigneFamille,
   LigneModele,

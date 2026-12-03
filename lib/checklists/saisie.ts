@@ -1,6 +1,8 @@
 import { z } from "zod";
 
-import { TYPES_INTERVENTION } from "@/lib/interventions/saisie";
+import { TYPES_INTERVENTION } from "@/lib/interventions/constantes";
+
+export * from "./constantes";
 
 /**
  * SAISIE DES MODÈLES DE CHECKLIST ET DE LEURS POINTS (9K19-CHECKLIST-
@@ -53,16 +55,6 @@ export const schemaModeleChecklist = z.object({
 });
 
 export type SaisieModeleChecklist = z.infer<typeof schemaModeleChecklist>;
-
-/** Les six types de réponse (migrations 9K18-CHECKLIST-DOMAINE, 9K28-CHECKLIST-REPONSE-PHOTO). */
-export const TYPES_REPONSE_CHECKLIST = [
-  "conforme_non_conforme_sans_objet",
-  "valeur_mesuree",
-  "case_faite",
-  "choix_dans_une_liste",
-  "texte_libre",
-  "photo",
-] as const;
 
 const enTeteDuPoint = {
   section: texteNonVide,

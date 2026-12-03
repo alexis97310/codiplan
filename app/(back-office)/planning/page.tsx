@@ -60,11 +60,8 @@ import {
   minutesOuvrees,
   prochainJourOuvert,
 } from "@/lib/calendar/ouverture";
-import {
-  enHeure,
-  joursTravailles,
-  lireParametrage,
-} from "@/lib/calendar/parametrage";
+import { enHeure, joursTravailles } from "@/lib/calendar/parametrage";
+import { lireParametrage } from "@/lib/calendar/parametrage-saisie";
 import { jourSemaineIso, lundiDeLaSemaine } from "@/lib/calendar/semaine";
 import { avecContexteApplicatif } from "@/lib/db/client";
 import { estCleTraduction, t, type CleTraduction } from "@/lib/i18n/fr";

@@ -8,7 +8,7 @@ import {
   type OptionRecherche,
 } from "@/components/ui/selecteur-recherche";
 import { estCleTraduction, t } from "@/lib/i18n/fr";
-import { etatMachineEstProposable } from "@/lib/machines/saisie";
+import { etatMachineEstProposable } from "@/lib/machines/constantes";
 
 /**
  * LES CHAMPS DU VOLET « NOUVELLE DEMANDE » (D188, partie 2 ; M:3183-3186).
@@ -243,7 +243,7 @@ export function ChampsNouvelleDemande({
             const machine = machines.find((m) => m.id === machineId);
             // UNE MACHINE SORTIE OU FUSIONNÉE N'AFFICHE PLUS LE CHAMP
             // (9I8F1-REPRISE-9I8F, D227, `etatMachineEstProposable`,
-            // `lib/machines/saisie.ts`) — seulement son état en lecture ; rien
+            // `lib/machines/constantes.ts`) — seulement son état en lecture ; rien
             // n'est posté, jamais une réactivation en retombant sur la première
             // option.
             if (

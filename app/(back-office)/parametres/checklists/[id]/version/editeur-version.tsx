@@ -7,7 +7,7 @@ import { Carte } from "@/components/ui/carte";
 import { CaseACocher } from "@/components/ui/case-a-cocher";
 import { ActionPrimaire } from "@/components/ui/action-primaire";
 import { t } from "@/lib/i18n/fr";
-import { TYPES_REPONSE_CHECKLIST } from "@/lib/checklists/saisie";
+import { TYPES_REPONSE_CHECKLIST } from "@/lib/checklists/constantes";
 
 type TypeReponse = (typeof TYPES_REPONSE_CHECKLIST)[number];
 
