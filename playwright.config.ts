@@ -11,9 +11,19 @@ import { FICHIER_COURRIELS_CAPTURES } from "./tests/e2e/setup/courriel-captures"
 // `vitest.config.mts` et `prisma.config.ts`, ne le prend pas en charge).
 const RACINE = __dirname;
 
-const PORT = Number(process.env.PORT ?? 3100);
+/** Exportée : `scripts/e2e-tranches.mts` en a besoin pour démarrer LUI-MÊME le serveur partagé (9LA9). */
+export const PORT = Number(process.env.PORT ?? 3100);
 /** Exportée : `tests/e2e/setup/global.ts` en a besoin pour son propre navigateur. */
 export const BASE_URL = process.env.BASE_URL ?? `http://127.0.0.1:${PORT}`;
+
+/**
+ * POSÉE PAR `scripts/e2e-tranches.mts` (9LA9) : le serveur est déjà debout,
+ * construit et démarré UNE SEULE FOIS pour TOUTES les tranches — Playwright ne
+ * doit ni le reconstruire, ni le redémarrer, ni l'arrêter à la fin de CHAQUE
+ * tranche (son comportement normal quand IL l'a lui-même lancé).
+ */
+const SERVEUR_GERE_PAR_LE_LANCEUR =
+  process.env.E2E_SERVEUR_GERE_EXTERNE === "1";
 
 /**
  * LE SERVEUR DE TEST REÇOIT UNE BASE, ET UN SECRET TIRÉ AU SORT (R2-18).
@@ -31,8 +41,13 @@ export const BASE_URL = process.env.BASE_URL ?? `http://127.0.0.1:${PORT}`;
  *
  * Le secret est **tiré au sort à chaque exécution** et passé par
  * l'environnement : jamais écrit dans le dépôt, jamais dans un fichier (I9).
+ *
+ * Exportée : `scripts/e2e-tranches.mts` la réutilise TELLE QUELLE pour
+ * construire l'environnement du serveur UNIQUE qu'il démarre lui-même (9LA9)
+ * — un deuxième calcul de cet environnement, dans le lanceur, aurait pu
+ * diverger du premier en silence.
  */
-function environnementDuServeur(): Record<string, string> {
+export function environnementDuServeur(): Record<string, string> {
   const base = process.env.E2E_DATABASE_URL;
   if (base === undefined || base.trim().length === 0) {
     return {};
@@ -127,11 +142,15 @@ export default defineConfig({
     },
   ],
   webServer: {
-    // Compilation incluse : `pnpm test:e2e` reste utilisable seul, et le
-    // cache Next rend la reconstruction quasi immédiate après `pnpm verify`.
+    // Compilation incluse : `pnpm test:e2e` reste utilisable seul (chemin
+    // DIRECT, hors tranches). MESURÉ (9LA9) : le cache Next ne rend PAS cette
+    // reconstruction « quasi immédiate » — ~34 s à froid comme à chaud sur ce
+    // dépôt — d'où l'intérêt de ne la payer qu'UNE fois (voir
+    // `scripts/e2e-tranches.mts`, qui construit et démarre le serveur lui-même
+    // pour TOUTES les tranches quand `E2E_SERVEUR_GERE_EXTERNE` est posé).
     command: `pnpm run build && pnpm exec next start --port ${PORT}`,
     url: BASE_URL,
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: !process.env.CI || SERVEUR_GERE_PAR_LE_LANCEUR,
     timeout: 240_000,
     env: environnementDuServeur(),
   },
