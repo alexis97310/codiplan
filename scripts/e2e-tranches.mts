@@ -57,9 +57,18 @@ function jouer(
   return resultat.status;
 }
 
-/** Sonde `BASE_URL` jusqu'à une réponse — même tolérance que le `webServer` de Playwright : n'importe quelle réponse HTTP vaut « prêt », le code d'état n'est pas jugé ici. */
-async function attendreLeServeur(echeance: number): Promise<void> {
-  while (Date.now() < echeance) {
+/**
+ * Sonde `BASE_URL` jusqu'à une réponse — même tolérance que le `webServer` de
+ * Playwright : n'importe quelle réponse HTTP vaut « prêt », le code d'état
+ * n'est pas jugé ici. `performance.now()` plutôt que `Date.now()` : une DURÉE
+ * écoulée, jamais une date courante — le gardien
+ * `sans-date-courante-implicite` (L0-08) distingue exactement ce cas (voir
+ * son exemption de `lib/db/uuid.ts`, un instant n'est pas une date), et
+ * `performance.now()` a l'avantage de rester monotone, insensible à un
+ * ajustement de l'horloge système pendant l'attente.
+ */
+async function attendreLeServeur(echeanceMs: number): Promise<void> {
+  while (performance.now() < echeanceMs) {
     try {
       await fetch(BASE_URL);
       return;
@@ -115,7 +124,7 @@ async function principal(): Promise<void> {
     codeSortieServeurAvantAttente = code;
   });
   try {
-    await attendreLeServeur(Date.now() + DELAI_MAXIMAL_DEMARRAGE_MS);
+    await attendreLeServeur(performance.now() + DELAI_MAXIMAL_DEMARRAGE_MS);
     if (codeSortieServeurAvantAttente !== null) {
       throw new Error(
         `Le serveur de test s'est arrêté avant de répondre (code ${codeSortieServeurAvantAttente}).`,
