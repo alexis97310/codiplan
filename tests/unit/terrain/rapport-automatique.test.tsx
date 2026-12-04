@@ -1258,6 +1258,97 @@ describe("« Terminer » n'appelle jamais /terminer tant qu'un bloc n'est pas ac
   // (mode avion RÉEL), jamais sur un simple échec de requête alors que
   // l'appareil se croit en ligne : ce scénario (9F4A) reste donc le refus
   // d'origine, rejouable par un second clic.
+  it("un échec de prestations avec référence D291 l'affiche à la suite du motif, via Terminer (9LB1-TERRAIN-REFERENCE-ROUTES-9LA4)", async () => {
+    fetchMock = vi.fn((url: unknown) => {
+      if ((url as string).endsWith("/prestations")) {
+        return Promise.resolve({
+          json: () =>
+            Promise.resolve({
+              ok: false,
+              motif: "terrain.prestations.refus",
+              reference: "AB23CD",
+            }),
+        });
+      }
+      return Promise.resolve({
+        json: () => Promise.resolve({ ok: true, motif: null }),
+      });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    scene({
+      afficherTerminer: true,
+      dejaSignee: true,
+      prestationsInitiales: [],
+    });
+
+    fireEvent.click(
+      screen.getByLabelText(fr["terrain.e2e.prestation_libelle"]),
+    );
+    await waitFor(() =>
+      expect(screen.getByText(fr["terrain.prestations.refus"])).toBeVisible(),
+    );
+
+    cliquerTerminer();
+
+    // `new RegExp(...)` — jamais un gabarit littéral — pour que « AB23CD »,
+    // une référence FABRIQUÉE pour cette épreuve (jamais un texte d'écran),
+    // échappe légitimement au gardien L0-11 (même raison que les e2e D291,
+    // ex. `tests/e2e/9l99-terrain-filet-reference.spec.ts`).
+    await waitFor(() =>
+      expect(
+        screen.getByText(
+          new RegExp(
+            `${fr["terrain.terminer.prestations_non_enregistrees"]}${fr["terrain.prestations.refus"]} ${fr["erreur.reference"]} AB23CD`,
+          ),
+        ),
+      ).toBeVisible(),
+    );
+  });
+
+  it("un échec de signature avec référence D291 l'affiche à la suite du motif, via Terminer (9LB1-TERRAIN-REFERENCE-ROUTES-9LA4)", async () => {
+    fetchMock = vi.fn((url: unknown) => {
+      if ((url as string).endsWith("/signature")) {
+        return Promise.resolve({
+          json: () =>
+            Promise.resolve({
+              ok: false,
+              motif: "terrain.signature.refus",
+              reference: "AB23CD",
+            }),
+        });
+      }
+      return Promise.resolve({
+        json: () => Promise.resolve({ ok: true, motif: null }),
+      });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    scene({ afficherTerminer: true });
+
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: fr["terrain.signature.option_absent"],
+      }),
+    );
+    const motif = screen.getByLabelText(fr["terrain.signature.motif_libelle"]);
+    fireEvent.change(motif, { target: { value: "Client injoignable" } });
+    fireEvent.blur(motif);
+    await waitFor(() =>
+      expect(screen.getByText(fr["terrain.signature.refus"])).toBeVisible(),
+    );
+
+    cliquerTerminer();
+
+    await waitFor(() =>
+      expect(
+        screen.getByText(
+          new RegExp(
+            `${fr["terrain.terminer.signature_non_enregistree"]}${fr["terrain.signature.refus"]} ${fr["erreur.reference"]} AB23CD`,
+          ),
+        ),
+      ).toBeVisible(),
+    );
+  });
+
   it("un rapport jamais parti faute de réseau bloque Terminer, et garde le brouillon", async () => {
     fetchMock = vi.fn((url: unknown) => {
       if ((url as string).endsWith("/rapport")) {

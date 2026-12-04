@@ -35,6 +35,7 @@ import type {
   IssueSignature,
   StatutIntervention,
 } from "@/lib/interventions/saisie";
+import { estReferenceErreur } from "@/lib/reference-erreur";
 import {
   demarrerActiviteTerrain,
   terminerActiviteTerrain,
@@ -328,7 +329,20 @@ type ReponseEnvoiJson = {
   readonly pointsManquants?: readonly PointObligatoireManquant[];
   /** Posé seulement par `/terminer` sur le refus « suite manquante » (D264). */
   readonly pointsSansSuite?: readonly PointObligatoireManquant[];
+  /** D291 — posée seulement sur l'exception captée par `avecFiletTerrain`, jamais sur un refus métier nommé. */
+  readonly reference?: string;
 };
+
+/** Validée avant affichage, comme `motif` lui-même (9LB1-TERRAIN-REFERENCE-ROUTES-9LA4). */
+function referenceValidee(reference: string | undefined): string | null {
+  return typeof reference === "string" && estReferenceErreur(reference)
+    ? reference
+    : null;
+}
+
+function suffixeReference(reference: string | null): string {
+  return reference === null ? "" : ` ${t("erreur.reference")} ${reference}`;
+}
 
 async function envoyerJson(
   url: string,
@@ -377,7 +391,11 @@ async function envoyerJson(
 type VerdictBloc =
   | { readonly etat: "accepte" }
   | { readonly etat: "hors_ligne" }
-  | { readonly etat: "echec"; readonly motifCle: string | null };
+  | {
+      readonly etat: "echec";
+      readonly motifCle: string | null;
+      readonly reference: string | null;
+    };
 
 function texteDuMotif(motifCle: string | null): string {
   if (motifCle === null) {
@@ -1373,7 +1391,11 @@ export function RapportTerrainAutomatique({
       });
       if (!gardee.gardee) {
         setEtatRapport("echec_gardee");
-        return { etat: "echec", motifCle: "terrain.file.echec_gardee" };
+        return {
+          etat: "echec",
+          motifCle: "terrain.file.echec_gardee",
+          reference: null,
+        };
       }
       setEtatRapport("hors_ligne");
       return { etat: "hors_ligne" };
@@ -1395,7 +1417,11 @@ export function RapportTerrainAutomatique({
       return { etat: "accepte" };
     }
     setEtatRapport("echec");
-    return { etat: "echec", motifCle: resultat.motif };
+    return {
+      etat: "echec",
+      motifCle: resultat.motif,
+      reference: referenceValidee(resultat.reference),
+    };
   }
 
   function demarrerMinuteurRapport(): void {
@@ -1514,7 +1540,11 @@ export function RapportTerrainAutomatique({
       });
       if (!gardee.gardee) {
         setEtatPrestations("echec_gardee");
-        return { etat: "echec", motifCle: "terrain.file.echec_gardee" };
+        return {
+          etat: "echec",
+          motifCle: "terrain.file.echec_gardee",
+          reference: null,
+        };
       }
       setEtatPrestations("hors_ligne");
       return { etat: "hors_ligne" };
@@ -1560,7 +1590,11 @@ export function RapportTerrainAutomatique({
       return { etat: "accepte" };
     }
     setEtatPrestations("echec");
-    return { etat: "echec", motifCle: resultat.motif };
+    return {
+      etat: "echec",
+      motifCle: resultat.motif,
+      reference: referenceValidee(resultat.reference),
+    };
   }
 
   async function tenterEnvoiSignature(): Promise<VerdictBloc> {
@@ -1620,7 +1654,11 @@ export function RapportTerrainAutomatique({
       });
       if (!gardee.gardee) {
         setEtatSignature("echec_gardee");
-        return { etat: "echec", motifCle: "terrain.file.echec_gardee" };
+        return {
+          etat: "echec",
+          motifCle: "terrain.file.echec_gardee",
+          reference: null,
+        };
       }
       setEtatSignature("hors_ligne");
       return { etat: "hors_ligne" };
@@ -1643,7 +1681,11 @@ export function RapportTerrainAutomatique({
       return { etat: "accepte" };
     }
     setEtatSignature("echec");
-    return { etat: "echec", motifCle: resultat.motif };
+    return {
+      etat: "echec",
+      motifCle: resultat.motif,
+      reference: referenceValidee(resultat.reference),
+    };
   }
 
   /**
@@ -1700,7 +1742,11 @@ export function RapportTerrainAutomatique({
       return { etat: "accepte" };
     }
     await marquerRefusee(enAttente.id, resultat.motif);
-    return { etat: "echec", motifCle: resultat.motif };
+    return {
+      etat: "echec",
+      motifCle: resultat.motif,
+      reference: referenceValidee(resultat.reference),
+    };
   }
 
   /**
@@ -2356,7 +2402,8 @@ export function RapportTerrainAutomatique({
       setEnEnvoiTerminer(false);
       setMessageTerminer(
         t("terrain.terminer.rapport_non_enregistre") +
-          texteDuMotif(verdict.rapport.motifCle),
+          texteDuMotif(verdict.rapport.motifCle) +
+          suffixeReference(verdict.rapport.reference),
       );
       return;
     }
@@ -2364,7 +2411,8 @@ export function RapportTerrainAutomatique({
       setEnEnvoiTerminer(false);
       setMessageTerminer(
         t("terrain.terminer.prestations_non_enregistrees") +
-          texteDuMotif(verdict.prestations.motifCle),
+          texteDuMotif(verdict.prestations.motifCle) +
+          suffixeReference(verdict.prestations.reference),
       );
       return;
     }
@@ -2372,7 +2420,8 @@ export function RapportTerrainAutomatique({
       setEnEnvoiTerminer(false);
       setMessageTerminer(
         t("terrain.terminer.signature_non_enregistree") +
-          texteDuMotif(verdict.signature.motifCle),
+          texteDuMotif(verdict.signature.motifCle) +
+          suffixeReference(verdict.signature.reference),
       );
       return;
     }
@@ -2401,7 +2450,10 @@ export function RapportTerrainAutomatique({
       return;
     }
     setEnEnvoiTerminer(false);
-    setMessageTerminer(texteDuMotif(resultat.motif));
+    setMessageTerminer(
+      texteDuMotif(resultat.motif) +
+        suffixeReference(referenceValidee(resultat.reference)),
+    );
     setPointsManquantsTerminer(resultat.pointsManquants ?? []);
     setPointsSansSuiteTerminer(resultat.pointsSansSuite ?? []);
   }
