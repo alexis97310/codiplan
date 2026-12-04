@@ -25,3 +25,5 @@ Si le serveur refuse une saisie une fois envoyée (par exemple parce que l'inter
 ## Ce que la référence ne fait pas
 
 La référence ne dit rien du détail technique de la panne — elle sert uniquement à la retrouver dans les journaux. Elle ne remplace pas le signalement au responsable : sans lui, personne ne sait qu'un incident a eu lieu.
+
+*Pour le responsable : la procédure de recherche et de décision est dans [`docs/exploitation/incident.md`](../exploitation/incident.md).*
