@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import {
+  estCibleProtegeeCopieNouveauLien,
   estRoleDeBureau,
   parTranchesDeCinq,
   ROLES_DE_BUREAU,
@@ -80,6 +81,35 @@ describe("schemaCreationCompteDeBureau", () => {
       role: "pas-un-role",
     });
     expect(analyse.success).toBe(false);
+  });
+});
+
+/**
+ * `estCibleProtegeeCopieNouveauLien` (décision B d'Alexis, 30/10/2026, D223,
+ * 9I7D) — liste CLOSE des deux rôles qu'on ne peut pas copier un NOUVEAU lien
+ * pour, sans base : la fonction pure, utilisée par
+ * `copierNouveauLienDAccesBureau` (voir `tests/isolation/acces-bureau.test.ts`
+ * pour le chemin complet, base comprise).
+ */
+describe("estCibleProtegeeCopieNouveauLien", () => {
+  it("protège direction et admin_societe", () => {
+    expect(estCibleProtegeeCopieNouveauLien(Role.direction)).toBe(true);
+    expect(estCibleProtegeeCopieNouveauLien(Role.admin_societe)).toBe(true);
+  });
+
+  it("ne protège aucun des trois autres rôles de bureau", () => {
+    expect(estCibleProtegeeCopieNouveauLien(Role.adv)).toBe(false);
+    expect(estCibleProtegeeCopieNouveauLien(Role.responsable_materiel)).toBe(
+      false,
+    );
+    expect(estCibleProtegeeCopieNouveauLien(Role.responsable_sav)).toBe(
+      false,
+    );
+  });
+
+  it("ne protège ni le technicien ni le client — hors de la liste des cinq", () => {
+    expect(estCibleProtegeeCopieNouveauLien(Role.technicien)).toBe(false);
+    expect(estCibleProtegeeCopieNouveauLien(Role.client)).toBe(false);
   });
 });
 
