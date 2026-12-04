@@ -9864,6 +9864,14 @@ Elle ne change aucune règle métier, aucun invariant. Elle ne modifie ni `prism
 
 Portée : `package.json` (`zod`, inchangé en valeur déclarée), `pnpm-lock.yaml` (`zod@4.6.7`, `better-call@1.4.0(zod@4.6.7)`), `docs/exploitation/dependances-2026-12.md` §4.
 
+### CLÔTURE PARTIELLE, `next`/`eslint-config-next` (9LB4-SECURITE-NEXT-15-5-29, 04/12/2026)
+
+La condition de réouverture ci-dessus, pour `next`/`eslint-config-next`, est remplie : mesurée sans commit par 9LB3 (pic 2 324 460 Ko), rejouée ici après avoir réellement monté la dépendance (pic 2 327 068 Ko, `pnpm build` 2 130 916 Ko), toutes deux sous les 6 144 Mo. `next` et `eslint-config-next` passent à **15.5.29**. `pnpm audit --prod` : les huit avis `next` du rapport ont disparu. `pnpm test`, `pnpm test:isolation`, `CI=1 pnpm verify`, `pnpm test:e2e:production` (en-têtes inchangés) : verts. Détail : `docs/exploitation/dependances-2026-12.md` §5.
+
+**Cette entrée reste ouverte pour `better-auth`** : sa condition de réouverture propre (migration sur `Compte.emetteur` d'abord) n'est pas remplie par ce lot.
+
+Portée ajoutée : `package.json` (`next`, `eslint-config-next`), `pnpm-lock.yaml` (`next@15.5.29`, `eslint-config-next@15.5.29`, `axe-core@4.14.1`), `docs/exploitation/dependances-2026-12.md` §5.
+
 ## D293 — PRISMACLIENT : LES OPTIONS DE CONNEXION PASSENT TOUJOURS PAR UN TYPE EXPLICITE (9LB3-TYPECHECK-MEMOIRE-MARGE)
 
 ### CE QUI A ÉTÉ MESURÉ
