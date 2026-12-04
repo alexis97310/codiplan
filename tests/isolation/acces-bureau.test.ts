@@ -770,7 +770,12 @@ describe("envoyerNouveauLienDAccesBureau — le geste du menu « … » (D86, po
     if (!cree.accepte) return;
 
     await expect(
-      envoyerNouveauLienDAccesBureau(ADV_A, cree.utilisateurId, clientApp(), {}),
+      envoyerNouveauLienDAccesBureau(
+        ADV_A,
+        cree.utilisateurId,
+        clientApp(),
+        {},
+      ),
     ).rejects.toBeInstanceOf(RefusEnvoiAcces);
 
     const traces = await clientOwner().$queryRawUnsafe<unknown[]>(

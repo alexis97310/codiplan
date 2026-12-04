@@ -102,9 +102,7 @@ describe("estCibleProtegeeCopieNouveauLien", () => {
     expect(estCibleProtegeeCopieNouveauLien(Role.responsable_materiel)).toBe(
       false,
     );
-    expect(estCibleProtegeeCopieNouveauLien(Role.responsable_sav)).toBe(
-      false,
-    );
+    expect(estCibleProtegeeCopieNouveauLien(Role.responsable_sav)).toBe(false);
   });
 
   it("ne protège ni le technicien ni le client — hors de la liste des cinq", () => {
