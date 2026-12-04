@@ -139,6 +139,58 @@ describe("un refus serveur EN LIGNE s'affiche, en clair (point 5, C6)", () => {
   });
 });
 
+describe("la référence D291 d'une panne imprévue s'affiche à la suite du motif (9LB1-TERRAIN-REFERENCE-ROUTES-9LA4)", () => {
+  it("une référence valide, posée par avecFiletTerrain, s'affiche à la suite du motif générique", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        json: () =>
+          Promise.resolve({
+            ok: false,
+            motif: "intervention.refus.erreur_serveur",
+            reference: "AB23CD",
+          }),
+      }),
+    );
+
+    scene();
+    fireEvent.click(
+      screen.getByRole("button", { name: fr["terrain.compteur.demarrer"] }),
+    );
+
+    await waitFor(() =>
+      expect(screen.getByRole("status").textContent).toBe(
+        `${fr["intervention.refus.erreur_serveur"]} ${fr["erreur.reference"]} AB23CD`,
+      ),
+    );
+  });
+
+  it("une référence de forme invalide (jamais venue d'avecFiletTerrain) ne s'affiche pas", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        json: () =>
+          Promise.resolve({
+            ok: false,
+            motif: "compteur.refus.deja_en_cours",
+            reference: "pas-une-reference",
+          }),
+      }),
+    );
+
+    scene();
+    fireEvent.click(
+      screen.getByRole("button", { name: fr["terrain.compteur.demarrer"] }),
+    );
+
+    await waitFor(() =>
+      expect(screen.getByRole("status").textContent).toBe(
+        fr["compteur.refus.deja_en_cours"],
+      ),
+    );
+  });
+});
+
 describe("une réponse non JSON (500, page d'erreur) n'est jamais une coupure (point 8, 9G5-TERRAIN-ERGONOMIE)", () => {
   it("affiche un refus, jamais une mise en file silencieuse", async () => {
     vi.stubGlobal(

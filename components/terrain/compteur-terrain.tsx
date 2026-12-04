@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { type Fuseau } from "@/lib/calendar/fuseau";
 import { estCleTraduction, t } from "@/lib/i18n/fr";
 import type { StatutIntervention } from "@/lib/interventions/saisie";
+import { estReferenceErreur } from "@/lib/reference-erreur";
 import {
   demarrerActiviteTerrain,
   terminerActiviteTerrain,
@@ -136,6 +137,11 @@ export function BoutonCompteurTerrain({
   // bouton se réactivait, sans que le technicien sache pourquoi rien n'avait
   // changé.
   const [refusServeur, setRefusServeur] = useState<string | null>(null);
+  // LA RÉFÉRENCE D'UNE PANNE IMPRÉVUE (D291, 9LB1-TERRAIN-REFERENCE-ROUTES-
+  // 9LA4) — posée par `avecFiletTerrain` UNIQUEMENT sur l'exception captée
+  // par le filet, jamais sur un refus métier nommé (compteur déjà ouvert…) :
+  // `null` dans ce second cas, comme pour tout refus de validation.
+  const [referenceRefus, setReferenceRefus] = useState<string | null>(null);
   // LA QUESTION AVANT DE ROUVRIR (D220, décision d'Alexis du 21/10/2026) —
   // même patron inline que la confirmation de « Terminer »
   // (`rapport-automatique.tsx`) : un geste d'écran de plus, jamais un second
@@ -201,6 +207,7 @@ export function BoutonCompteurTerrain({
     setEnEnvoi(true);
     setEchecGarde(false);
     setRefusServeur(null);
+    setReferenceRefus(null);
     // UN IDENTIFIANT DÈS LE PREMIER ESSAI (point 3, C7) — fabriqué AVANT cet
     // envoi, jamais après son échec : en « lie-fi » (la requête aboutit, mais
     // la réponse se perd), le serveur a déjà ouvert/fermé le segment sous CET
@@ -245,11 +252,16 @@ export function BoutonCompteurTerrain({
           headers: { Accept: "application/json" },
         },
       );
-      let resultat: { readonly ok: boolean; readonly motif: string | null };
+      let resultat: {
+        readonly ok: boolean;
+        readonly motif: string | null;
+        readonly reference?: string;
+      };
       try {
         resultat = (await reponseServeur.json()) as {
           readonly ok: boolean;
           readonly motif: string | null;
+          readonly reference?: string;
         };
       } catch {
         // UNE RÉPONSE REÇUE, MAIS ILLISIBLE — SEULEMENT SI ELLE VIENT DE
@@ -295,6 +307,15 @@ export function BoutonCompteurTerrain({
       // serveur a tranché non : ce n'est jamais une mise en file (rien n'a
       // échoué à PARTIR), seulement un motif à nommer à la place du silence.
       setRefusServeur(resultat.motif);
+      // LA RÉFÉRENCE D'UNE PANNE IMPRÉVUE (D291) — posée seulement sur
+      // l'exception captée par `avecFiletTerrain`, jamais sur un refus
+      // métier nommé ; validée avant affichage, comme `motif` lui-même.
+      setReferenceRefus(
+        typeof resultat.reference === "string" &&
+          estReferenceErreur(resultat.reference)
+          ? resultat.reference
+          : null,
+      );
     } catch {
       await garderEnFile();
     } finally {
@@ -372,6 +393,9 @@ export function BoutonCompteurTerrain({
           className="border-app-rouge-bord bg-app-rouge-fond text-app-rouge-encre rounded-md border px-3 py-2 text-16 font-bold"
         >
           {estCleTraduction(refusServeur) ? t(refusServeur) : refusServeur}
+          {referenceRefus === null
+            ? null
+            : ` ${t("erreur.reference")} ${referenceRefus}`}
         </p>
       )}
       {echecGarde ? (
