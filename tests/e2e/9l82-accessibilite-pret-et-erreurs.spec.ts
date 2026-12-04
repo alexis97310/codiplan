@@ -14,7 +14,11 @@ import { lireFuseau } from "@/lib/calendar/fuseau-saisie";
 import { uuidv7 } from "@/lib/db/uuid";
 import { fr } from "@/lib/i18n";
 
-import { connexionPrisma, urlAdministration, urlApplicative } from "./setup/base";
+import {
+  connexionPrisma,
+  urlAdministration,
+  urlApplicative,
+} from "./setup/base";
 import { reperesDeLaScene } from "./setup/reperes";
 import {
   COMPTE_ADMIN_SOCIETE_EPREUVE,

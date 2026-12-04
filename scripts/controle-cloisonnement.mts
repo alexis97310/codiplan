@@ -435,7 +435,9 @@ const DELAI_CONNEXION_SECONDES = 30;
 
 const url = avecDelaiDeConnexion(urlApplicative(), DELAI_CONNEXION_SECONDES);
 const inventaire = lireInventaire(readFileSync(FICHIER_INVENTAIRE, "utf8"));
-const prisma = new PrismaClient({ datasources: { db: { url } } } as Prisma.PrismaClientOptions);
+const prisma = new PrismaClient({
+  datasources: { db: { url } },
+} as Prisma.PrismaClientOptions);
 
 try {
   await connecterAvecReessai(

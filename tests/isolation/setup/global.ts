@@ -203,7 +203,9 @@ async function poserTableContrat(
 
 export default async function setup(): Promise<void> {
   const url = garantirBaseLocaleJetable();
-  const prisma = new PrismaClient({ datasources: { db: { url } } } as Prisma.PrismaClientOptions);
+  const prisma = new PrismaClient({
+    datasources: { db: { url } },
+  } as Prisma.PrismaClientOptions);
 
   try {
     // Base recréée à chaque exécution. On dépose le schéma nous-mêmes en SQL

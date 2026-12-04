@@ -9,7 +9,11 @@ import { uuidv7 } from "@/lib/db/uuid";
 import { fr } from "@/lib/i18n";
 import { qualifierSuite } from "@/lib/suite-a-donner/depot";
 
-import { connexionPrisma, urlAdministration, urlApplicative } from "./setup/base";
+import {
+  connexionPrisma,
+  urlAdministration,
+  urlApplicative,
+} from "./setup/base";
 import { ouvrirUneSession } from "./setup/session";
 
 /**

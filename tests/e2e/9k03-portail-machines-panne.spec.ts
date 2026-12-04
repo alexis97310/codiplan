@@ -6,7 +6,11 @@ import { choisirLePremierMotDePasse } from "@/lib/auth/premier-acces";
 import { Role } from "@/lib/auth/roles";
 import { fr } from "@/lib/i18n";
 
-import { connexionPrisma, urlAdministration, urlApplicative } from "./setup/base";
+import {
+  connexionPrisma,
+  urlAdministration,
+  urlApplicative,
+} from "./setup/base";
 import { COMPTE_ADMIN_SOCIETE_EPREUVE } from "./setup/scene";
 
 /**

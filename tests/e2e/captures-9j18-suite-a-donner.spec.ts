@@ -16,7 +16,11 @@ import {
   qualifierSuite,
 } from "@/lib/suite-a-donner/depot";
 
-import { connexionPrisma, urlAdministration, urlApplicative } from "./setup/base";
+import {
+  connexionPrisma,
+  urlAdministration,
+  urlApplicative,
+} from "./setup/base";
 import { cleDeJour } from "./setup/scene";
 import { ouvrirUneSession } from "./setup/session";
 

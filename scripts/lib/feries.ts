@@ -63,7 +63,9 @@ export function urlBase(): string {
 
 /** Ouvre un client sur la base visée. */
 export function clientHorizon(): PrismaClient {
-  return new PrismaClient({ datasources: { db: { url: urlBase() } } } as Prisma.PrismaClientOptions);
+  return new PrismaClient({
+    datasources: { db: { url: urlBase() } },
+  } as Prisma.PrismaClientOptions);
 }
 
 /**

@@ -164,7 +164,9 @@ test("poser un second taux passe par une confirmation qui relit le montant forma
   expect(texteConfirmation).toContain("01/01/2031");
 
   // TÉMOIN : rien n'est écrit tant que la confirmation n'a pas été validée.
-  const [avantEcriture] = await connexionPrisma(urlAdministration()).$queryRawUnsafe<{ n: bigint }[]>(
+  const [avantEcriture] = await connexionPrisma(
+    urlAdministration(),
+  ).$queryRawUnsafe<{ n: bigint }[]>(
     `SELECT count(*) AS n FROM "taux_horaire" WHERE date_effet = $1::date`,
     DATE_EFFET_SECOND_TAUX,
   );

@@ -20,7 +20,11 @@ import {
   qualifierSuite,
 } from "@/lib/suite-a-donner/depot";
 
-import { connexionPrisma, urlAdministration, urlApplicative } from "./setup/base";
+import {
+  connexionPrisma,
+  urlAdministration,
+  urlApplicative,
+} from "./setup/base";
 import {
   COMPTE_ADMIN_SOCIETE_EPREUVE,
   COMPTE_TECHNICIEN_EPREUVE,

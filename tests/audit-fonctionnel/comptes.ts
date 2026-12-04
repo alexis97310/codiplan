@@ -1,10 +1,13 @@
-
 import { creerAuth } from "@/lib/auth/config";
 import { Role } from "@/lib/auth/roles";
 import { avecContexteRls } from "@/lib/db/rls";
 import { uuidv7 } from "@/lib/db/uuid";
 
-import { connexionPrisma, urlAdministration, urlApplicative } from "../e2e/setup/base";
+import {
+  connexionPrisma,
+  urlAdministration,
+  urlApplicative,
+} from "../e2e/setup/base";
 import { reperesDeLaScene } from "../e2e/setup/reperes";
 import {
   COMPTE_ADMIN_SOCIETE_EPREUVE,

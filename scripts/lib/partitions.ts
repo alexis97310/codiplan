@@ -23,7 +23,9 @@ import { urlBase } from "./feries";
 
 /** Ouvre un client sur la base visée. */
 export function clientPartitions(): PrismaClient {
-  return new PrismaClient({ datasources: { db: { url: urlBase() } } } as Prisma.PrismaClientOptions);
+  return new PrismaClient({
+    datasources: { db: { url: urlBase() } },
+  } as Prisma.PrismaClientOptions);
 }
 
 /**

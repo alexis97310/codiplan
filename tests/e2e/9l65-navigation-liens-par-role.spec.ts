@@ -12,7 +12,11 @@ import {
 } from "@/lib/navigation/entrees";
 import { ENTREES_BARRE_BASSE } from "@/components/terrain/barre-basse-entrees";
 
-import { connexionPrisma, urlAdministration, urlApplicative } from "./setup/base";
+import {
+  connexionPrisma,
+  urlAdministration,
+  urlApplicative,
+} from "./setup/base";
 import {
   COMPTE_ADMIN_SOCIETE_EPREUVE,
   COMPTE_EPREUVE,

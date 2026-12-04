@@ -62,7 +62,9 @@ let app: PrismaClient | undefined;
 let reporting: PrismaClient | undefined;
 
 export function clientOwner(): PrismaClient {
-  owner ??= new PrismaClient({ datasources: { db: { url: urlOwner() } } } as Prisma.PrismaClientOptions);
+  owner ??= new PrismaClient({
+    datasources: { db: { url: urlOwner() } },
+  } as Prisma.PrismaClientOptions);
   return owner;
 }
 
@@ -105,7 +107,9 @@ export function observerSousProprietaire(raison: string): PrismaClient {
 }
 
 export function clientApp(): PrismaClient {
-  app ??= new PrismaClient({ datasources: { db: { url: urlApp() } } } as Prisma.PrismaClientOptions);
+  app ??= new PrismaClient({
+    datasources: { db: { url: urlApp() } },
+  } as Prisma.PrismaClientOptions);
   return app;
 }
 

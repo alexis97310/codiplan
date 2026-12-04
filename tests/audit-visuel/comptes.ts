@@ -7,7 +7,11 @@ import { Role } from "@/lib/auth/roles";
 import { avecSociete, avecSocieteEtRole } from "@/lib/db/rls";
 import { uuidv7 } from "@/lib/db/uuid";
 
-import { connexionPrisma, urlAdministration, urlApplicative } from "../e2e/setup/base";
+import {
+  connexionPrisma,
+  urlAdministration,
+  urlApplicative,
+} from "../e2e/setup/base";
 
 /**
  * TROIS ÉCRANS D'ACCÈS QUE LA SCÈNE PARTAGÉE NE PRODUIT PAS ELLE-MÊME :

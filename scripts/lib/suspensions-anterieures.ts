@@ -154,5 +154,7 @@ export function clientDenombrement(): PrismaClient {
         "dénombrement refuse de rendre un zéro sans avoir rien lu.",
     );
   }
-  return new PrismaClient({ datasources: { db: { url } } } as Prisma.PrismaClientOptions);
+  return new PrismaClient({
+    datasources: { db: { url } },
+  } as Prisma.PrismaClientOptions);
 }
