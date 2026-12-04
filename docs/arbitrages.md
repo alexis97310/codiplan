@@ -9863,3 +9863,35 @@ Elle ne change aucune règle métier, aucun invariant. Elle ne modifie ni `prism
 > Pour `better-auth` : quand un ticket traite `Compte.emetteur`/`issuer` côté schéma (migration qui le rend optionnel, lui donne un défaut, ou le retire), remonter `better-auth` à 1.7.29 ou plus et rejouer `pnpm test:isolation` — s'il reste vert, cette entrée se clôt ; sinon, remesurer avant de conclure. Pour `next`/`eslint-config-next` : avant de les remonter, rejouer `pnpm typecheck` avec la version visée et mesurer le pic réel (`/usr/bin/time -v`) ; s'il reste sous 6 144 Mo de tas sans échouer, cette entrée se clôt sans autre geste ; s'il échoue encore, la décision de relever `--max-old-space-size` (et de combien) revient à Alexis, pas à ce lot — poser la question plutôt que choisir un chiffre.
 
 Portée : `package.json` (`zod`, inchangé en valeur déclarée), `pnpm-lock.yaml` (`zod@4.6.7`, `better-call@1.4.0(zod@4.6.7)`), `docs/exploitation/dependances-2026-12.md` §4.
+
+## D293 — PRISMACLIENT : LES OPTIONS DE CONNEXION PASSENT TOUJOURS PAR UN TYPE EXPLICITE (9LB3-TYPECHECK-MEMOIRE-MARGE)
+
+### CE QUI A ÉTÉ MESURÉ
+
+Ce ticket reprenait la mesure laissée par D292 : `pnpm typecheck` (plafond `--max-old-space-size=6144`, 9L04A) crashait de façon reproductible — `FATAL ERROR: Ineffective mark-compacts … heap out of memory`, pic 6 467 à 6 489 Mo, trois exécutions à froid (`.tsbuildinfo` supprimé, sinon la mesure ne porte que sur les fichiers changés). Le crash est reproductible sur l'état de `main` d'AVANT ce ticket, sans toucher à `next`/`eslint-config-next` : l'incrémentalité (`"incremental": true`) n'en est pas la cause (testé avec `--incremental false`, même pic).
+
+`tsc --generateTrace` (heap temporaire relevé à 12 288 Mo pour que la mesure aille au bout) suivi de `@typescript/analyze-trace` : les points chauds ne sont PAS la taille brute des types générés par Prisma (68 modèles, `index.d.ts` à 5,4 Mo), mais une « Compare types » répétée entre deux instanciations de `PrismaClient<ClientOptions, …>`. Chaque `new PrismaClient({ datasources: { db: { url: … } } })` écrit comme un littéral inline force le vérificateur à calculer un `ReverseMappedType` propre à ce site d'appel pour inférer `ClientOptions`, puis à comparer structurellement cette instanciation au `PrismaClient` par défaut partout où le client circule — une comparaison coûteuse à travers les 68 modèles, répétée à CHAQUE site d'appel. Le dépôt en comptait 614, presque tous de forme strictement identique (`datasources: { db: { url: EXPR } }`), pour 466 fichiers — l'écrasante majorité dans `tests/e2e/**`.
+
+Preuve avant passage à l'échelle : deux fichiers corrigés (`lib/reporting/connexion.ts`, un spec e2e) ont disparu de la liste des points chauds à la mesure suivante, remplacés par les deux suivants dans l'ordre — confirmant le mécanisme site par site avant de le généraliser.
+
+### LA DÉCISION
+
+**Toute construction de `PrismaClient` qui passe des options résout désormais `ClientOptions` sur un type nommé, jamais sur un littéral inféré.** Deux formes, selon le point d'entrée :
+- `tests/e2e/**`, `tests/audit-fonctionnel/**`, `tests/audit-visuel/**` (± 450 fichiers, tous important déjà `urlAdministration`/`urlApplicative` d'un même `setup/base.ts`) : un point d'entrée unique, `connexionPrisma(url)` (`tests/e2e/setup/base.ts`), qui type l'objet d'options en `Prisma.PrismaClientOptions` avant de l'passer au constructeur.
+- Les ± 16 fichiers indépendants (`scripts/**`, `lib/reporting/connexion.ts`, `tests/isolation/**`) : une variable locale typée `Prisma.PrismaClientOptions`, ou le littéral suivi d'`as Prisma.PrismaClientOptions`.
+
+Dans les deux cas, `ClientOptions` s'unifie directement avec le type par défaut (déjà `Prisma.PrismaClientOptions` par la signature de `PrismaClient`) : plus de type propre au site d'appel, plus de comparaison coûteuse. Comportement à l'exécution inchangé à l'identique — seule l'annotation statique change.
+
+Résultat, `pnpm typecheck` à froid : 6 467 852 Ko (crash) → **2 324 460 Ko**, 96 s → **21,6 s**, mesure répétée trois fois. Couverture inchangée — vérifiée en introduisant une erreur de type volontaire dans `app/`, `lib/`, `tests/` et `scripts/` : les quatre font rougir `pnpm typecheck`, retirées ensuite.
+
+**La condition de réouverture de D292 pour `next`/`eslint-config-next` 15.5.29 est remplie, et se clôt SANS AUTRE GESTE, conformément à ses propres termes.** Rejoué (sans commit, `next`/`eslint-config-next` montés puis redescendus) : `pnpm typecheck` à froid passe désormais avec ces versions, pic 2 329 500 Ko — sous les 6 144 Mo. **Ce ticket ne monte pas la dépendance** : relever une version déjà arrêtée par une précédente décision reste hors de son périmètre (9LB3 porte sur la marge mémoire, pas sur les mises à jour de sécurité) ; le geste revient au prochain lot qui rouvre ce sujet, ou à Alexis.
+
+### CE QUE CETTE DÉCISION N'EST PAS
+
+Elle ne change aucun invariant, aucune règle métier, aucun schéma. Elle ne relève pas `--max-old-space-size`. Elle ne retire aucun fichier du typecheck. Elle ne monte pas `next`/`eslint-config-next` — seule la mesure qui aurait justifié de les monter est faite ; le geste reste à faire par un autre ticket, nommément.
+
+### CONDITION DE RÉOUVERTURE, vérifiable
+
+> Si un futur appel à `new PrismaClient({...})` réintroduit un littéral d'options non typé — dans `tests/e2e/**` sans passer par `connexionPrisma`, ou ailleurs sans annotation `Prisma.PrismaClientOptions` —, cette décision s'applique : le faire passer par la même forme plutôt que d'en inventer une autre. Si la marge se resserre à nouveau (nouveau modèle Prisma, nouvelle dépendance qui porte des types), rejouer `tsc --generateTrace` + `@typescript/analyze-trace` avant de conclure que le plafond doit monter — la cause mesurée ici n'est peut-être plus la même. Si `next`/`eslint-config-next` 15.5.29 (ou une version plus récente) sont proposés à nouveau, la mesure de ce ticket vaut déjà réponse pour 15.5.29 précisément ; pour toute version ultérieure, remesurer.
+
+Portée : `tests/e2e/setup/base.ts` (`connexionPrisma`), les ± 450 fichiers de `tests/e2e/**`, `tests/audit-fonctionnel/**`, `tests/audit-visuel/**` qui l'appellent désormais, `lib/reporting/connexion.ts`, `scripts/{controle-cloisonnement.mts,mesure-delais-import.mts,veille-hebergee.mts,lib/feries.ts,lib/partitions.ts,lib/suspensions-anterieures.ts}`, `tests/isolation/{9h1c-rattrapages-sous-role-reel.test.ts,horizon-feries-cloisonne.test.ts,migrations-sur-base-agee.test.ts,setup/db.ts,setup/global.ts}`.
