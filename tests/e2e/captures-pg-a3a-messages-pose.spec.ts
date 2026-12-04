@@ -14,7 +14,7 @@ import {
   ouvrirSaisieManuelle,
 } from "./setup/saisie-manuelle";
 import { ouvrirUneSession } from "./setup/session";
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 
 /**
  * LES CAPTURES DE PG-A3a-MESSAGES-POSE (28/09/2026) — chemin 2 de l'audit du
@@ -37,9 +37,7 @@ const SITE_PGA3A = uuidv7();
 const INTERVENTION_PGA3A = uuidv7();
 
 function admin(): PrismaClient {
-  return new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  return connexionPrisma(urlAdministration());
 }
 
 /** Six semaines après aujourd'hui, en jour civil — loin de toute fenêtre

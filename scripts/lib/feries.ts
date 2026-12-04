@@ -1,4 +1,4 @@
-import { PrismaClient } from "@prisma/client";
+import { Prisma, PrismaClient } from "@prisma/client";
 
 import {
   cleJour,
@@ -63,7 +63,7 @@ export function urlBase(): string {
 
 /** Ouvre un client sur la base visée. */
 export function clientHorizon(): PrismaClient {
-  return new PrismaClient({ datasources: { db: { url: urlBase() } } });
+  return new PrismaClient({ datasources: { db: { url: urlBase() } } } as Prisma.PrismaClientOptions);
 }
 
 /**

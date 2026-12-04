@@ -9,7 +9,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 import { fr } from "@/lib/i18n";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { COMPTE_ADMIN_SOCIETE_EPREUVE, SCENE } from "./setup/scene";
 import { ouvrirLaSessionSensible } from "./setup/session";
 
@@ -113,9 +113,7 @@ test.afterAll(() => {
 });
 
 function admin(): PrismaClient {
-  return new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  return connexionPrisma(urlAdministration());
 }
 
 let prisma: PrismaClient;

@@ -1,4 +1,3 @@
-import { PrismaClient } from "@prisma/client";
 import { expect, test } from "@playwright/test";
 
 import { fr, t } from "@/lib/i18n";
@@ -7,7 +6,7 @@ import { ZONES_GEOGRAPHIQUES } from "@/lib/sites/zones";
 import { LARGEUR_UTILE_PX } from "@/lib/theme/apparence";
 import { SOCIETES } from "@/prisma/seed-data";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { reperesDeLaScene } from "./setup/reperes";
 import { COMPTE_ADMIN_SOCIETE_EPREUVE, SCENE } from "./setup/scene";
 import { ouvrirLaSessionSensible, ouvrirUneSession } from "./setup/session";
@@ -32,9 +31,7 @@ async function motifDesAgencesPermanentes(): Promise<RegExp> {
   const codes = codima.agences.map((agence) => agence.code);
 
   const { societeId } = await reperesDeLaScene();
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   const agences = await client.agence
     .findMany({
       where: { societe_id: societeId, code: { in: codes } },

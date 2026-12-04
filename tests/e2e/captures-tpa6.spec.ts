@@ -7,7 +7,7 @@ import { test, type Page } from "@playwright/test";
 import { instantDuJour, jourDe, maintenant } from "@/lib/calendar/fuseau";
 import { uuidv7 } from "@/lib/db/uuid";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { ouvrirUneSession } from "./setup/session";
 
 /**
@@ -36,9 +36,7 @@ const AGENCE_INACTIVE_CAPTURE = uuidv7();
 const INTERVENTION_ANNULEE_CAPTURE = uuidv7();
 
 function admin(): PrismaClient {
-  return new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  return connexionPrisma(urlAdministration());
 }
 
 async function capturer(

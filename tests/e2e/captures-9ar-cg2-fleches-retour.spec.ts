@@ -3,10 +3,9 @@ import { mkdirSync, unlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { PrismaClient } from "@prisma/client";
 import { expect, type Page, test } from "@playwright/test";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { COMPTE_ADMIN_SOCIETE_EPREUVE } from "./setup/scene";
 import { ouvrirLaSessionSensible } from "./setup/session";
 
@@ -42,9 +41,7 @@ const CHEMIN_SESSION = join(tmpdir(), `e2e-session-9ar-${randomUUID()}.json`);
 test.use({ storageState: CHEMIN_SESSION });
 
 test.beforeAll(async ({ browser }) => {
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     const societe = await client.societe.findFirstOrThrow({
       where: { code: "CODIMA-NC" },

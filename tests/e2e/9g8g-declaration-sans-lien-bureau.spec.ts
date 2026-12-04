@@ -9,7 +9,7 @@ import { uuidv7 } from "@/lib/db/uuid";
 import { fr } from "@/lib/i18n";
 import { fermeAuTechnicienParD221 } from "@/lib/navigation/redirection-technicien";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { reperesDeLaScene } from "./setup/reperes";
 import { COMPTE_TECHNICIEN_EPREUVE } from "./setup/scene";
 import { ouvrirLaSessionSensible, ouvrirUneSession } from "./setup/session";
@@ -39,9 +39,7 @@ const JOUR_INTERVENTION = "2031-06-10";
 let intervention9g8g = "";
 
 function admin(): PrismaClient {
-  return new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  return connexionPrisma(urlAdministration());
 }
 
 /** La référence affichée, LUE depuis la même fonction que l'écran (I10). */

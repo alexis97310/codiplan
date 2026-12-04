@@ -7,7 +7,7 @@ import { instantDuJour, jourDe, maintenant } from "@/lib/calendar/fuseau";
 import { schemaFuseau } from "@/lib/calendar/fuseau-saisie";
 import { fr } from "@/lib/i18n";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { COMPTE_TECHNICIEN_EPREUVE } from "./setup/scene";
 import { ouvrirLaSessionSensible, ouvrirUneSession } from "./setup/session";
 
@@ -47,9 +47,7 @@ let familleId: string;
 let modeleId: string;
 
 test.beforeAll(async () => {
-  admin = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  admin = connexionPrisma(urlAdministration());
 
   const societe = await admin.societe.findFirstOrThrow({
     where: { code: SOCIETE_CODE },

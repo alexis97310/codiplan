@@ -8,7 +8,7 @@ import { cleJour, jourDe, maintenant } from "@/lib/calendar/fuseau";
 import { uuidv7 } from "@/lib/db/uuid";
 import { fr } from "@/lib/i18n";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { creneauLibreDepuis } from "./setup/creneaux";
 import { reperesDeLaScene } from "./setup/reperes";
 import { COMPTE_TECHNICIEN_EPREUVE, MOT_DE_PASSE_EPREUVE } from "./setup/scene";
@@ -34,9 +34,7 @@ async function capturer(page: Page, nom: string): Promise<void> {
 }
 
 function admin(): PrismaClient {
-  return new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  return connexionPrisma(urlAdministration());
 }
 
 async function ouvrirLaSessionDuTerrain(page: Page): Promise<void> {

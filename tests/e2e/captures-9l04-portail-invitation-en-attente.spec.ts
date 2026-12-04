@@ -1,7 +1,6 @@
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 
-import { PrismaClient } from "@prisma/client";
 import { expect, test, type Page } from "@playwright/test";
 
 import { type ContexteSession } from "@/lib/auth/contexte";
@@ -10,7 +9,7 @@ import { choisirLePremierMotDePasse } from "@/lib/auth/premier-acces";
 import { Role } from "@/lib/auth/roles";
 import { fr } from "@/lib/i18n";
 
-import { urlAdministration, urlApplicative } from "./setup/base";
+import { connexionPrisma, urlAdministration, urlApplicative } from "./setup/base";
 import { COMPTE_ADMIN_SOCIETE_EPREUVE } from "./setup/scene";
 
 /**
@@ -86,9 +85,7 @@ async function preparerUnCompte(email: string): Promise<{
   clientEnAttenteNom: string;
   societeNom: string;
 }> {
-  const admin = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const admin = connexionPrisma(urlAdministration());
   try {
     const utilisateurAdmin = await admin.utilisateur.findFirstOrThrow({
       where: { email: COMPTE_ADMIN_SOCIETE_EPREUVE },
@@ -133,9 +130,7 @@ async function preparerUnCompte(email: string): Promise<{
       },
     });
 
-    const applicatif = new PrismaClient({
-      datasources: { db: { url: urlApplicative() } },
-    });
+    const applicatif = connexionPrisma(urlApplicative());
     try {
       const premiere = await inviterClientAuPortail(
         contexte,
@@ -274,9 +269,7 @@ for (const largeur of [1280, 375] as const) {
       await page.waitForURL(/\/portail/);
       await capturer(page, "apres-refus-portail", largeur);
 
-      const admin = new PrismaClient({
-        datasources: { db: { url: urlAdministration() } },
-      });
+      const admin = connexionPrisma(urlAdministration());
       try {
         const refuse = await admin.utilisateurClient.findFirstOrThrow({
           where: {

@@ -8,7 +8,7 @@ import { jourSuivant } from "@/lib/calendar/fuseau";
 import { fr } from "@/lib/i18n";
 import { uuidv7 } from "@/lib/db/uuid";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { choisirPriorite } from "./setup/formulaire-creation";
 import { reperesDeLaScene } from "./setup/reperes";
 import {
@@ -39,9 +39,7 @@ let jourCible: ReturnType<typeof jourDeLaScene>;
 let lundiDeLaFenetre: ReturnType<typeof jourDeLaScene>;
 
 function admin(): PrismaClient {
-  return new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  return connexionPrisma(urlAdministration());
 }
 
 test.beforeAll(async () => {

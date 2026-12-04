@@ -12,7 +12,7 @@ import { avecContexteRls } from "@/lib/db/rls";
 import { uuidv7 } from "@/lib/db/uuid";
 import { fr } from "@/lib/i18n";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { MOT_DE_PASSE_EPREUVE } from "./setup/scene";
 
 /**
@@ -48,9 +48,7 @@ async function capturer(
 }
 
 function admin(): PrismaClient {
-  return new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  return connexionPrisma(urlAdministration());
 }
 
 function urlApplicative(): string {
@@ -77,9 +75,7 @@ async function nouveauCompte(etiquette: string): Promise<string> {
   }
 
   const email = `9cw.${etiquette}@codima.test`;
-  const applicatif = new PrismaClient({
-    datasources: { db: { url: urlApplicative() } },
-  });
+  const applicatif = connexionPrisma(urlApplicative());
   try {
     const authAdmin = creerAuth(applicatif, {
       societeId,

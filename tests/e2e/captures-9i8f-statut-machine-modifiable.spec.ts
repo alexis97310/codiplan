@@ -7,7 +7,7 @@ import { test, type Page } from "@playwright/test";
 import { fr } from "@/lib/i18n";
 import { engendrerJetonQr } from "@/lib/machines/qr";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { choisirMachine, choisirPriorite } from "./setup/formulaire-creation";
 import { choisirResultatParTexte } from "./setup/selecteur-recherche";
 import { ouvrirUneSession } from "./setup/session";
@@ -57,9 +57,7 @@ async function nettoyer(client: PrismaClient): Promise<void> {
 }
 
 test.beforeAll(async () => {
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     await nettoyer(client);
     const societe = await client.societe.findFirstOrThrow({
@@ -109,9 +107,7 @@ test.beforeAll(async () => {
 });
 
 test.afterAll(async () => {
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     await nettoyer(client);
   } finally {

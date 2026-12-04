@@ -1,10 +1,9 @@
-import { PrismaClient } from "@prisma/client";
 import { expect, test } from "@playwright/test";
 
 import { dateCivile, jourSuivant, type JourLocal } from "@/lib/calendar/fuseau";
 import { fr } from "@/lib/i18n";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { reperesDeLaScene } from "./setup/reperes";
 import {
   dialogueOuvert,
@@ -92,9 +91,7 @@ function jourVise(rang: number): JourLocal {
 test.beforeAll(async () => {
   reperes = await reperesDeLaScene();
   lundiVise = jourSuivant(reperes.lundi, 7 * SEMAINES_DE_DECALAGE);
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     weber = (
       await client.utilisateur.findFirstOrThrow({

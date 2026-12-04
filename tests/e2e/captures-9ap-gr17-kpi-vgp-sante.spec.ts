@@ -1,10 +1,9 @@
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 
-import { PrismaClient } from "@prisma/client";
 import { expect, type Page, test } from "@playwright/test";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { ouvrirUneSession } from "./setup/session";
 
 /**
@@ -29,9 +28,7 @@ const DOSSIER = process.env.CAPTURES_9AP ?? "";
 let machineDepasseeId: string;
 
 test.beforeAll(async () => {
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     const machine = await client.machine.findFirstOrThrow({
       where: { numero_serie: "NUS-SPL-2022-0007" },

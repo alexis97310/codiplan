@@ -4,7 +4,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { uuidv7 } from "@/lib/db/uuid";
 import { fr } from "@/lib/i18n";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import {
   COMPTE_ADMIN_SOCIETE_EPREUVE,
   COMPTE_TECHNICIEN_EPREUVE,
@@ -29,9 +29,7 @@ import { ouvrirLaSessionSensible, ouvrirUneSession } from "./setup/session";
 test.describe.configure({ mode: "serial" });
 
 function admin(): PrismaClient {
-  return new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  return connexionPrisma(urlAdministration());
 }
 
 const FAMILLE_ACTIVE = uuidv7();

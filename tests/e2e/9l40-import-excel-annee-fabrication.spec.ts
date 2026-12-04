@@ -7,7 +7,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { uuidv7 } from "@/lib/db/uuid";
 import { fr } from "@/lib/i18n";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { fabriquerLeClasseurEquipements } from "./setup/classeur-equipements";
 import { reperesDeLaScene } from "./setup/reperes";
 import { SCENE_9L40 } from "./setup/scene-9l40";
@@ -45,9 +45,7 @@ const SITE_LIBELLE_9L40 = "9L40-Site";
 const SERIE_9L40 = "9L40-SN-ANNEE-FAB";
 
 function admin(): PrismaClient {
-  return new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  return connexionPrisma(urlAdministration());
 }
 
 async function nettoyer(client: PrismaClient): Promise<void> {

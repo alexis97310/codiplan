@@ -8,7 +8,7 @@ import { instantAMinutes, jourSuivant } from "@/lib/calendar/fuseau";
 import { fr } from "@/lib/i18n";
 import { uuidv7 } from "@/lib/db/uuid";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import {
   COMPTE_ADMIN_SOCIETE_EPREUVE,
   COMPTE_TECHNICIEN_EPREUVE,
@@ -45,9 +45,7 @@ async function capturer(
 }
 
 function admin(): PrismaClient {
-  return new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  return connexionPrisma(urlAdministration());
 }
 
 async function connecterTechnicien(page: Page): Promise<void> {

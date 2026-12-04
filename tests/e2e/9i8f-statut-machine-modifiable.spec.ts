@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 import { fr } from "@/lib/i18n";
 import { engendrerJetonQr } from "@/lib/machines/qr";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { choisirMachine, choisirPriorite } from "./setup/formulaire-creation";
 import { choisirResultatParTexte } from "./setup/selecteur-recherche";
 import { ouvrirUneSession } from "./setup/session";
@@ -57,9 +57,7 @@ async function nettoyer(client: PrismaClient): Promise<void> {
 }
 
 test.beforeAll(async () => {
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     await nettoyer(client);
     const societe = await client.societe.findFirstOrThrow({
@@ -110,9 +108,7 @@ test.beforeAll(async () => {
 });
 
 test.afterAll(async () => {
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     await nettoyer(client);
   } finally {
@@ -256,9 +252,7 @@ test("une demande créée « en panne » le montre sur la fiche machine ; le bou
 test("une machine « remplacee » choisie dans le volet « nouvelle demande » n'affiche plus le champ « état de la machine », seulement son état en lecture", async ({
   page,
 }) => {
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     await client.machine.update({
       where: { id: MACHINE_ID },

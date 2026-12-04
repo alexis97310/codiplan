@@ -12,7 +12,7 @@ import { uuidv7 } from "@/lib/db/uuid";
 import { fr } from "@/lib/i18n";
 import { engendrerJetonQr } from "@/lib/machines/qr";
 
-import { urlAdministration, urlApplicative } from "./setup/base";
+import { connexionPrisma, urlAdministration, urlApplicative } from "./setup/base";
 import { reperesDeLaScene } from "./setup/reperes";
 import { COMPTE_TECHNICIEN_EPREUVE, MOT_DE_PASSE_EPREUVE } from "./setup/scene";
 import { ouvrirUneSession } from "./setup/session";
@@ -57,9 +57,7 @@ async function capturer(
 }
 
 function admin(): PrismaClient {
-  return new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  return connexionPrisma(urlAdministration());
 }
 
 /** Même lecture que `captures-9j08a-portail-bon.spec.ts`. */
@@ -224,9 +222,7 @@ test.beforeAll(async () => {
       adresseIp: null,
       clientId: null,
     };
-    const applicatif = new PrismaClient({
-      datasources: { db: { url: urlApplicative() } },
-    });
+    const applicatif = connexionPrisma(urlApplicative());
     try {
       const invitation = await inviterClientAuPortail(
         contexteAdmin,

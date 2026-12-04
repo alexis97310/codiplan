@@ -9,7 +9,7 @@ import { avecContexteRls } from "@/lib/db/rls";
 import { uuidv7 } from "@/lib/db/uuid";
 import { fr } from "@/lib/i18n";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { MOT_DE_PASSE_EPREUVE } from "./setup/scene";
 
 /**
@@ -28,9 +28,7 @@ test.describe.configure({ mode: "serial" });
 const dictionnaire = fr as Record<string, string>;
 
 function admin(): PrismaClient {
-  return new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  return connexionPrisma(urlAdministration());
 }
 
 function urlApplicative(): string {
@@ -60,9 +58,7 @@ test.beforeAll(async () => {
     await proprietaire.$disconnect();
   }
 
-  const applicatif = new PrismaClient({
-    datasources: { db: { url: urlApplicative() } },
-  });
+  const applicatif = connexionPrisma(urlApplicative());
   try {
     const authAdmin = creerAuth(applicatif, {
       societeId,

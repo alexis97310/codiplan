@@ -1,4 +1,4 @@
-import { PrismaClient } from "@prisma/client";
+import { Prisma, PrismaClient } from "@prisma/client";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { lireAgences } from "../../scripts/lib/feries";
@@ -57,7 +57,7 @@ let connexion: PrismaClient | undefined;
 function clientConnexion(): PrismaClient {
   connexion ??= new PrismaClient({
     datasources: { db: { url: urlSous(ROLE_CONNEXION) } },
-  });
+  } as Prisma.PrismaClientOptions);
   return connexion;
 }
 

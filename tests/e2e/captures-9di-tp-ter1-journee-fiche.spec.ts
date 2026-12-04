@@ -9,7 +9,7 @@ import { cleJour, jourDe, maintenant } from "@/lib/calendar/fuseau";
 import { fr } from "@/lib/i18n";
 import { engendrerJetonQr } from "@/lib/machines/qr";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { reperesDeLaScene } from "./setup/reperes";
 import { COMPTE_TECHNICIEN_EPREUVE, MOT_DE_PASSE_EPREUVE } from "./setup/scene";
 
@@ -75,9 +75,7 @@ async function nettoyer(client: PrismaClient): Promise<void> {
 
 test.beforeAll(async () => {
   const reperes = await reperesDeLaScene();
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     await nettoyer(client);
     const agence = await client.agence.findFirstOrThrow({
@@ -205,9 +203,7 @@ test.beforeAll(async () => {
 });
 
 test.afterAll(async () => {
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     await nettoyer(client);
   } finally {

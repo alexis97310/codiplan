@@ -9,7 +9,7 @@ import { fr } from "@/lib/i18n";
 import { uuidv7 } from "@/lib/db/uuid";
 import { mesurer } from "@/scripts/lib/mesure-captures";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { glisser } from "./setup/glisser";
 import { reperesDeLaScene } from "./setup/reperes";
 import {
@@ -50,9 +50,7 @@ let reperes: ReperesDeScene;
 let jourCle: string;
 
 function admin(): PrismaClient {
-  return new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  return connexionPrisma(urlAdministration());
 }
 
 test.beforeAll(async () => {

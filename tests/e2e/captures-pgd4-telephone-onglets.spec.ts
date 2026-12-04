@@ -7,7 +7,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { instantAMinutes, jourSuivant } from "@/lib/calendar/fuseau";
 import { uuidv7 } from "@/lib/db/uuid";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { reperesDeLaScene } from "./setup/reperes";
 import {
   MARDI,
@@ -40,9 +40,7 @@ let jour: ReturnType<typeof jourDeLaScene>;
 let lundiDeLaFenetre: ReturnType<typeof jourDeLaScene>;
 
 function admin(): PrismaClient {
-  return new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  return connexionPrisma(urlAdministration());
 }
 
 test.beforeAll(async () => {

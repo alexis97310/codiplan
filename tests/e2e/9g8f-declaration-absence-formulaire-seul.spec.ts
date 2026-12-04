@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 import { fr } from "@/lib/i18n";
 import { fermeAuTechnicienParD221 } from "@/lib/navigation/redirection-technicien";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { reperesDeLaScene } from "./setup/reperes";
 import { COMPTE_TECHNICIEN_EPREUVE } from "./setup/scene";
 import { ouvrirLaSessionSensible } from "./setup/session";
@@ -36,9 +36,7 @@ const DU = "2031-03-10";
 const AU = "2031-03-11";
 
 function admin(): PrismaClient {
-  return new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  return connexionPrisma(urlAdministration());
 }
 
 test.afterAll(async () => {

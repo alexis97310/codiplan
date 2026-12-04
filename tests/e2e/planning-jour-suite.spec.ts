@@ -9,7 +9,7 @@ import {
 import { fr } from "@/lib/i18n";
 import { uuidv7 } from "@/lib/db/uuid";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { glisser } from "./setup/glisser";
 import { reperesDeLaScene } from "./setup/reperes";
 import {
@@ -90,9 +90,7 @@ async function heureLibre(
   technicienId: string,
   preferee: number,
 ): Promise<number> {
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     for (const decalage of [0, 30, -30, 60, -60, 90, -90, 120, -120]) {
       const minutes = preferee + decalage;
@@ -147,9 +145,7 @@ async function creerLigneSansHeure(
   dureeEstimeeMin: number,
 ): Promise<string> {
   const id = uuidv7();
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     const site = await lieu(client, reperes.societeId, codeAgence);
     await client.intervention.create({
@@ -185,9 +181,7 @@ async function creerCarteDeLaFile(
   codeAgence: "KONE" | "DUCOS",
 ): Promise<string> {
   const id = uuidv7();
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     const site = await lieu(client, reperes.societeId, codeAgence);
     await client.intervention.create({
@@ -217,9 +211,7 @@ async function creerCarteDeLaFile(
 }
 
 async function retirerIntervention(id: string): Promise<void> {
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     await client.$executeRawUnsafe(
       `DELETE FROM "segment_travail" WHERE "intervention_id" = $1::uuid`,
@@ -232,9 +224,7 @@ async function retirerIntervention(id: string): Promise<void> {
 }
 
 async function declarerAbsence(technicienId: string): Promise<string> {
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     const date = new Date(Date.UTC(jour.annee, jour.mois - 1, jour.jour));
     const absence = await client.absence.create({
@@ -253,9 +243,7 @@ async function declarerAbsence(technicienId: string): Promise<string> {
 }
 
 async function retirerAbsence(id: string): Promise<void> {
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     await client.absence.deleteMany({ where: { id } });
   } finally {
@@ -272,9 +260,7 @@ type LigneBase = {
 };
 
 async function relire(id: string): Promise<LigneBase> {
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     return await client.intervention.findUniqueOrThrow({
       where: { id },

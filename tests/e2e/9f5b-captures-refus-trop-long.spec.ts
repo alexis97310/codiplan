@@ -9,8 +9,7 @@ import { choisirPriorite } from "./setup/formulaire-creation";
 import { reperesDeLaScene } from "./setup/reperes";
 import { choisirResultatParTexte } from "./setup/selecteur-recherche";
 import { ouvrirLaSessionSensible } from "./setup/session";
-import { PrismaClient } from "@prisma/client";
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 
 /**
  * CAPTURE DU POINT 1 (constat 1 de l'audit fonctionnel 9F5) — le refus
@@ -37,9 +36,7 @@ async function capturer(
 
 async function libelleSiteDucos(): Promise<string> {
   const reperes = await reperesDeLaScene();
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     const site = await client.site.findFirstOrThrow({
       where: { societe_id: reperes.societeId, agence: { code: "DUCOS" } },

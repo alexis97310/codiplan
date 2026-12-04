@@ -1,11 +1,10 @@
-import { PrismaClient } from "@prisma/client";
 import { expect, test } from "@playwright/test";
 
 import { jourSuivant } from "@/lib/calendar/fuseau";
 import { fr } from "@/lib/i18n";
 import { uuidv7 } from "@/lib/db/uuid";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { glisser } from "./setup/glisser";
 import { reperesDeLaScene } from "./setup/reperes";
 import {
@@ -52,9 +51,7 @@ async function creerInterventionAPlanifier(
   const interventionId = uuidv7();
   const clientId = uuidv7();
   const siteId = uuidv7();
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     const agence = await client.agence.findFirstOrThrow({
       where: { societe_id: reperes.societeId, code: codeAgence },
@@ -111,9 +108,7 @@ async function creerInterventionAPlanifier(
 async function retirerIntervention(
   intervention: InterventionAPlanifier,
 ): Promise<void> {
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     await client.$executeRawUnsafe(
       `DELETE FROM "segment_travail" WHERE "intervention_id" = $1::uuid`,
@@ -134,9 +129,7 @@ async function declarerAbsence(
   technicienId: string,
   jour: { annee: number; mois: number; jour: number },
 ): Promise<string> {
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     const date = new Date(Date.UTC(jour.annee, jour.mois - 1, jour.jour));
     const absence = await client.absence.create({
@@ -155,9 +148,7 @@ async function declarerAbsence(
 }
 
 async function retirerAbsence(id: string): Promise<void> {
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     await client.absence.deleteMany({ where: { id } });
   } finally {
@@ -249,9 +240,7 @@ test("le dépôt d'une carte de la file ouvre la fenêtre de pose, sans écrire 
     expect(reponse.ok()).toBe(true);
     await page.waitForLoadState("load");
 
-    const client = new PrismaClient({
-      datasources: { db: { url: urlAdministration() } },
-    });
+    const client = connexionPrisma(urlAdministration());
     try {
       const apres = await client.intervention.findUniqueOrThrow({
         where: { id: interventionId },

@@ -7,7 +7,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { fr } from "@/lib/i18n";
 import { uuidv7 } from "@/lib/db/uuid";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { reperesDeLaScene } from "./setup/reperes";
 import {
   MERCREDI,
@@ -53,9 +53,7 @@ async function capturer(
 }
 
 function admin(): PrismaClient {
-  return new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  return connexionPrisma(urlAdministration());
 }
 
 const SITE_SEME_KONE = "Dépôt de brousse";

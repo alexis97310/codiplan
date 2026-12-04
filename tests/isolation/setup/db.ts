@@ -1,4 +1,4 @@
-import { PrismaClient } from "@prisma/client";
+import { Prisma, PrismaClient } from "@prisma/client";
 
 import { Role as RoleCanonique, type Role } from "@/lib/auth/roles";
 import { avecContexteRls, type ContexteRls } from "@/lib/db/rls";
@@ -62,7 +62,7 @@ let app: PrismaClient | undefined;
 let reporting: PrismaClient | undefined;
 
 export function clientOwner(): PrismaClient {
-  owner ??= new PrismaClient({ datasources: { db: { url: urlOwner() } } });
+  owner ??= new PrismaClient({ datasources: { db: { url: urlOwner() } } } as Prisma.PrismaClientOptions);
   return owner;
 }
 
@@ -105,14 +105,14 @@ export function observerSousProprietaire(raison: string): PrismaClient {
 }
 
 export function clientApp(): PrismaClient {
-  app ??= new PrismaClient({ datasources: { db: { url: urlApp() } } });
+  app ??= new PrismaClient({ datasources: { db: { url: urlApp() } } } as Prisma.PrismaClientOptions);
   return app;
 }
 
 export function clientReporting(): PrismaClient {
   reporting ??= new PrismaClient({
     datasources: { db: { url: urlReporting() } },
-  });
+  } as Prisma.PrismaClientOptions);
   return reporting;
 }
 

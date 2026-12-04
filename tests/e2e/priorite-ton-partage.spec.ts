@@ -6,7 +6,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 import { fr } from "@/lib/i18n";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { reperesDeLaScene } from "./setup/reperes";
 import { ouvrirUneSession } from "./setup/session";
 
@@ -47,9 +47,7 @@ let client: PrismaClient;
 test.beforeAll(async () => {
   const reperes = await reperesDeLaScene();
   societeId = reperes.societeId;
-  client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  client = connexionPrisma(urlAdministration());
   const ducos = await client.agence.findFirstOrThrow({
     where: { societe_id: societeId, code: "DUCOS" },
     select: { id: true },

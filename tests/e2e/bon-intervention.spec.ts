@@ -1,7 +1,6 @@
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 
-import { PrismaClient } from "@prisma/client";
 import { expect, test, type Page } from "@playwright/test";
 
 import {
@@ -12,7 +11,7 @@ import { fr } from "@/lib/i18n";
 import { conditionsDeFacturation } from "@/lib/tarification/conditions";
 import { REGLE_PAR_DEFAUT } from "@/lib/tarification/valorisation";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { reperesDeLaScene } from "./setup/reperes";
 import { COMPTE_ADMIN_SOCIETE_EPREUVE, FORFAITS_SCENE } from "./setup/scene";
 import { ouvrirLaSessionSensible, ouvrirUneSession } from "./setup/session";
@@ -86,9 +85,7 @@ const FICHE_BON_TERMINEE = "01a0f200-0000-7000-8000-000000000001";
 
 test.beforeAll(async () => {
   const reperes = await reperesDeLaScene();
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     const ducos = await client.agence.findFirstOrThrow({
       where: { societe_id: reperes.societeId, code: "DUCOS" },

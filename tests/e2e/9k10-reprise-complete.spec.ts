@@ -14,7 +14,7 @@ import {
   qualifierSuite,
 } from "@/lib/suite-a-donner/depot";
 
-import { urlAdministration, urlApplicative } from "./setup/base";
+import { connexionPrisma, urlAdministration, urlApplicative } from "./setup/base";
 import { cleDeJour } from "./setup/scene";
 import { ouvrirUneSession } from "./setup/session";
 
@@ -47,9 +47,7 @@ const REFERENCE_CLIENT_9K10 = fr["9k10.e2e.reference_client"];
 const NOM_CONTACT_9K10 = fr["9k10.e2e.contact_nom"];
 
 function admin(): PrismaClient {
-  return new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  return connexionPrisma(urlAdministration());
 }
 
 let interventionOrigineId = "";
@@ -221,9 +219,7 @@ test.beforeAll(async () => {
       adresseIp: null,
       clientId: null,
     };
-    const applicatif = new PrismaClient({
-      datasources: { db: { url: urlApplicative() } },
-    });
+    const applicatif = connexionPrisma(urlApplicative());
     try {
       suiteADonnerId = await qualifierSuite(
         contexte,

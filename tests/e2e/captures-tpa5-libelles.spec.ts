@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { PrismaClient } from "@prisma/client";
 import { test, type Page } from "@playwright/test";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { ouvrirUneSession } from "./setup/session";
 
 /**
@@ -41,9 +41,7 @@ const DOSSIER = process.env.CAPTURES_TPA5 ?? "";
 const PHASE = process.env.CAPTURES_TPA5_PHASE ?? "apres";
 
 function admin(): PrismaClient {
-  return new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  return connexionPrisma(urlAdministration());
 }
 
 async function capturer(

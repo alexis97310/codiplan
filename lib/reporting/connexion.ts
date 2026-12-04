@@ -1,4 +1,4 @@
-import { EvenementAcces, PrismaClient } from "@prisma/client";
+import { EvenementAcces, Prisma, PrismaClient } from "@prisma/client";
 
 import { avecDesignationAuth } from "@/lib/auth/lecture-identite";
 import type { Role } from "@/lib/auth/roles";
@@ -55,9 +55,10 @@ function urlConsolidation(): string {
  * n'utilise pas le reporting n'ouvre jamais cette connexion.
  */
 export function clientConsolidation(): PrismaClient {
-  global.prismaConsolidation ??= new PrismaClient({
+  const options: Prisma.PrismaClientOptions = {
     datasources: { db: { url: urlConsolidation() } },
-  });
+  };
+  global.prismaConsolidation ??= new PrismaClient(options);
   return global.prismaConsolidation;
 }
 

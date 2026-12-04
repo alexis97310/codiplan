@@ -1,10 +1,9 @@
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 
-import { PrismaClient } from "@prisma/client";
 import { expect, test, type Page } from "@playwright/test";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { ouvrirUneSession } from "./setup/session";
 
 /**
@@ -41,9 +40,7 @@ const TOUTES_LES_INTERVENTIONS = [
 ];
 
 test.beforeAll(async () => {
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     const societe = await client.societe.findFirstOrThrow({
       where: { code: "CODIMA-NC" },
@@ -144,9 +141,7 @@ test.beforeAll(async () => {
 });
 
 test.afterAll(async () => {
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     await client.intervention.deleteMany({
       where: { id: { in: TOUTES_LES_INTERVENTIONS } },

@@ -1,7 +1,6 @@
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 
-import { PrismaClient } from "@prisma/client";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
 import { type ContexteSession } from "@/lib/auth/contexte";
@@ -10,7 +9,7 @@ import { uuidv7 } from "@/lib/db/uuid";
 import { fr } from "@/lib/i18n";
 import { qualifierSuite } from "@/lib/suite-a-donner/depot";
 
-import { urlAdministration, urlApplicative } from "./setup/base";
+import { connexionPrisma, urlAdministration, urlApplicative } from "./setup/base";
 import { ouvrirUneSession } from "./setup/session";
 
 /**
@@ -70,9 +69,7 @@ function ligneDuMotif(page: Page, motif: string): Locator {
 }
 
 async function preparerLaScene(): Promise<void> {
-  const admin = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const admin = connexionPrisma(urlAdministration());
   try {
     const utilisateur = await admin.utilisateur.findFirstOrThrow({
       where: { email: "adv@codima.test" },
@@ -113,9 +110,7 @@ async function preparerLaScene(): Promise<void> {
     interventionBId = await creerInterventionCloturee(MOTIF_B);
     interventionCId = await creerInterventionCloturee(MOTIF_C);
 
-    const applicatif = new PrismaClient({
-      datasources: { db: { url: urlApplicative() } },
-    });
+    const applicatif = connexionPrisma(urlApplicative());
     const contexte: ContexteSession = {
       utilisateurId: utilisateur.id,
       societeId,
@@ -137,9 +132,7 @@ async function preparerLaScene(): Promise<void> {
 }
 
 async function effacerLaScene(): Promise<void> {
-  const admin = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const admin = connexionPrisma(urlAdministration());
   try {
     for (const id of [suiteAId, suiteBId, suiteCId]) {
       if (id !== "") {

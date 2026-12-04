@@ -8,7 +8,7 @@ import { expect, type Page, test } from "@playwright/test";
 
 import { fr } from "@/lib/i18n";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { reperesDeLaScene } from "./setup/reperes";
 import {
   COMPTE_ADMIN_SOCIETE_EPREUVE,
@@ -109,9 +109,7 @@ async function nettoyer(client: PrismaClient): Promise<void> {
 }
 
 async function retirerLeLogo(): Promise<void> {
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     const reperes = await reperesDeLaScene();
     await client.societe.update({
@@ -125,9 +123,7 @@ async function retirerLeLogo(): Promise<void> {
 
 test.beforeAll(async () => {
   const reperes = await reperesDeLaScene();
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     await nettoyer(client);
     const agence = await client.agence.findFirstOrThrow({
@@ -181,9 +177,7 @@ test.beforeAll(async () => {
 
 test.afterAll(async () => {
   await retirerLeLogo();
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     await nettoyer(client);
   } finally {

@@ -1,10 +1,9 @@
-import { PrismaClient } from "@prisma/client";
 import { expect, test } from "@playwright/test";
 
 import { fr } from "@/lib/i18n";
 import { uuidv7 } from "@/lib/db/uuid";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { reperesDeLaScene } from "./setup/reperes";
 import { cleDeJour } from "./setup/scene";
 import { ouvrirUneSession } from "./setup/session";
@@ -20,9 +19,7 @@ import { ouvrirUneSession } from "./setup/session";
 
 async function creerInterventionAPlanifier(societeId: string): Promise<string> {
   const id = uuidv7();
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     const agence = await client.agence.findFirstOrThrow({
       where: { societe_id: societeId, code: "DUCOS" },
@@ -63,9 +60,7 @@ async function creerInterventionAPlanifier(societeId: string): Promise<string> {
 }
 
 async function retirerIntervention(id: string): Promise<void> {
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     await client.intervention.deleteMany({ where: { id } });
   } finally {

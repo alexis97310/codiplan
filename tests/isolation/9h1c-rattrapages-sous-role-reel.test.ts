@@ -9,7 +9,7 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { PrismaClient } from "@prisma/client";
+import { Prisma, PrismaClient } from "@prisma/client";
 import { afterAll, describe, expect, it } from "vitest";
 
 import { fermerClients, urlOwner } from "./setup/db";
@@ -104,7 +104,7 @@ afterAll(async () => {
   await clientProprietaire?.$disconnect();
   const administration = new PrismaClient({
     datasources: { db: { url: urlOwner() } },
-  });
+  } as Prisma.PrismaClientOptions);
   try {
     await administration.$executeRawUnsafe(`DROP DATABASE IF EXISTS "${BASE}"`);
     await administration.$executeRawUnsafe(
@@ -138,7 +138,7 @@ describe("les rattrapages de 9H1 et 9H2, sous le propriétaire NON superutilisat
 
     const administration = new PrismaClient({
       datasources: { db: { url: urlOwner() } },
-    });
+    } as Prisma.PrismaClientOptions);
     try {
       await administration.$executeRawUnsafe(
         `DROP DATABASE IF EXISTS "${BASE}"`,
@@ -201,7 +201,7 @@ describe("les rattrapages de 9H1 et 9H2, sous le propriétaire NON superutilisat
 
     clientProprietaire = new PrismaClient({
       datasources: { db: { url: urlSousProprietaire() } },
-    });
+    } as Prisma.PrismaClientOptions);
 
     // ── 2. L'AMORCE — FORCE est levé pour la durée du seul peuplement ────
     //

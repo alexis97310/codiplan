@@ -8,7 +8,7 @@ import { habilitationExigeeSurLeSite } from "@/app/(back-office)/interventions/p
 import { instantDuJour, jourDe, maintenant } from "@/lib/calendar/fuseau";
 import { fr } from "@/lib/i18n";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { creneauLibreDepuis } from "./setup/creneaux";
 import { reperesDeLaScene } from "./setup/reperes";
 import { COMPTE_RS_EPREUVE, MOT_DE_PASSE_EPREUVE } from "./setup/scene";
@@ -44,9 +44,7 @@ const HABILITATION_CODE = fr["9ee.e2e.habilitation_code"];
 const PIECE_REF = fr["9ee.e2e.piece_ref"];
 
 function admin(): PrismaClient {
-  return new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  return connexionPrisma(urlAdministration());
 }
 
 test.beforeAll(async () => {

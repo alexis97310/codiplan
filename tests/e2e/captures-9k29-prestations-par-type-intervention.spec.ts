@@ -7,7 +7,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { uuidv7 } from "@/lib/db/uuid";
 import { fr } from "@/lib/i18n";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { reperesDeLaScene } from "./setup/reperes";
 import {
   COMPTE_ADMIN_SOCIETE_EPREUVE,
@@ -46,9 +46,7 @@ const INTERVENTION_PREVENTIVE_9K29C = uuidv7();
 const PRESTATION_9K29C = uuidv7();
 
 function admin(): PrismaClient {
-  return new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  return connexionPrisma(urlAdministration());
 }
 
 test.beforeAll(async () => {

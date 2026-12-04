@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 import { fr } from "@/lib/i18n";
 import { uuidv7 } from "@/lib/db/uuid";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import {
   CODE_FAMILLE_A_9EKM,
   CODE_FAMILLE_B_9EKM,
@@ -45,9 +45,7 @@ const MODELE_B_9EKM = uuidv7();
 const machinesCreees: string[] = [];
 
 function admin(): PrismaClient {
-  return new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  return connexionPrisma(urlAdministration());
 }
 
 test.beforeAll(async () => {

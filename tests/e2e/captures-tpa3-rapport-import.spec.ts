@@ -10,7 +10,7 @@ import {
   fabriquerLeClasseurTpa3LigneValide,
   fabriquerLeClasseurTpa3RejetsGroupes,
 } from "./setup/classeur-tpa3";
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { ouvrirUneSession } from "./setup/session";
 
 /**
@@ -38,9 +38,7 @@ const PREFIXE = "TPA3-capture-applique-";
 const idsDesLots: string[] = [];
 
 function admin(): PrismaClient {
-  return new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  return connexionPrisma(urlAdministration());
 }
 
 test.afterAll(async () => {

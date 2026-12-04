@@ -1,7 +1,6 @@
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 
-import { PrismaClient } from "@prisma/client";
 import { expect, test, type Page } from "@playwright/test";
 
 import { instantAMinutes } from "@/lib/calendar/fuseau";
@@ -10,7 +9,7 @@ import { Role } from "@/lib/auth/roles";
 import { uuidv7 } from "@/lib/db/uuid";
 import { fr } from "@/lib/i18n";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { glisser } from "./setup/glisser";
 import { reperesDeLaScene } from "./setup/reperes";
 import { dialogueOuvert } from "./setup/saisie-manuelle";
@@ -104,9 +103,7 @@ async function capturer(
 
 async function poserInterventionPassee(): Promise<string> {
   const id = uuidv7();
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     const agence = await client.agence.findFirstOrThrow({
       where: { societe_id: reperes.societeId, code: "DUCOS" },
@@ -151,9 +148,7 @@ async function poserInterventionPassee(): Promise<string> {
 }
 
 async function retirerIntervention(id: string): Promise<void> {
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     await client.$executeRawUnsafe(
       `DELETE FROM "segment_travail" WHERE "intervention_id" = $1::uuid`,
@@ -266,9 +261,7 @@ test("transmettre depuis le tiroir, sur une Planifiée d'hier, propose la même 
     await reponseTransmettre;
     await page.waitForLoadState("load");
 
-    const client = new PrismaClient({
-      datasources: { db: { url: urlAdministration() } },
-    });
+    const client = connexionPrisma(urlAdministration());
     try {
       const apres = await client.intervention.findUniqueOrThrow({
         where: { id },
@@ -342,9 +335,7 @@ test("transmettre depuis la ligne du registre, sur une Planifiée d'hier, rediri
       page.getByRole("heading", { level: 1 }).getByText(fr["statut.affectee"]),
     ).toBeVisible();
 
-    const client = new PrismaClient({
-      datasources: { db: { url: urlAdministration() } },
-    });
+    const client = connexionPrisma(urlAdministration());
     try {
       const apres = await client.intervention.findUniqueOrThrow({
         where: { id },
@@ -382,9 +373,7 @@ async function creerInterventionAPlanifierPassee(): Promise<InterventionAPlanifi
   const utilisateurId = uuidv7();
   const utilisateurSocieteId = uuidv7();
   const technicienId = uuidv7();
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     const agence = await client.agence.findFirstOrThrow({
       where: { societe_id: reperes.societeId, code: "DUCOS" },
@@ -461,9 +450,7 @@ async function creerInterventionAPlanifierPassee(): Promise<InterventionAPlanifi
 async function retirerInterventionAPlanifier(
   intervention: InterventionAPlanifier,
 ): Promise<void> {
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     await client.$executeRawUnsafe(
       `DELETE FROM "segment_travail" WHERE "intervention_id" = $1::uuid`,
@@ -547,9 +534,7 @@ test("la fenêtre de pose, sur un jour déjà passé, propose la même confirmat
     expect(reponse.ok()).toBe(true);
     await page.waitForLoadState("load");
 
-    const client = new PrismaClient({
-      datasources: { db: { url: urlAdministration() } },
-    });
+    const client = connexionPrisma(urlAdministration());
     try {
       const apres = await client.intervention.findUniqueOrThrow({
         where: { id: interventionId },

@@ -12,7 +12,7 @@ import { avecContexteRls } from "@/lib/db/rls";
 import { uuidv7 } from "@/lib/db/uuid";
 import { fr } from "@/lib/i18n";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { MOT_DE_PASSE_EPREUVE } from "./setup/scene";
 import { ouvrirUneSession } from "./setup/session";
 
@@ -33,9 +33,7 @@ const PHASE = process.env.CAPTURES_9EDZ_PHASE ?? "apres";
 const PREFIXE = "9EDZ-CAP-";
 
 function admin(): PrismaClient {
-  return new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  return connexionPrisma(urlAdministration());
 }
 
 async function capturer(
@@ -266,9 +264,7 @@ test.beforeAll(async () => {
     await proprietaire.$disconnect();
   }
 
-  const applicatif = new PrismaClient({
-    datasources: { db: { url: await urlApplicative() } },
-  });
+  const applicatif = connexionPrisma(await urlApplicative());
   try {
     const authAdmin = creerAuth(applicatif, {
       societeId,

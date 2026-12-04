@@ -1,10 +1,9 @@
-import { PrismaClient } from "@prisma/client";
 import { expect, test } from "@playwright/test";
 
 import { fr } from "@/lib/i18n";
 import { instantAMinutes } from "@/lib/calendar/fuseau";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { reperesDeLaScene } from "./setup/reperes";
 import { cleDeJour, jourDeLaScene, MARDI, SCENE } from "./setup/scene";
 import { ouvrirUneSession } from "./setup/session";
@@ -51,9 +50,7 @@ let serieAttendue: string;
 test.beforeAll(async () => {
   const reperes = await reperesDeLaScene();
   societeId = reperes.societeId;
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     const ducos = await client.agence.findFirstOrThrow({
       where: { societe_id: societeId, code: "DUCOS" },

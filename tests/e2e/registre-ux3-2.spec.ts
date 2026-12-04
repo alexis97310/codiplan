@@ -1,10 +1,9 @@
-import { PrismaClient } from "@prisma/client";
 import { expect, test } from "@playwright/test";
 
 import { instantDuJour, jourDe, maintenant } from "@/lib/calendar/fuseau";
 import { fr } from "@/lib/i18n";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { ouvrirUneSession } from "./setup/session";
 
 /**
@@ -53,9 +52,7 @@ const TOUTES_LES_INTERVENTIONS = [
 let technicienId: string;
 
 async function ecrireLaScene(): Promise<void> {
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     const societe = await client.societe.findFirstOrThrow({
       where: { code: "CODIMA-NC" },
@@ -240,9 +237,7 @@ async function ecrireLaScene(): Promise<void> {
 }
 
 async function effacerLaScene(): Promise<void> {
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     await client.intervention.deleteMany({
       where: { id: { in: TOUTES_LES_INTERVENTIONS } },

@@ -1,7 +1,6 @@
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 
-import { PrismaClient } from "@prisma/client";
 import { expect, test, type Page } from "@playwright/test";
 
 import { type ContexteSession } from "@/lib/auth/contexte";
@@ -11,7 +10,7 @@ import { Role } from "@/lib/auth/roles";
 import { uuidv7 } from "@/lib/db/uuid";
 import { fr } from "@/lib/i18n";
 
-import { urlAdministration, urlApplicative } from "./setup/base";
+import { connexionPrisma, urlAdministration, urlApplicative } from "./setup/base";
 import { COMPTE_ADMIN_SOCIETE_EPREUVE } from "./setup/scene";
 import { ouvrirUneSession } from "./setup/session";
 
@@ -94,9 +93,7 @@ type Scene = {
 let scene: Scene | null = null;
 
 async function preparerLaScene(): Promise<Scene> {
-  const admin = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const admin = connexionPrisma(urlAdministration());
   try {
     const utilisateur = await admin.utilisateur.findFirstOrThrow({
       where: { email: COMPTE_ADMIN_SOCIETE_EPREUVE },
@@ -272,9 +269,7 @@ async function preparerLaScene(): Promise<Scene> {
       adresseIp: null,
       clientId: null,
     };
-    const applicatif = new PrismaClient({
-      datasources: { db: { url: urlApplicative() } },
-    });
+    const applicatif = connexionPrisma(urlApplicative());
     try {
       const invitation = await inviterClientAuPortail(
         contexteAdmin,
@@ -323,9 +318,7 @@ async function preparerLaScene(): Promise<Scene> {
 
 async function effacerLaScene(courante: Scene | null): Promise<void> {
   if (courante === null) return;
-  const admin = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const admin = connexionPrisma(urlAdministration());
   try {
     await admin.checklistReponse.deleteMany({
       where: { intervention_id: courante.avecChecklistId },

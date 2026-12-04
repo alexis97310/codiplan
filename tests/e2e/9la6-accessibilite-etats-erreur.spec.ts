@@ -12,7 +12,7 @@ import { Role } from "@/lib/auth/roles";
 import { uuidv7 } from "@/lib/db/uuid";
 import { fr } from "@/lib/i18n/fr";
 
-import { urlAdministration, urlApplicative } from "./setup/base";
+import { connexionPrisma, urlAdministration, urlApplicative } from "./setup/base";
 import { reperesDeLaScene } from "./setup/reperes";
 import {
   COMPTE_ADMIN_SOCIETE_EPREUVE,
@@ -122,9 +122,7 @@ test.afterAll(() => {
 });
 
 function admin(): PrismaClient {
-  return new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  return connexionPrisma(urlAdministration());
 }
 
 // ── UNE INTERVENTION ET UNE MACHINE EXISTANTES DU SEMIS PARTAGÉ — même
@@ -285,9 +283,7 @@ test.beforeAll(async () => {
       clientId: null,
     };
 
-    const applicatif = new PrismaClient({
-      datasources: { db: { url: urlApplicative() } },
-    });
+    const applicatif = connexionPrisma(urlApplicative());
     try {
       const invitation = await inviterClientAuPortail(
         contexteAdmin,

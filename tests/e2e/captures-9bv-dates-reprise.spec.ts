@@ -6,7 +6,7 @@ import { test, type Page } from "@playwright/test";
 
 import { uuidv7 } from "@/lib/db/uuid";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { ouvrirUneSession } from "./setup/session";
 
 /**
@@ -44,9 +44,7 @@ const CLOTUREE_LE = new Date("2019-03-15T00:00:00.000Z");
 let interventionOuverteId = "";
 
 function admin(): PrismaClient {
-  return new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  return connexionPrisma(urlAdministration());
 }
 
 async function capturer(

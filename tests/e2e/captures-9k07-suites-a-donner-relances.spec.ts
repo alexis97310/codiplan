@@ -1,7 +1,6 @@
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 
-import { PrismaClient } from "@prisma/client";
 import { expect, test, type Page } from "@playwright/test";
 
 import { type ContexteSession } from "@/lib/auth/contexte";
@@ -15,7 +14,7 @@ import {
   qualifierSuite,
 } from "@/lib/suite-a-donner/depot";
 
-import { urlAdministration, urlApplicative } from "./setup/base";
+import { connexionPrisma, urlAdministration, urlApplicative } from "./setup/base";
 import { ouvrirUneSession } from "./setup/session";
 
 /**
@@ -65,9 +64,7 @@ async function capturer(
 }
 
 async function preparerLaScene(): Promise<void> {
-  const admin = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const admin = connexionPrisma(urlAdministration());
   try {
     const utilisateur = await admin.utilisateur.findFirstOrThrow({
       where: { email: "adv@codima.test" },
@@ -118,9 +115,7 @@ async function preparerLaScene(): Promise<void> {
     interventionBId = await creerInterventionCloturee(MOTIF_B);
     interventionCId = await creerInterventionCloturee(MOTIF_C);
 
-    const applicatif = new PrismaClient({
-      datasources: { db: { url: urlApplicative() } },
-    });
+    const applicatif = connexionPrisma(urlApplicative());
     const contexte: ContexteSession = {
       utilisateurId: utilisateur.id,
       societeId,
@@ -165,9 +160,7 @@ async function preparerLaScene(): Promise<void> {
 }
 
 async function effacerLaScene(): Promise<void> {
-  const admin = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const admin = connexionPrisma(urlAdministration());
   try {
     for (const id of [suiteAId, suiteBId, suiteCId]) {
       if (id !== "") {
@@ -246,9 +239,7 @@ test("ouvrir le registre une seconde fois ne double aucune notification (idempot
   await page.goto("/interventions/suites-a-donner");
   await page.goto("/interventions/suites-a-donner");
 
-  const admin = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const admin = connexionPrisma(urlAdministration());
   try {
     const notifsA = await admin.notification.findMany({
       where: { suite_a_donner_id: suiteAId, evenement: "devis_en_retard" },

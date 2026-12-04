@@ -11,7 +11,7 @@ import { Role } from "@/lib/auth/roles";
 import { fr } from "@/lib/i18n";
 import { uuidv7 } from "@/lib/db/uuid";
 
-import { urlAdministration, urlApplicative } from "./setup/base";
+import { connexionPrisma, urlAdministration, urlApplicative } from "./setup/base";
 import { COMPTE_ADMIN_SOCIETE_EPREUVE } from "./setup/scene";
 import { ouvrirLaSessionSensible } from "./setup/session";
 
@@ -99,9 +99,7 @@ async function cibleDeLEpreuve(
 }
 
 async function preparerLaScene(): Promise<void> {
-  const admin = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const admin = connexionPrisma(urlAdministration());
   try {
     const { clientId, societeId, adminId } = await cibleDeLEpreuve(admin);
 
@@ -177,9 +175,7 @@ async function preparerLaScene(): Promise<void> {
       adresseIp: null,
       clientId: null,
     };
-    const applicatif = new PrismaClient({
-      datasources: { db: { url: urlApplicative() } },
-    });
+    const applicatif = connexionPrisma(urlApplicative());
     try {
       const invitation = await inviterClientAuPortail(
         contexteAdmin,
@@ -215,9 +211,7 @@ let clientId = "";
 
 test.beforeAll(async () => {
   await preparerLaScene();
-  const admin = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const admin = connexionPrisma(urlAdministration());
   try {
     ({ clientId } = await cibleDeLEpreuve(admin));
   } finally {

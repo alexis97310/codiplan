@@ -9,7 +9,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { uuidv7 } from "@/lib/db/uuid";
 import { fr } from "@/lib/i18n";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { reperesDeLaScene } from "./setup/reperes";
 import { ouvrirLaSessionSensible } from "./setup/session";
 import {
@@ -51,9 +51,7 @@ import { cliquerTerminer } from "./setup/terrain-gestes";
 test.describe.configure({ mode: "serial" });
 
 function admin(): PrismaClient {
-  return new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  return connexionPrisma(urlAdministration());
 }
 
 const CLIENT_9L08AA = uuidv7();

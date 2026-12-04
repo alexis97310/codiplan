@@ -12,7 +12,7 @@ import { avecContexteRls } from "@/lib/db/rls";
 import { uuidv7 } from "@/lib/db/uuid";
 import { fr } from "@/lib/i18n";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { reperesDeLaScene } from "./setup/reperes";
 import { MOT_DE_PASSE_EPREUVE } from "./setup/scene";
 import { ouvrirLaSessionSensible } from "./setup/session";
@@ -47,9 +47,7 @@ const EMAIL_DIRECTION = `${PREFIXE}@codima.test`;
 const NOM_DIRECTION = "9EV Direction";
 
 function admin(): PrismaClient {
-  return new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  return connexionPrisma(urlAdministration());
 }
 
 function urlApplicative(): string {
@@ -74,9 +72,7 @@ test.use({ storageState: CHEMIN_SESSION_DIRECTION });
 
 test.beforeAll(async ({ browser }) => {
   const reperes = await reperesDeLaScene();
-  const applicatif = new PrismaClient({
-    datasources: { db: { url: urlApplicative() } },
-  });
+  const applicatif = connexionPrisma(urlApplicative());
   try {
     const authAdmin = creerAuth(applicatif, {
       societeId: reperes.societeId,

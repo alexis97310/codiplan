@@ -7,7 +7,7 @@ import { heureDuCreneau } from "@/app/(back-office)/interventions/presentation";
 import { instantAMinutes } from "@/lib/calendar/fuseau";
 import { uuidv7 } from "@/lib/db/uuid";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { reperesDeLaScene } from "./setup/reperes";
 import { cleDeJour, jourDeLaScene } from "./setup/scene";
 import { ouvrirUneSession } from "./setup/session";
@@ -57,9 +57,7 @@ let creneauDebut: Date;
 
 test.beforeAll(async () => {
   reperes = await reperesDeLaScene();
-  admin = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  admin = connexionPrisma(urlAdministration());
 
   const agence = await admin.agence.findFirstOrThrow({
     where: { societe_id: reperes.societeId, code: "DUCOS" },

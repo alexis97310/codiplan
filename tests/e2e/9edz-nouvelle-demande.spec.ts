@@ -5,7 +5,7 @@ import { fr } from "@/lib/i18n";
 import { uuidv7 } from "@/lib/db/uuid";
 import { engendrerJetonQr } from "@/lib/machines/qr";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import {
   choisirResultatParTexte,
   valeurChamp,
@@ -63,9 +63,7 @@ async function nettoyer(client: PrismaClient): Promise<void> {
 }
 
 test.beforeAll(async () => {
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     await nettoyer(client);
     const societe = await client.societe.findFirstOrThrow({
@@ -152,9 +150,7 @@ test.beforeAll(async () => {
 });
 
 test.afterAll(async () => {
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     await nettoyer(client);
   } finally {
@@ -186,9 +182,7 @@ test("ouvrir le volet (?nouvelle=1) ne crée rien", async ({ page }) => {
   await expect(volet).toContainText(dictionnaire["demandes.volet.titre"]);
   await expect(page).toHaveURL(/\?nouvelle=1/);
 
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     expect(
       await client.demande.count({ where: { client_id: CLIENT_9EDZ2 } }),
@@ -298,9 +292,7 @@ test("un POST rejoué (même id) ne crée pas une seconde demande", async ({
   expect(seconde.status()).toBe(303);
   expect(seconde.headers()["location"]).toBe(premiere.headers()["location"]);
 
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     expect(await client.demande.count({ where: { id } })).toBe(1);
   } finally {
@@ -329,9 +321,7 @@ test("une machine d'un AUTRE lieu, forgée, est refusée — aucune demande cré
     "demande.refus.machine_hors_lieu",
   );
 
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     expect(await client.demande.count({ where: { id } })).toBe(0);
   } finally {
@@ -360,9 +350,7 @@ test("une source hors de la liste du volet (portail), forgée, est refusée", as
     "demande.refus.saisie_invalide",
   );
 
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     expect(await client.demande.count({ where: { id } })).toBe(0);
   } finally {
@@ -396,9 +384,7 @@ test("un texte de 4001 caractères est refusé, et conservé au retour", async (
     texteTropLong,
   );
 
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     expect(await client.demande.count({ where: { id } })).toBe(0);
   } finally {

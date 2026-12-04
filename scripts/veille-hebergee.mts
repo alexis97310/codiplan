@@ -335,7 +335,7 @@ type Controle = {
 async function veiller(): Promise<void> {
   const prisma = new PrismaClient({
     datasources: { db: { url: urlVeille(process.env) } },
-  });
+  } as Prisma.PrismaClientOptions);
 
   try {
     // LES DÉLAIS SONT DÉCLARÉS, JAMAIS HÉRITÉS. Les 5 000 ms de Prisma sont

@@ -2,7 +2,7 @@ import { execSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
 
-import { PrismaClient } from "@prisma/client";
+import { Prisma, PrismaClient } from "@prisma/client";
 
 import { type ContexteSession } from "@/lib/auth/contexte";
 import { Role } from "@/lib/auth/roles";
@@ -377,10 +377,10 @@ async function main(): Promise<void> {
   const applicativeUrl = urlApplicative(proprietaireUrl);
   const proprietaire = new PrismaClient({
     datasources: { db: { url: proprietaireUrl } },
-  });
+  } as Prisma.PrismaClientOptions);
   const app = new PrismaClient({
     datasources: { db: { url: applicativeUrl } },
-  });
+  } as Prisma.PrismaClientOptions);
 
   // Un nonce, pas un instant : seule l'unicité entre deux exécutions compte,
   // jamais l'heure qu'il désignerait (I7, gardien « sans-date-courante-implicite »).

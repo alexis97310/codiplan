@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 import { enDuree } from "@/lib/calendar/duree";
 import { uuidv7 } from "@/lib/db/uuid";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { reperesDeLaScene } from "./setup/reperes";
 import { ouvrirUneSession } from "./setup/session";
 
@@ -26,9 +26,7 @@ const PRESTATION_ERGO14 = uuidv7();
 const CODE_ERGO14 = `ERGO14-${PRESTATION_ERGO14.slice(0, 8)}`;
 
 function admin(): PrismaClient {
-  return new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  return connexionPrisma(urlAdministration());
 }
 
 test.beforeAll(async () => {

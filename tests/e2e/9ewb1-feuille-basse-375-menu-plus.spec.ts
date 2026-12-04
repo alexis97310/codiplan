@@ -18,7 +18,7 @@ import { uuidv7 } from "@/lib/db/uuid";
 import { fr } from "@/lib/i18n";
 import { Role } from "@/lib/auth/roles";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { reperesDeLaScene } from "./setup/reperes";
 import { ouvrirSaisieManuelle } from "./setup/saisie-manuelle";
 import { ouvrirUneSession } from "./setup/session";
@@ -74,9 +74,7 @@ const JOUR_DU_BLOCAGE = dansNJours(60);
 const NOM_PERSONNE = "zz9EWB1-FEUILLE-BASSE — technicien forgé";
 
 function admin(): PrismaClient {
-  return new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  return connexionPrisma(urlAdministration());
 }
 
 test.beforeAll(async ({ browser }) => {

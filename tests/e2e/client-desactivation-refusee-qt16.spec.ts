@@ -1,4 +1,3 @@
-import { PrismaClient } from "@prisma/client";
 import { expect, test } from "@playwright/test";
 
 import { libelleDestinataireCourriels } from "@/app/(back-office)/presentation";
@@ -7,7 +6,7 @@ import { fr } from "@/lib/i18n";
 import { mot } from "@/lib/i18n/vocabulaire";
 import { t } from "@/lib/i18n/fr";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { ouvrirUneSession } from "./setup/session";
 
 /**
@@ -38,9 +37,7 @@ const LIBELLE_SITE_SANS = "QT16- Site sans intervention";
 const LIBELLE_SITE_AVEC = "QT16- Site avec intervention ouverte";
 
 test.beforeAll(async () => {
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     const societe = await client.societe.findFirstOrThrow({
       where: { code: "CODIMA-NC" },
@@ -122,9 +119,7 @@ test.beforeAll(async () => {
 });
 
 test.afterAll(async () => {
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     await client.contact.deleteMany({
       where: { id: CONTACT_DONNEUR_ORDRE },
@@ -248,9 +243,7 @@ test("le destinataire des courriels de planification, quand un interlocuteur por
   // existe. Contact du CLIENT (`site_id` nul) — `destinataireClient` le rend
   // pour la fiche client ET, à défaut d'un contact propre au site, pour la
   // fiche de CE site (`lib/avertissements/planification.ts`).
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     const societe = await client.societe.findFirstOrThrow({
       where: { code: "CODIMA-NC" },

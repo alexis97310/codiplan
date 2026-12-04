@@ -10,7 +10,7 @@ import { avecContexteRls } from "@/lib/db/rls";
 import { uuidv7 } from "@/lib/db/uuid";
 import { fr } from "@/lib/i18n";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import {
   COMPTE_ADMIN_SOCIETE_EPREUVE,
   COMPTE_TECHNICIEN_EPREUVE,
@@ -55,9 +55,7 @@ async function capturer(
 }
 
 function admin(): PrismaClient {
-  return new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  return connexionPrisma(urlAdministration());
 }
 
 function urlApplicative(): string {
@@ -104,9 +102,7 @@ async function nouveauCompte(etiquette: string): Promise<string> {
     await proprietaire.$disconnect();
   }
 
-  const applicatif = new PrismaClient({
-    datasources: { db: { url: urlApplicative() } },
-  });
+  const applicatif = connexionPrisma(urlApplicative());
   try {
     const authAdmin = creerAuth(applicatif, {
       societeId,

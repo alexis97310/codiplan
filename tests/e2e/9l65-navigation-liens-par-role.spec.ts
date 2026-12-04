@@ -1,4 +1,3 @@
-import { PrismaClient } from "@prisma/client";
 import { expect, test } from "@playwright/test";
 
 import { creerAuth } from "@/lib/auth/config";
@@ -13,7 +12,7 @@ import {
 } from "@/lib/navigation/entrees";
 import { ENTREES_BARRE_BASSE } from "@/components/terrain/barre-basse-entrees";
 
-import { urlAdministration, urlApplicative } from "./setup/base";
+import { connexionPrisma, urlAdministration, urlApplicative } from "./setup/base";
 import {
   COMPTE_ADMIN_SOCIETE_EPREUVE,
   COMPTE_EPREUVE,
@@ -63,9 +62,7 @@ const EMAIL_DIRECTION = "9l65-direction@codima.test";
 let societeId = "";
 
 async function creerDirection(): Promise<void> {
-  const applicatif = new PrismaClient({
-    datasources: { db: { url: urlApplicative() } },
-  });
+  const applicatif = connexionPrisma(urlApplicative());
   try {
     const authAdmin = creerAuth(applicatif, {
       societeId,
@@ -97,9 +94,7 @@ async function creerDirection(): Promise<void> {
 }
 
 test.beforeAll(async () => {
-  const administration = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const administration = connexionPrisma(urlAdministration());
   try {
     const societe = await administration.societe.findFirstOrThrow({
       where: { code: "CODIMA-NC" },

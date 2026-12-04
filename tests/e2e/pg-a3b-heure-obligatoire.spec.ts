@@ -8,7 +8,7 @@ import { heureDuCreneau } from "@/app/(back-office)/interventions/presentation";
 import { fr } from "@/lib/i18n";
 import { uuidv7 } from "@/lib/db/uuid";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { reperesDeLaScene } from "./setup/reperes";
 import {
   dialogueOuvert,
@@ -41,9 +41,7 @@ const INTERVENTION_A_PLANIFIER = uuidv7();
 const INTERVENTION_PLANIFIEE = uuidv7();
 
 function admin(): PrismaClient {
-  return new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  return connexionPrisma(urlAdministration());
 }
 
 /** Six semaines après aujourd'hui, en jour civil — loin de toute fenêtre

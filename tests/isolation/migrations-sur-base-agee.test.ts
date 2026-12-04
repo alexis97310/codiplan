@@ -10,7 +10,7 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { PrismaClient } from "@prisma/client";
+import { Prisma, PrismaClient } from "@prisma/client";
 import { afterAll, describe, expect, it } from "vitest";
 
 import {
@@ -136,7 +136,7 @@ describe("les migrations rejouées sur une base âgée", () => {
 
     const administration = new PrismaClient({
       datasources: { db: { url: urlOwner() } },
-    });
+    } as Prisma.PrismaClientOptions);
     try {
       await administration.$executeRawUnsafe(
         `DROP DATABASE IF EXISTS "${BASE_AGEE}"`,
@@ -147,7 +147,7 @@ describe("les migrations rejouées sur une base âgée", () => {
     }
     clientAgee = new PrismaClient({
       datasources: { db: { url: urlBaseAgee() } },
-    });
+    } as Prisma.PrismaClientOptions);
 
     const racineTemp = mkdtempSync(join(tmpdir(), "codiplan-base-agee-"));
     const prismaTemp = join(racineTemp, "prisma");

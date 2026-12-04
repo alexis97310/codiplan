@@ -1,4 +1,4 @@
-import { PrismaClient } from "@prisma/client";
+import { Prisma, PrismaClient } from "@prisma/client";
 
 import type { EtatPartitions } from "@/lib/db/partitions";
 
@@ -23,7 +23,7 @@ import { urlBase } from "./feries";
 
 /** Ouvre un client sur la base visée. */
 export function clientPartitions(): PrismaClient {
-  return new PrismaClient({ datasources: { db: { url: urlBase() } } });
+  return new PrismaClient({ datasources: { db: { url: urlBase() } } } as Prisma.PrismaClientOptions);
 }
 
 /**

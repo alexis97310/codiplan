@@ -1,14 +1,13 @@
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { PrismaClient } from "@prisma/client";
 import { expect, test, type Page } from "@playwright/test";
 
 import { jourSuivant } from "@/lib/calendar/fuseau";
 import { fr } from "@/lib/i18n";
 import { uuidv7 } from "@/lib/db/uuid";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { FICHIER_COURRIELS_CAPTURES } from "./setup/courriel-captures";
 import { reperesDeLaScene } from "./setup/reperes";
 import {
@@ -49,9 +48,7 @@ async function creerInterventionAPlanifier(
   codeAgence: "KONE" | "DUCOS",
 ): Promise<string> {
   const id = uuidv7();
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     const agence = await client.agence.findFirstOrThrow({
       where: { societe_id: reperes.societeId, code: codeAgence },
@@ -93,9 +90,7 @@ async function creerInterventionAPlanifier(
 }
 
 async function retirerIntervention(id: string): Promise<void> {
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     await client.$executeRawUnsafe(
       `DELETE FROM "segment_travail" WHERE "intervention_id" = $1::uuid`,
@@ -188,9 +183,7 @@ test("« Trouver un créneau » ouvre la fenêtre depuis la fiche, laisse choisi
       page.getByRole("heading", { level: 1 }).getByText(fr["statut.planifiee"]),
     ).toBeVisible();
 
-    const client = new PrismaClient({
-      datasources: { db: { url: urlAdministration() } },
-    });
+    const client = connexionPrisma(urlAdministration());
     try {
       const apres = await client.intervention.findUniqueOrThrow({
         where: { id: interventionId },
@@ -303,9 +296,7 @@ async function creerSceneAvertissement(
   const siteId = uuidv7();
   const interventionId = uuidv7();
   const suffixe = avecDonneurOrdre ? "avec" : "sans";
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     const agence = await client.agence.findFirstOrThrow({
       where: { societe_id: reperes.societeId, code: "DUCOS" },
@@ -374,9 +365,7 @@ async function retirerSceneAvertissement(
   clientId: string,
   siteId: string,
 ): Promise<void> {
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     await client.$executeRawUnsafe(
       `DELETE FROM "segment_travail" WHERE "intervention_id" = $1::uuid`,

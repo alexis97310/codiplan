@@ -6,7 +6,7 @@ import { randomUUID } from "node:crypto";
 
 import { t } from "@/lib/i18n/fr";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { ouvrirUneSession } from "./setup/session";
 
 /**
@@ -57,9 +57,7 @@ const CLIENT_HOMO_1 = randomUUID();
 const CLIENT_HOMO_2 = randomUUID();
 
 function admin(): PrismaClient {
-  return new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  return connexionPrisma(urlAdministration());
 }
 
 async function nettoyer(client: PrismaClient): Promise<void> {

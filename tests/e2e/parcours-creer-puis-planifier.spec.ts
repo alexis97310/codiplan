@@ -1,10 +1,9 @@
-import { PrismaClient } from "@prisma/client";
 import { expect, test } from "@playwright/test";
 
 import { jourSuivant } from "@/lib/calendar/fuseau";
 import { fr } from "@/lib/i18n";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { choisirPriorite } from "./setup/formulaire-creation";
 import { glisser } from "./setup/glisser";
 import { reperesDeLaScene } from "./setup/reperes";
@@ -53,9 +52,7 @@ async function siteDeDucos(libelle: string): Promise<{
   readonly clientId: string;
   readonly siteLibelle: string;
 }> {
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     const societe = await client.societe.findFirstOrThrow({
       where: { code: "CODIMA-NC" },
@@ -359,9 +356,7 @@ test("le glisser-déposer d'une carte « à planifier » n'est pas un contournem
   await expect(fenetre).not.toBeVisible();
   expect(posteVersDeplacer).toBe(false);
 
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     const intervention = await client.intervention.findUniqueOrThrow({
       where: { id },

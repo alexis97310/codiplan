@@ -5,7 +5,7 @@ import { Role } from "@/lib/auth/roles";
 import { fr } from "@/lib/i18n";
 import { uuidv7 } from "@/lib/db/uuid";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { reperesDeLaScene } from "./setup/reperes";
 import { COMPTE_ADMIN_SOCIETE_EPREUVE } from "./setup/scene";
 import { ouvrirLaSessionSensible } from "./setup/session";
@@ -56,9 +56,7 @@ const NOM_RENOUVELER = `${PREFIXE}Technicien à renouveler`;
 const CODE_HABILITATION = `${PREFIXE}REN`;
 
 function admin(): PrismaClient {
-  return new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  return connexionPrisma(urlAdministration());
 }
 
 let societeId = "";

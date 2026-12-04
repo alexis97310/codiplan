@@ -2,12 +2,11 @@ import { randomUUID } from "node:crypto";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 
-import { PrismaClient } from "@prisma/client";
 import { expect, type Page, test } from "@playwright/test";
 
 import { jourSuivant } from "@/lib/calendar/fuseau";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { reperesDeLaScene } from "./setup/reperes";
 import { MARDI, cleDeJour, jourDeLaScene } from "./setup/scene";
 import { ouvrirUneSession } from "./setup/session";
@@ -52,9 +51,7 @@ test.beforeAll(async () => {
     7 * SEMAINES_DE_DECALAGE,
   );
   jourVise = cleDeJour(jour);
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     const dateDuJour = new Date(Date.UTC(jour.annee, jour.mois - 1, jour.jour));
     await client.$executeRawUnsafe(
@@ -72,9 +69,7 @@ test.beforeAll(async () => {
 });
 
 test.afterAll(async () => {
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     await client.absence.deleteMany({ where: { id: BLOCAGE_ID } });
   } finally {
@@ -102,9 +97,7 @@ async function capturer(page: Page, nom: string): Promise<void> {
 test("l'en-tête dit qui est bloqué, et le compte de créneaux libres reste affiché", async ({
   page,
 }) => {
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   let nomGarnier: string;
   try {
     nomGarnier = (

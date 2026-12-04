@@ -7,7 +7,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { uuidv7 } from "@/lib/db/uuid";
 import { fr } from "@/lib/i18n";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import {
   CODE_FAMILLE_9EKMCAP,
   LIBELLE_FAMILLE_9EKMCAP,
@@ -43,9 +43,7 @@ async function capturer(page: Page, nom: string): Promise<void> {
 }
 
 function admin(): PrismaClient {
-  return new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  return connexionPrisma(urlAdministration());
 }
 
 const CLIENT_ID = uuidv7();

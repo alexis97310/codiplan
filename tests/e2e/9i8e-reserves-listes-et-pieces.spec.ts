@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 import { uuidv7 } from "@/lib/db/uuid";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import {
   assertListeVisibleEtCliquable,
   valeurChamp,
@@ -34,9 +34,7 @@ function libelleClient(rang: number): string {
 let clientAcces: PrismaClient;
 
 test.beforeAll(async () => {
-  clientAcces = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  clientAcces = connexionPrisma(urlAdministration());
 
   const societe = await clientAcces.societe.findFirstOrThrow({
     where: { code: "CODIMA-NC" },

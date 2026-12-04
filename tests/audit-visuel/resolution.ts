@@ -1,6 +1,5 @@
-import { PrismaClient } from "@prisma/client";
 
-import { urlAdministration } from "../e2e/setup/base";
+import { connexionPrisma, urlAdministration } from "../e2e/setup/base";
 import type { Repere } from "./catalogue";
 
 /**
@@ -18,9 +17,7 @@ export type ResolutionRepere = {
 };
 
 export async function resoudreLesReperes(): Promise<ResolutionRepere> {
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   const notes: Record<string, string> = {};
   try {
     const societe = await client.societe.findFirstOrThrow({

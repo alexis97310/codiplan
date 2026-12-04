@@ -7,7 +7,7 @@ import { fr } from "@/lib/i18n";
 import { engendrerJetonQr } from "@/lib/machines/qr";
 import { CLASSES_TON } from "@/lib/theme/statuts";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import {
   choisirResultatParTexte,
   valeurChamp,
@@ -42,9 +42,7 @@ const CODE_EXTERNE_DOUBLON = "TPA4-CODE-DOUBLON";
 const RAISON_SOCIALE_SCENE = "TPA4-Client-scène (9BR)";
 
 function admin(): PrismaClient {
-  return new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  return connexionPrisma(urlAdministration());
 }
 
 test.beforeAll(async () => {

@@ -11,7 +11,7 @@ import { instantAMinutes } from "@/lib/calendar/fuseau";
 import { uuidv7 } from "@/lib/db/uuid";
 import { fr } from "@/lib/i18n";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { reperesDeLaScene } from "./setup/reperes";
 import { choisirResultatParTexte } from "./setup/selecteur-recherche";
 import { COMPTE_ADMIN_SOCIETE_EPREUVE, SCENE } from "./setup/scene";
@@ -333,9 +333,7 @@ type SceneLibellesLongs = {
 };
 
 function admin(): PrismaClient {
-  return new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  return connexionPrisma(urlAdministration());
 }
 
 async function creerSceneLibellesLongs(

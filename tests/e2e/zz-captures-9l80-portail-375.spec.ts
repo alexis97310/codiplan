@@ -11,7 +11,7 @@ import { Role } from "@/lib/auth/roles";
 import { uuidv7 } from "@/lib/db/uuid";
 import { fr } from "@/lib/i18n";
 
-import { urlAdministration, urlApplicative } from "./setup/base";
+import { connexionPrisma, urlAdministration, urlApplicative } from "./setup/base";
 import { reperesDeLaScene } from "./setup/reperes";
 import { COMPTE_ADMIN_SOCIETE_EPREUVE } from "./setup/scene";
 
@@ -53,9 +53,7 @@ type Scene = {
 };
 
 async function preparerLaScene(): Promise<Scene> {
-  const admin = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const admin = connexionPrisma(urlAdministration());
   try {
     const reperes = await reperesDeLaScene();
     const agence = await admin.agence.findFirstOrThrow({
@@ -138,9 +136,7 @@ async function inviterLeCompteDuPortail(
     clientId: null,
   };
 
-  const applicatif = new PrismaClient({
-    datasources: { db: { url: urlApplicative() } },
-  });
+  const applicatif = connexionPrisma(urlApplicative());
   try {
     const invitation = await inviterClientAuPortail(
       contexteAdmin,

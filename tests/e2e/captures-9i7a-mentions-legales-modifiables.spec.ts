@@ -7,7 +7,7 @@ import { expect, type Page, test } from "@playwright/test";
 
 import { fr } from "@/lib/i18n";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { reperesDeLaScene } from "./setup/reperes";
 import { COMPTE_ADMIN_SOCIETE_EPREUVE } from "./setup/scene";
 import { ouvrirLaSessionSensible } from "./setup/session";
@@ -41,9 +41,7 @@ const MENTIONS_LEGALES_DE_TEST =
   "zz9I7A — SARL au capital de 1 000 000 XPF\nRIDET 000 000.000\nSiège : 1 rue des Essais, Nouméa";
 
 function admin(): PrismaClient {
-  return new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  return connexionPrisma(urlAdministration());
 }
 
 async function nettoyer(client: PrismaClient): Promise<void> {

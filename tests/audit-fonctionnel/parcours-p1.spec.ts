@@ -7,7 +7,7 @@ import { expect, test } from "@playwright/test";
 
 import { fr } from "@/lib/i18n";
 
-import { urlAdministration } from "../e2e/setup/base";
+import { connexionPrisma, urlAdministration } from "../e2e/setup/base";
 import {
   dialogueOuvert,
   formulaireDialogue,
@@ -42,9 +42,7 @@ test.describe.configure({ mode: "serial" });
 const PREFIXE = "zz9F5-P1";
 
 function admin(): PrismaClient {
-  return new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  return connexionPrisma(urlAdministration());
 }
 
 let technicienDucosId = "";

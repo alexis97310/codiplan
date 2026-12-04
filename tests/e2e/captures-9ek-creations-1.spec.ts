@@ -6,7 +6,7 @@ import { test, type Page } from "@playwright/test";
 
 import { uuidv7 } from "@/lib/db/uuid";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { choisirResultatParTexte } from "./setup/selecteur-recherche";
 import { ouvrirUneSession } from "./setup/session";
 
@@ -27,9 +27,7 @@ const CLIENT_HOMONYME = uuidv7();
 const RAISON_HOMONYME = `${PREFIXE}Garage Dupont (scène)`;
 
 function admin(): PrismaClient {
-  return new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  return connexionPrisma(urlAdministration());
 }
 
 async function capturer(

@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 import { libelleCodeExterne } from "@/lib/clients/code-externe";
 import { libelleChampFacultatif } from "@/lib/i18n/obligatoire";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { ouvrirUneSession } from "./setup/session";
 
 /**
@@ -16,9 +16,7 @@ import { ouvrirUneSession } from "./setup/session";
  */
 
 function admin(): PrismaClient {
-  return new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  return connexionPrisma(urlAdministration());
 }
 
 test.beforeEach(async ({ page }) => {

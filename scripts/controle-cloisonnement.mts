@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 
-import { PrismaClient, type Prisma } from "@prisma/client";
+import { Prisma, PrismaClient } from "@prisma/client";
 
 import { verifierRoleApplicatif } from "../lib/db/garde-role";
 import { avecSociete } from "../lib/db/rls";
@@ -435,7 +435,7 @@ const DELAI_CONNEXION_SECONDES = 30;
 
 const url = avecDelaiDeConnexion(urlApplicative(), DELAI_CONNEXION_SECONDES);
 const inventaire = lireInventaire(readFileSync(FICHIER_INVENTAIRE, "utf8"));
-const prisma = new PrismaClient({ datasources: { db: { url } } });
+const prisma = new PrismaClient({ datasources: { db: { url } } } as Prisma.PrismaClientOptions);
 
 try {
   await connecterAvecReessai(

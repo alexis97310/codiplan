@@ -6,7 +6,7 @@ import { test, type Page } from "@playwright/test";
 
 import { uuidv7 } from "@/lib/db/uuid";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { reperesDeLaScene } from "./setup/reperes";
 import { COMPTE_TECHNICIEN_EPREUVE } from "./setup/scene";
 import { ouvrirLaSessionSensible } from "./setup/session";
@@ -31,9 +31,7 @@ const DOSSIER = process.env.CAPTURES_9L99 ?? "";
 const PHASE = process.env.CAPTURES_9L99_PHASE ?? "apres";
 
 function admin(): PrismaClient {
-  return new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  return connexionPrisma(urlAdministration());
 }
 
 async function capturer(page: Page, nom: string): Promise<void> {

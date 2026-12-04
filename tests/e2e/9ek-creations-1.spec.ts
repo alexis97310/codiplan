@@ -12,7 +12,7 @@ import {
 import { uuidv7 } from "@/lib/db/uuid";
 import { fr } from "@/lib/i18n";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import {
   choisirResultatParTexte,
   valeurChamp,
@@ -45,9 +45,7 @@ const CLIENT_HOMONYME = uuidv7();
 const SITE_HOMONYME = uuidv7();
 
 function admin(): PrismaClient {
-  return new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  return connexionPrisma(urlAdministration());
 }
 
 test.beforeAll(async () => {

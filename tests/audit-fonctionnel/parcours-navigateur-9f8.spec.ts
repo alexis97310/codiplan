@@ -10,7 +10,7 @@ import { Role } from "@/lib/auth/roles";
 import { uuidv7 } from "@/lib/db/uuid";
 import { fr } from "@/lib/i18n";
 
-import { urlAdministration } from "../e2e/setup/base";
+import { connexionPrisma, urlAdministration } from "../e2e/setup/base";
 import { choisirPriorite } from "../e2e/setup/formulaire-creation";
 import { FICHIER_COURRIELS_CAPTURES } from "../e2e/setup/courriel-captures";
 import { glisser } from "../e2e/setup/glisser";
@@ -140,9 +140,7 @@ async function capturerDouble(page: Page, nom: string): Promise<string> {
 }
 
 function admin(): PrismaClient {
-  return new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  return connexionPrisma(urlAdministration());
 }
 
 type CorpsIntercepte = {

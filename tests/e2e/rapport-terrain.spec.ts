@@ -2,12 +2,11 @@ import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { PrismaClient } from "@prisma/client";
 import { expect, test, type Page } from "@playwright/test";
 
 import { fr } from "@/lib/i18n";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import {
   COMPTE_TECHNICIEN_EPREUVE,
   MOT_DE_PASSE_EPREUVE,
@@ -227,9 +226,7 @@ test("le bon d'intervention porte les quatre blocs saisis, et nomme ce qui reste
   // compte pour ce test — aucun commentaire, aucune suite, aucune photo,
   // aucune signature — seul son STATUT change, pour que son bon reste
   // atteignable et que ce test puisse encore prouver qu'il ne montre rien.
-  const admin = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const admin = connexionPrisma(urlAdministration());
   try {
     // LA MATRICE D8 (D160, 9DF-TP-CY2-MATRICE-D8) : TERMINEE ne s'atteint
     // plus que depuis EN_COURS — déjà l'état de naissance des deux

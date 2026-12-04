@@ -20,7 +20,7 @@ import {
 } from "@/lib/calendar/semaine";
 import { fr } from "@/lib/i18n";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { ouvrirUneSession } from "./setup/session";
 
 /**
@@ -65,9 +65,7 @@ const utilisateurSocieteSansCalendrier = randomUUID();
 const technicienSansCalendrier = randomUUID();
 
 function admin(): PrismaClient {
-  return new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  return connexionPrisma(urlAdministration());
 }
 
 async function nettoyer(client: PrismaClient): Promise<void> {

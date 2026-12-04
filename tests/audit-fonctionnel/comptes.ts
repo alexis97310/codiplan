@@ -1,11 +1,10 @@
-import { PrismaClient } from "@prisma/client";
 
 import { creerAuth } from "@/lib/auth/config";
 import { Role } from "@/lib/auth/roles";
 import { avecContexteRls } from "@/lib/db/rls";
 import { uuidv7 } from "@/lib/db/uuid";
 
-import { urlAdministration, urlApplicative } from "../e2e/setup/base";
+import { connexionPrisma, urlAdministration, urlApplicative } from "../e2e/setup/base";
 import { reperesDeLaScene } from "../e2e/setup/reperes";
 import {
   COMPTE_ADMIN_SOCIETE_EPREUVE,
@@ -46,9 +45,7 @@ let utilisateurDirectionId = "";
 /** Ouvre l'identité `direction` de l'audit — à appeler une seule fois, avant le balayage. */
 export async function ouvrirCompteDirectionAudit(): Promise<void> {
   const reperes = await reperesDeLaScene();
-  const applicatif = new PrismaClient({
-    datasources: { db: { url: urlApplicative() } },
-  });
+  const applicatif = connexionPrisma(urlApplicative());
   try {
     const auth = creerAuth(applicatif, {
       societeId: reperes.societeId,
@@ -85,9 +82,7 @@ export async function fermerCompteDirectionAudit(): Promise<void> {
   if (utilisateurDirectionId === "") {
     return;
   }
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     await client.journalAcces.deleteMany({
       where: { utilisateur_id: utilisateurDirectionId },

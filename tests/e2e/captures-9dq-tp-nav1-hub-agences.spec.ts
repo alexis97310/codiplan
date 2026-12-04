@@ -1,10 +1,9 @@
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 
-import { PrismaClient } from "@prisma/client";
 import { expect, type Page, test } from "@playwright/test";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { reperesDeLaScene } from "./setup/reperes";
 import { COMPTE_ADMIN_SOCIETE_EPREUVE } from "./setup/scene";
 import { ouvrirLaSessionSensible } from "./setup/session";
@@ -69,9 +68,7 @@ test("capture — fiche d'une agence", async ({ page }) => {
   // SOLDE-9DR, Q2) : une agence forgée par un autre spec sous
   // `fullyParallel` peut occuper ce rang, et disparaître avant le clic.
   const { societeId } = await reperesDeLaScene();
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   const agence = await client.agence
     .findFirstOrThrow({
       where: { societe_id: societeId, code: "DUCOS" },

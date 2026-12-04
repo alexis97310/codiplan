@@ -5,7 +5,7 @@ import { expect, test } from "@playwright/test";
 
 import { fr } from "@/lib/i18n";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { ouvrirUneSession } from "./setup/session";
 
 /**
@@ -36,9 +36,7 @@ const CODE_AGENCE_INACTIVE = `${PREFIXE}INACTIVE`;
 const AGENCE_INACTIVE_ID = randomUUID();
 
 function admin(): PrismaClient {
-  return new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  return connexionPrisma(urlAdministration());
 }
 
 async function nettoyer(client: PrismaClient): Promise<void> {

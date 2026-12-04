@@ -22,7 +22,7 @@ import {
   TERRITOIRE_NOUVELLE_CALEDONIE,
 } from "@/prisma/seed-data";
 
-import { urlAdministration, urlApplicative } from "./base";
+import { connexionPrisma, urlAdministration, urlApplicative } from "./base";
 
 /**
  * LA SCÈNE DES SCÉNARIOS DE PLANNING — écrite exprès, jamais devinée du semis.
@@ -490,9 +490,7 @@ async function identiteDe(
  * politiques.
  */
 export async function ecrireLaScene(): Promise<ReperesDeScene> {
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     const societe = await client.societe.findFirstOrThrow({
       where: { code: "CODIMA-NC" },
@@ -875,9 +873,7 @@ async function ouvrirUneIdentiteDeLEpreuve(
  * comptes de la scène.
  */
 export async function ecrireLesComptesRmEtRs(societeId: string): Promise<void> {
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     await ouvrirUneIdentiteDeLEpreuve(
       client,
@@ -916,9 +912,7 @@ export async function ecrireLesComptesRmEtRs(societeId: string): Promise<void> {
 export async function ecrireLeCompteMultiSocieteDeLEpreuve(
   societeNcId: string,
 ): Promise<void> {
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     const societeEu = await client.societe.findFirstOrThrow({
       where: { code: "CODIMA-EU" },
@@ -957,9 +951,7 @@ export async function ouvrirLeCompteDeLEpreuve(
   societeId: string,
   email: string = COMPTE_EPREUVE,
 ): Promise<void> {
-  const client = new PrismaClient({
-    datasources: { db: { url: urlApplicative() } },
-  });
+  const client = connexionPrisma(urlApplicative());
   try {
     const reemission = await reemettreJetonPremierAcces(client, {
       societeId,

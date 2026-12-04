@@ -8,7 +8,7 @@ import {
   CODE_EXTERNE_DETAIL_REJET,
   fabriquerLeClasseurDetailRejet,
 } from "./setup/classeur-detail-rejet";
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { ouvrirUneSession } from "./setup/session";
 
 /**
@@ -29,9 +29,7 @@ import { ouvrirUneSession } from "./setup/session";
 test.describe.configure({ mode: "serial" });
 
 function admin(): PrismaClient {
-  return new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  return connexionPrisma(urlAdministration());
 }
 
 let idDuLot: string | null = null;

@@ -7,7 +7,7 @@ import { Role } from "@/lib/auth/roles";
 import { avecSociete, avecSocieteEtRole } from "@/lib/db/rls";
 import { uuidv7 } from "@/lib/db/uuid";
 
-import { urlAdministration, urlApplicative } from "../e2e/setup/base";
+import { connexionPrisma, urlAdministration, urlApplicative } from "../e2e/setup/base";
 
 /**
  * TROIS ÉCRANS D'ACCÈS QUE LA SCÈNE PARTAGÉE NE PRODUIT PAS ELLE-MÊME :
@@ -38,9 +38,7 @@ async function ouvrirIdentiteFraiche(
   nom: string,
   role: Role,
 ): Promise<string> {
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     const societeId = await identiteSocieteCODIMA(client);
     const utilisateur = await avecSocieteEtRole(
@@ -141,9 +139,7 @@ export async function ouvrirSessionPortailDeDemonstration(): Promise<{
 } | null> {
   const email = "portail@example.test";
   const motDePasse = "epreuve-de-bout-en-bout-codiplan";
-  const administration = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const administration = connexionPrisma(urlAdministration());
   let societeId: string;
   try {
     societeId = await identiteSocieteCODIMA(administration);
@@ -153,9 +149,7 @@ export async function ouvrirSessionPortailDeDemonstration(): Promise<{
   }
   await administration.$disconnect();
 
-  const client = new PrismaClient({
-    datasources: { db: { url: urlApplicative() } },
-  });
+  const client = connexionPrisma(urlApplicative());
   try {
     const reemission = await reemettreJetonPremierAcces(client, {
       societeId,
@@ -193,9 +187,7 @@ export async function ouvrirCompteAdminSocieteNonEnrole(): Promise<{
     Role.admin_societe,
   );
 
-  const applicatif = new PrismaClient({
-    datasources: { db: { url: urlApplicative() } },
-  });
+  const applicatif = connexionPrisma(urlApplicative());
   try {
     const reemission = await reemettreJetonPremierAcces(applicatif, {
       societeId,
@@ -248,9 +240,7 @@ export async function urlDePremierAccesNonConsomme(): Promise<string> {
     "Audit visuel — premier accès",
     Role.adv,
   );
-  const client = new PrismaClient({
-    datasources: { db: { url: urlApplicative() } },
-  });
+  const client = connexionPrisma(urlApplicative());
   try {
     const reemission = await reemettreJetonPremierAcces(client, {
       societeId,
@@ -281,9 +271,7 @@ export async function urlDeLienDejaConsomme(): Promise<string> {
     "Audit visuel — lien expiré",
     Role.adv,
   );
-  const client = new PrismaClient({
-    datasources: { db: { url: urlApplicative() } },
-  });
+  const client = connexionPrisma(urlApplicative());
   try {
     const reemission = await reemettreJetonPremierAcces(client, {
       societeId,
@@ -338,9 +326,7 @@ export async function ouvrirCompteMultiSociete(): Promise<{
 } | null> {
   const email = "audit.multi-societe@codima.test";
   const motDePasse = "epreuve-de-bout-en-bout-codiplan";
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     const societeNcId = await identiteSocieteCODIMA(client);
     const societeEu = await client.societe.findFirstOrThrow({
@@ -397,9 +383,7 @@ export async function ouvrirCompteMultiSociete(): Promise<{
       );
     }
 
-    const applicatif = new PrismaClient({
-      datasources: { db: { url: urlApplicative() } },
-    });
+    const applicatif = connexionPrisma(urlApplicative());
     try {
       const reemission = await reemettreJetonPremierAcces(applicatif, {
         societeId: societeNcId,

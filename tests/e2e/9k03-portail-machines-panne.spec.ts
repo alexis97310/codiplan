@@ -1,4 +1,3 @@
-import { PrismaClient } from "@prisma/client";
 import { expect, test, type Page } from "@playwright/test";
 
 import { type ContexteSession } from "@/lib/auth/contexte";
@@ -7,7 +6,7 @@ import { choisirLePremierMotDePasse } from "@/lib/auth/premier-acces";
 import { Role } from "@/lib/auth/roles";
 import { fr } from "@/lib/i18n";
 
-import { urlAdministration, urlApplicative } from "./setup/base";
+import { connexionPrisma, urlAdministration, urlApplicative } from "./setup/base";
 import { COMPTE_ADMIN_SOCIETE_EPREUVE } from "./setup/scene";
 
 /**
@@ -30,9 +29,7 @@ type SceneMachinesPanne = {
 };
 
 async function preparerLaScene(): Promise<SceneMachinesPanne> {
-  const admin = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const admin = connexionPrisma(urlAdministration());
   try {
     const utilisateur = await admin.utilisateur.findFirstOrThrow({
       where: { email: COMPTE_ADMIN_SOCIETE_EPREUVE },
@@ -57,9 +54,7 @@ async function preparerLaScene(): Promise<SceneMachinesPanne> {
       clientId: null,
     };
 
-    const applicatif = new PrismaClient({
-      datasources: { db: { url: urlApplicative() } },
-    });
+    const applicatif = connexionPrisma(urlApplicative());
     try {
       const invitation = await inviterClientAuPortail(
         contexteAdmin,
@@ -140,9 +135,7 @@ async function lireDemandeParDescription(
   readonly urgence: string;
   readonly numero: number | null;
 } | null> {
-  const admin = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const admin = connexionPrisma(urlAdministration());
   try {
     return await admin.demande.findFirst({
       where: { societe_id: societeId, description },
@@ -172,9 +165,7 @@ test.beforeAll(async () => {
 
 test.afterAll(async () => {
   if (idsDemandesCreees.length === 0) return;
-  const admin = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const admin = connexionPrisma(urlAdministration());
   try {
     await admin.demande.deleteMany({
       where: { id: { in: idsDemandesCreees } },

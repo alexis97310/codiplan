@@ -1,10 +1,9 @@
-import { PrismaClient } from "@prisma/client";
 import { expect, test, type Page } from "@playwright/test";
 
 import { jourSuivant } from "@/lib/calendar/fuseau";
 import { fr } from "@/lib/i18n";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { choisirPriorite } from "./setup/formulaire-creation";
 import { reperesDeLaScene } from "./setup/reperes";
 import {
@@ -145,9 +144,7 @@ async function planifierAvecTechnicien(
  */
 
 async function utilisateurIdDuTechnicienDeLEpreuve(): Promise<string> {
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     const utilisateur = await client.utilisateur.findFirstOrThrow({
       where: { email: COMPTE_TECHNICIEN_EPREUVE },

@@ -1,6 +1,6 @@
 import { execSync } from "node:child_process";
 
-import { PrismaClient } from "@prisma/client";
+import { Prisma, PrismaClient } from "@prisma/client";
 
 import { Role, ROLES } from "@/lib/auth/roles";
 import { uuidv7 } from "@/lib/db/uuid";
@@ -203,7 +203,7 @@ async function poserTableContrat(
 
 export default async function setup(): Promise<void> {
   const url = garantirBaseLocaleJetable();
-  const prisma = new PrismaClient({ datasources: { db: { url } } });
+  const prisma = new PrismaClient({ datasources: { db: { url } } } as Prisma.PrismaClientOptions);
 
   try {
     // Base recréée à chaque exécution. On dépose le schéma nous-mêmes en SQL

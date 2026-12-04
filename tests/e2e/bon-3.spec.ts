@@ -10,7 +10,7 @@ import { fr } from "@/lib/i18n";
 import { formatAdresseSite } from "@/lib/interventions/bon";
 import { engendrerJetonQr } from "@/lib/machines/qr";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { ouvrirUneSession } from "./setup/session";
 
 /**
@@ -51,9 +51,7 @@ const INTERVENTION_BON3 = uuidv7();
 const DATE_PLANIFIEE_BON3 = "2026-09-20";
 
 function admin(): PrismaClient {
-  return new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  return connexionPrisma(urlAdministration());
 }
 
 test.beforeAll(async () => {

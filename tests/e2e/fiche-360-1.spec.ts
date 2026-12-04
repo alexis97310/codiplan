@@ -13,7 +13,7 @@ import { uuidv7 } from "@/lib/db/uuid";
 import { fr } from "@/lib/i18n";
 import { engendrerJetonQr } from "@/lib/machines/qr";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { valeurChamp } from "./setup/selecteur-recherche";
 import { ouvrirUneSession } from "./setup/session";
 
@@ -59,9 +59,7 @@ const NUMERO_SERIE_2 = fr["fiche360.e2e.numero_serie_2"];
 const NUMERO_SERIE_3 = fr["fiche360.e2e.numero_serie_3"];
 
 function admin(): PrismaClient {
-  return new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  return connexionPrisma(urlAdministration());
 }
 
 test.beforeAll(async () => {

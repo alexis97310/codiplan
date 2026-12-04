@@ -1,4 +1,3 @@
-import { PrismaClient } from "@prisma/client";
 import { expect, test, type Page } from "@playwright/test";
 
 import {
@@ -7,7 +6,7 @@ import {
 } from "@/app/(back-office)/sites/presentation";
 import { fr, mot } from "@/lib/i18n";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { COMPTE_TECHNICIEN_EPREUVE } from "./setup/scene";
 import { choisirPremierResultat } from "./setup/selecteur-recherche";
 import { ouvrirLaSessionSensible, ouvrirUneSession } from "./setup/session";
@@ -271,9 +270,7 @@ test("la case ACTIVE persiste, l'√©tat en lecture suit, et la pastille n'appara√
   } finally {
     if (href !== null) {
       const idSite = href.replace("/sites/", "");
-      const admin = new PrismaClient({
-        datasources: { db: { url: urlAdministration() } },
-      });
+      const admin = connexionPrisma(urlAdministration());
       try {
         await admin.site.deleteMany({ where: { id: idSite } });
       } finally {

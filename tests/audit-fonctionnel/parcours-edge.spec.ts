@@ -8,7 +8,7 @@ import { jourSuivant } from "@/lib/calendar/fuseau";
 import { uuidv7 } from "@/lib/db/uuid";
 import { fr } from "@/lib/i18n";
 
-import { urlAdministration } from "../e2e/setup/base";
+import { connexionPrisma, urlAdministration } from "../e2e/setup/base";
 import { choisirPriorite } from "../e2e/setup/formulaire-creation";
 import { reperesDeLaScene } from "../e2e/setup/reperes";
 import {
@@ -35,9 +35,7 @@ import { ouvrirLaSessionSensible } from "../e2e/setup/session";
 const PREFIXE = "zz9F5-edge";
 
 function admin(): PrismaClient {
-  return new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  return connexionPrisma(urlAdministration());
 }
 
 /** Une intervention « à planifier » neuve, sur un site de DUCOS — jamais au semis. */

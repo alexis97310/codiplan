@@ -7,7 +7,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 import { fr } from "@/lib/i18n";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { ouvrirUneSession } from "./setup/session";
 
 /**
@@ -94,9 +94,7 @@ async function nettoyer(client: PrismaClient): Promise<void> {
 }
 
 test.beforeAll(async () => {
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     await nettoyer(client);
 
@@ -183,9 +181,7 @@ test.beforeAll(async () => {
 });
 
 test.afterAll(async () => {
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     await nettoyer(client);
   } finally {
@@ -300,9 +296,7 @@ test("le bloc « Transformer en intervention » de la fiche arrive préremplie, 
   await capturer(page, "fiche-demande-apres");
 
   // EN BASE : LE LIEN EST BIEN CELUI DE CETTE DEMANDE.
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     const intervention = await client.intervention.findUniqueOrThrow({
       where: { id: interventionCreeeId },

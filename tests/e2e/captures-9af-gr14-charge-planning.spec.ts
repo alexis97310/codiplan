@@ -10,7 +10,7 @@ import { lundiDeLaSemaine } from "@/lib/calendar/semaine";
 import { uuidv7 } from "@/lib/db/uuid";
 import { fr } from "@/lib/i18n";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { ouvrirUneSession } from "./setup/session";
 
 /**
@@ -48,9 +48,7 @@ let interventionB1 = "";
 let interventionB2 = "";
 
 function admin(): PrismaClient {
-  return new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  return connexionPrisma(urlAdministration());
 }
 
 async function effacerLaScene(): Promise<void> {

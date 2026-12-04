@@ -6,7 +6,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 import { uuidv7 } from "@/lib/db/uuid";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { glisser } from "./setup/glisser";
 import { reperesDeLaScene } from "./setup/reperes";
 import { MARDI, cleDeJour, jourDeLaScene } from "./setup/scene";
@@ -39,9 +39,7 @@ const INTERVENTION_PGB2 = uuidv7();
 let reperes: ReperesDeScene;
 
 function admin(): PrismaClient {
-  return new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  return connexionPrisma(urlAdministration());
 }
 
 test.beforeAll(async () => {

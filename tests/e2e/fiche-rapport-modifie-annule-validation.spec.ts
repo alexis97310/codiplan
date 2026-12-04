@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 import { uuidv7 } from "@/lib/db/uuid";
 import { fr } from "@/lib/i18n";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import {
   COMPTE_RM_EPREUVE,
   COMPTE_TECHNICIEN_EPREUVE,
@@ -40,9 +40,7 @@ const COMMENTAIRE_INITIAL = fr["terrain.e2e.commentaire"];
 const COMMENTAIRE_REECRIT = fr["terrain.e2e.commentaire_reecrit"];
 
 function admin(): PrismaClient {
-  return new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  return connexionPrisma(urlAdministration());
 }
 
 test.beforeAll(async () => {

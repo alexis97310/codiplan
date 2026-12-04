@@ -1,7 +1,6 @@
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 
-import { PrismaClient } from "@prisma/client";
 import { expect, test, type Page } from "@playwright/test";
 
 import { type ContexteSession } from "@/lib/auth/contexte";
@@ -17,7 +16,7 @@ import {
   qualifierSuite,
 } from "@/lib/suite-a-donner/depot";
 
-import { urlAdministration, urlApplicative } from "./setup/base";
+import { connexionPrisma, urlAdministration, urlApplicative } from "./setup/base";
 import { cleDeJour } from "./setup/scene";
 import { ouvrirUneSession } from "./setup/session";
 
@@ -72,9 +71,7 @@ async function capturer(
 }
 
 async function preparerLaScene(): Promise<void> {
-  const admin = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const admin = connexionPrisma(urlAdministration());
   try {
     const utilisateur = await admin.utilisateur.findFirstOrThrow({
       where: { email: "adv@codima.test" },
@@ -159,9 +156,7 @@ async function preparerLaScene(): Promise<void> {
       adresseIp: null,
       clientId: null,
     };
-    const applicatif = new PrismaClient({
-      datasources: { db: { url: urlApplicative() } },
-    });
+    const applicatif = connexionPrisma(urlApplicative());
     try {
       suiteADonnerId = await qualifierSuite(
         contexte,
@@ -184,9 +179,7 @@ async function preparerLaScene(): Promise<void> {
 }
 
 async function effacerLaScene(): Promise<void> {
-  const admin = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const admin = connexionPrisma(urlAdministration());
   try {
     if (suiteADonnerId !== "") {
       await admin.$executeRawUnsafe(

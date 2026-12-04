@@ -20,7 +20,7 @@ import { uuidv7 } from "@/lib/db/uuid";
 
 import { reperesDeLaScene } from "./setup/reperes";
 import { ouvrirUneSession } from "./setup/session";
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 
 /**
  * LES CAPTURES DE PG-A6-LIBELLE-SANS-DUREE (28/09/2026) — I-5 de l'audit
@@ -56,9 +56,7 @@ const INTERVENTION_PGA6 = uuidv7();
 let LUNDI_SEMAINE: JourLocal;
 
 function admin(): PrismaClient {
-  return new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  return connexionPrisma(urlAdministration());
 }
 
 test.beforeAll(async () => {

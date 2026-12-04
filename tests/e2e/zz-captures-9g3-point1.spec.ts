@@ -7,7 +7,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 import { fr } from "@/lib/i18n";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { ouvrirUneSession } from "./setup/session";
 
 /**
@@ -53,9 +53,7 @@ const siteId = randomUUID();
 const interventionId = randomUUID();
 
 test.beforeAll(async () => {
-  admin = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  admin = connexionPrisma(urlAdministration());
 
   const societe = await admin.societe.findFirstOrThrow({
     where: { code: "CODIMA-NC" },

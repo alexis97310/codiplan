@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 
 import { fr } from "@/lib/i18n/fr";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { ouvrirUneSession } from "./setup/session";
 
 /**
@@ -25,9 +25,7 @@ import { ouvrirUneSession } from "./setup/session";
  * référence »), sans navigateur nécessaire — même découpage que 9L99.
  */
 function admin(): PrismaClient {
-  return new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  return connexionPrisma(urlAdministration());
 }
 
 async function uneMachineExistante(): Promise<string> {

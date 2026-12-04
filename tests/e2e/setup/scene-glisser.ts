@@ -3,7 +3,7 @@ import { PrismaClient } from "@prisma/client";
 import { instantAMinutes } from "@/lib/calendar/fuseau";
 import { uuidv7 } from "@/lib/db/uuid";
 
-import { urlAdministration } from "./base";
+import { connexionPrisma, urlAdministration } from "./base";
 import { jourDeLaScene, type ReperesDeScene } from "./scene";
 
 /**
@@ -94,9 +94,7 @@ export async function poserInterventionGlisser(
   pose: PoseGlisser,
 ): Promise<string> {
   const id = uuidv7();
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     const lieu = await lieuDe(client, reperes.societeId, pose.codeAgence);
     const jour = jourDeLaScene(reperes, pose.rang);
@@ -138,9 +136,7 @@ export async function poserInterventionGlisser(
  * d'abord (`ON DELETE RESTRICT`, D120), comme `ecrireLaScene`.
  */
 export async function retirerInterventionGlisser(id: string): Promise<void> {
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     await client.$executeRawUnsafe(
       `DELETE FROM "segment_travail" WHERE "intervention_id" = $1::uuid`,

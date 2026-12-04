@@ -1,10 +1,9 @@
-import { PrismaClient } from "@prisma/client";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
 import { fr } from "@/lib/i18n";
 import { SOCIETES, TERRITOIRE_NOUVELLE_CALEDONIE } from "@/prisma/seed-data";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { reperesDeLaScene } from "./setup/reperes";
 import { COMPTE_ADMIN_SOCIETE_EPREUVE } from "./setup/scene";
 import { ouvrirLaSessionSensible } from "./setup/session";
@@ -121,9 +120,7 @@ async function motifDesAgencesPermanentes(): Promise<RegExp> {
   const codes = codima.agences.map((agence) => agence.code);
 
   const { societeId } = await reperesDeLaScene();
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   const agences = await client.agence
     .findMany({
       where: { societe_id: societeId, code: { in: codes } },
@@ -170,9 +167,7 @@ async function creerAgenceForgee(
   await page.waitForLoadState("networkidle");
 
   const { societeId } = await reperesDeLaScene();
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     return await client.agence.findFirstOrThrow({
       where: { societe_id: societeId, code },
@@ -185,9 +180,7 @@ async function creerAgenceForgee(
 
 /** Nettoyage : aucune route de suppression n'existe pour une agence (mesuré). */
 async function supprimerAgenceForgee(code: string): Promise<void> {
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     await client.agence.deleteMany({ where: { code } });
   } finally {
@@ -307,9 +300,7 @@ test("UNE AGENCE FORGÉE PAR L'ÉPREUVE, DÉSACTIVÉE PAR SA FICHE, SE DISTINGUE
     // active : la différence est visible dans les deux sens, jamais par
     // l'absence d'un mot.
     const { societeId } = await reperesDeLaScene();
-    const client = new PrismaClient({
-      datasources: { db: { url: urlAdministration() } },
-    });
+    const client = connexionPrisma(urlAdministration());
     const temoin = await client.agence
       .findFirstOrThrow({
         where: { societe_id: societeId, code: { not: code } },

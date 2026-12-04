@@ -3,7 +3,7 @@ import { test } from "@playwright/test";
 
 import { uuidv7 } from "@/lib/db/uuid";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { reperesDeLaScene } from "./setup/reperes";
 import { ouvrirUneSession } from "./setup/session";
 
@@ -32,9 +32,7 @@ const VIEWPORT_375 = { width: 375, height: 812 };
 const PHASE = process.env.CAPTURES_9L87R_PHASE === "apres" ? "apres" : "avant";
 
 function admin(): PrismaClient {
-  return new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  return connexionPrisma(urlAdministration());
 }
 
 test("demande — fiche, 375 px", async ({ page }) => {

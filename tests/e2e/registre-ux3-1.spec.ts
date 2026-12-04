@@ -1,14 +1,13 @@
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 
-import { PrismaClient } from "@prisma/client";
 import { expect, test, type Page } from "@playwright/test";
 
 import { instantDuJour, jourDe, maintenant } from "@/lib/calendar/fuseau";
 import { schemaFuseau } from "@/lib/calendar/fuseau-saisie";
 import { fr } from "@/lib/i18n";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { COMPTE_ADMIN_SOCIETE_EPREUVE, COMPTE_EPREUVE } from "./setup/scene";
 import { ouvrirLaSessionSensible, ouvrirUneSession } from "./setup/session";
 
@@ -59,9 +58,7 @@ const CREE_IL_Y_A_DEUX_JOURS = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000);
 const CREE_IL_Y_A_UN_JOUR = new Date(Date.now() - 24 * 60 * 60 * 1000);
 
 async function ecrireLaScene(): Promise<void> {
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     const societe = await client.societe.findFirstOrThrow({
       where: { code: "CODIMA-NC" },
@@ -189,9 +186,7 @@ async function ecrireLaScene(): Promise<void> {
 }
 
 async function effacerLaScene(): Promise<void> {
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     await client.intervention.deleteMany({
       where: { id: { in: TOUTES_LES_INTERVENTIONS } },

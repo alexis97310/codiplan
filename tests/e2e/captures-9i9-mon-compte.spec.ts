@@ -7,7 +7,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { Role } from "@/lib/auth/roles";
 import { fr } from "@/lib/i18n";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { ouvrirLaSessionSensible } from "./setup/session";
 import { COMPTE_ADMIN_SOCIETE_EPREUVE } from "./setup/scene";
 
@@ -29,9 +29,7 @@ const MOT_DE_PASSE = "mot-de-passe-9i9cap-epreuve";
 let utilisateurId = "";
 
 function admin(): PrismaClient {
-  return new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  return connexionPrisma(urlAdministration());
 }
 
 test.afterAll(async () => {

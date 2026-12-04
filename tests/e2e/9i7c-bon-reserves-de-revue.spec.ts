@@ -7,7 +7,7 @@ import { expect, test } from "@playwright/test";
 import { uuidv7 } from "@/lib/db/uuid";
 import { fr } from "@/lib/i18n";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { reperesDeLaScene } from "./setup/reperes";
 import { ouvrirUneSession } from "./setup/session";
 
@@ -86,9 +86,7 @@ const PNG_DE_TEST = construirePngDeTest(240, 80);
 const MENTIONS_LEGALES_DE_TEST = "9I7C — SARL au capital de 1 000 000 XPF";
 
 function admin(): PrismaClient {
-  return new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  return connexionPrisma(urlAdministration());
 }
 
 test.beforeAll(async () => {

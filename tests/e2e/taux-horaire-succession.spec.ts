@@ -2,10 +2,9 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { PrismaClient } from "@prisma/client";
 import { expect, test, type Page } from "@playwright/test";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { COMPTE_ADMIN_SOCIETE_EPREUVE } from "./setup/scene";
 import { ouvrirLaSessionSensible } from "./setup/session";
 
@@ -97,9 +96,7 @@ async function texteDuBloc(page: Page, bloc: string): Promise<string> {
 }
 
 test.afterAll(async () => {
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     await client.$executeRawUnsafe(
       `DELETE FROM "taux_horaire" WHERE date_effet = $1::date`,
@@ -167,9 +164,7 @@ test("poser un second taux passe par une confirmation qui relit le montant forma
   expect(texteConfirmation).toContain("01/01/2031");
 
   // TÉMOIN : rien n'est écrit tant que la confirmation n'a pas été validée.
-  const [avantEcriture] = await new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  }).$queryRawUnsafe<{ n: bigint }[]>(
+  const [avantEcriture] = await connexionPrisma(urlAdministration()).$queryRawUnsafe<{ n: bigint }[]>(
     `SELECT count(*) AS n FROM "taux_horaire" WHERE date_effet = $1::date`,
     DATE_EFFET_SECOND_TAUX,
   );

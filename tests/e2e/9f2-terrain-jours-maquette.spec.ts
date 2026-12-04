@@ -18,7 +18,7 @@ import { uuidv7 } from "@/lib/db/uuid";
 import { avecSociete, avecSocieteEtRole } from "@/lib/db/rls";
 import { fr } from "@/lib/i18n";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { creneauLibreDepuis } from "./setup/creneaux";
 import { reperesDeLaScene } from "./setup/reperes";
 import {
@@ -65,9 +65,7 @@ import {
 test.describe.configure({ mode: "serial" });
 
 function admin(): PrismaClient {
-  return new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  return connexionPrisma(urlAdministration());
 }
 
 async function ouvrirLaSessionDuTerrain(page: Page): Promise<void> {

@@ -1,10 +1,9 @@
-import { PrismaClient } from "@prisma/client";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
 import { fr } from "@/lib/i18n";
 import { uuidv7 } from "@/lib/db/uuid";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { hauteurChromeFixe, pointVisible } from "./setup/glisser";
 import { reperesDeLaScene } from "./setup/reperes";
 import {
@@ -34,9 +33,7 @@ async function creerInterventionAPlanifier(
   reperes: ReperesDeScene,
 ): Promise<string> {
   const id = uuidv7();
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     const agence = await client.agence.findFirstOrThrow({
       where: { societe_id: reperes.societeId, code: "KONE" },
@@ -72,9 +69,7 @@ async function creerInterventionAPlanifier(
 }
 
 async function retirerIntervention(id: string): Promise<void> {
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     await client.$executeRawUnsafe(
       `DELETE FROM "segment_travail" WHERE "intervention_id" = $1::uuid`,
@@ -91,9 +86,7 @@ async function declarerAbsence(
   technicienId: string,
   jour: { annee: number; mois: number; jour: number },
 ): Promise<string> {
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     const date = new Date(Date.UTC(jour.annee, jour.mois - 1, jour.jour));
     const absence = await client.absence.create({
@@ -112,9 +105,7 @@ async function declarerAbsence(
 }
 
 async function retirerAbsence(id: string): Promise<void> {
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     await client.absence.deleteMany({ where: { id } });
   } finally {

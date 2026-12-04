@@ -16,7 +16,7 @@ import {
 import { uuidv7 } from "@/lib/db/uuid";
 import { fr } from "@/lib/i18n";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import {
   COMPTE_RM_EPREUVE,
   COMPTE_RS_EPREUVE,
@@ -65,9 +65,7 @@ let idSansDuree = "";
 let idSignature = "";
 
 function admin(): PrismaClient {
-  return new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  return connexionPrisma(urlAdministration());
 }
 
 async function effacerLaScene(): Promise<void> {

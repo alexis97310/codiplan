@@ -20,7 +20,7 @@ import {
   qualifierSuite,
 } from "@/lib/suite-a-donner/depot";
 
-import { urlAdministration, urlApplicative } from "./setup/base";
+import { connexionPrisma, urlAdministration, urlApplicative } from "./setup/base";
 import {
   COMPTE_ADMIN_SOCIETE_EPREUVE,
   COMPTE_TECHNICIEN_EPREUVE,
@@ -463,9 +463,7 @@ async function assurerUneSuiteAReplanifier(
     return;
   }
   const contexte = await contexteAdminSociete(admin, idSociete);
-  const applicatif = new PrismaClient({
-    datasources: { db: { url: urlApplicative() } },
-  });
+  const applicatif = connexionPrisma(urlApplicative());
   try {
     const suiteId = await qualifierSuite(contexte, origine.id, applicatif);
     await marquerDevisEnvoye(contexte, suiteId, applicatif);
@@ -508,9 +506,7 @@ async function assurerUneSuiteAccordAttendu(
     return;
   }
   const contexte = await contexteAdminSociete(admin, idSociete);
-  const applicatif = new PrismaClient({
-    datasources: { db: { url: urlApplicative() } },
-  });
+  const applicatif = connexionPrisma(urlApplicative());
   try {
     const suiteId = await qualifierSuite(contexte, origine.id, applicatif);
     await marquerDevisEnvoye(contexte, suiteId, applicatif);
@@ -520,9 +516,7 @@ async function assurerUneSuiteAccordAttendu(
 }
 
 test.beforeAll(async ({ browser }) => {
-  prisma = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  prisma = connexionPrisma(urlAdministration());
   const societe = await prisma.societe.findFirstOrThrow({
     where: { code: "CODIMA-NC" },
     select: { id: true },

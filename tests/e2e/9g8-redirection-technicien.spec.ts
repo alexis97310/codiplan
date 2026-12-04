@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 import { uuidv7 } from "@/lib/db/uuid";
 import { t } from "@/lib/i18n/fr";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { reperesDeLaScene } from "./setup/reperes";
 import {
   COMPTE_ADMIN_SOCIETE_EPREUVE,
@@ -24,9 +24,7 @@ import { ouvrirLaSessionSensible } from "./setup/session";
  * et un rôle de bureau (ADV) n'est pas concerné.
  */
 function admin(): PrismaClient {
-  return new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  return connexionPrisma(urlAdministration());
 }
 
 test.describe.configure({ mode: "serial" });

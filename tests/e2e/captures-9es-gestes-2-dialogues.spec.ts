@@ -8,7 +8,7 @@ import { instantAMinutes, jourSuivant } from "@/lib/calendar/fuseau";
 import { uuidv7 } from "@/lib/db/uuid";
 import { fr } from "@/lib/i18n";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { reperesDeLaScene } from "./setup/reperes";
 import { ouvrirSaisieManuelle } from "./setup/saisie-manuelle";
 import { COMPTE_TECHNICIEN_EPREUVE } from "./setup/scene";
@@ -55,9 +55,7 @@ const INTERVENTION_PLANIFIEE = uuidv7();
 const INTERVENTION_CLOTUREE = uuidv7();
 
 function admin(): PrismaClient {
-  return new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  return connexionPrisma(urlAdministration());
 }
 
 test.beforeAll(async () => {

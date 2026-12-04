@@ -1,13 +1,12 @@
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 
-import { PrismaClient } from "@prisma/client";
 import { expect, test, type Page } from "@playwright/test";
 
 import { uuidv7 } from "@/lib/db/uuid";
 import { fr } from "@/lib/i18n";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { COMPTE_ADMIN_SOCIETE_EPREUVE } from "./setup/scene";
 import { ouvrirUneSession } from "./setup/session";
 
@@ -56,9 +55,7 @@ type Scene = {
 let scene: Scene | null = null;
 
 async function preparerLaScene(): Promise<Scene> {
-  const admin = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const admin = connexionPrisma(urlAdministration());
   try {
     const utilisateur = await admin.utilisateur.findFirstOrThrow({
       where: { email: COMPTE_ADMIN_SOCIETE_EPREUVE },
@@ -209,9 +206,7 @@ async function preparerLaScene(): Promise<Scene> {
 
 async function effacerLaScene(courante: Scene | null): Promise<void> {
   if (courante === null) return;
-  const admin = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const admin = connexionPrisma(urlAdministration());
   try {
     await admin.checklistReponse.deleteMany({
       where: { intervention_id: courante.avecChecklistId },

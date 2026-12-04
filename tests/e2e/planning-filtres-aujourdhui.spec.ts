@@ -7,7 +7,7 @@ import { prochainJourOuvert, type Calendrier } from "@/lib/calendar";
 import { fr } from "@/lib/i18n";
 import { uuidv7 } from "@/lib/db/uuid";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { reperesDeLaScene } from "./setup/reperes";
 import { cleDeJour, type ReperesDeScene } from "./setup/scene";
 import { ouvrirUneSession } from "./setup/session";
@@ -21,9 +21,7 @@ import { ouvrirUneSession } from "./setup/session";
  */
 
 async function admin(): Promise<PrismaClient> {
-  return new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  return connexionPrisma(urlAdministration());
 }
 
 async function creerIntervention(

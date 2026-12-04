@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 import { heureDuCreneau } from "@/app/(back-office)/interventions/presentation";
 import { uuidv7 } from "@/lib/db/uuid";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { reperesDeLaScene } from "./setup/reperes";
 import { ouvrirUneSession } from "./setup/session";
 
@@ -34,9 +34,7 @@ const INTERVENTION_AVEC_HEURE = uuidv7();
 const INTERVENTION_SANS_HEURE = uuidv7();
 
 function admin(): PrismaClient {
-  return new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  return connexionPrisma(urlAdministration());
 }
 
 /** Six semaines après aujourd'hui, en jour civil — loin de toute fenêtre

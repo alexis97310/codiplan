@@ -20,7 +20,7 @@ import {
   type VerdictMesure,
 } from "../../scripts/lib/mesure-captures";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { reperesDeLaScene } from "./setup/reperes";
 import { ouvrirUneSession } from "./setup/session";
 
@@ -46,9 +46,7 @@ const DOSSIER = process.env.CAPTURES_PGD3 ?? "";
 const PREFIXE = "PGD3CAP-";
 
 function admin(): PrismaClient {
-  return new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  return connexionPrisma(urlAdministration());
 }
 
 let premierDuMois: JourLocal;

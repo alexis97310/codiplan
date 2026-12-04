@@ -7,7 +7,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 import { fr } from "@/lib/i18n";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { ouvrirUneSession } from "./setup/session";
 
 /**
@@ -112,9 +112,7 @@ async function nettoyer(client: PrismaClient): Promise<void> {
 }
 
 test.beforeAll(async () => {
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     await nettoyer(client);
 
@@ -198,9 +196,7 @@ test.beforeAll(async () => {
 });
 
 test.afterAll(async () => {
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     await nettoyer(client);
   } finally {
@@ -312,9 +308,7 @@ test("LE CYCLE COMPLET : accuser, qualifier, transformer — chaque geste par la
 test("UNE TRANSITION INTERDITE EST REFUSÉE PAR LA ROUTE, sans rien écrire", async ({
   page,
 }) => {
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     // DEMANDE_ANCIENNE est `transformee` depuis le scénario précédent (même
     // fichier, `serial`) : la re-qualifier est une transition REFUSÉE, tenue
@@ -421,9 +415,7 @@ test("LE TABLEAU DE BORD : le compteur des demandes ouvertes mène à la file", 
   // TERMINALES depuis le test précédent, et la bande de décomptes (D185) ne
   // rend AUCUN lien quand son compte est nul — sans cette demande dédiée, la
   // tuile serait l'état neutre, jamais un lien à cliquer.
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     const maintenant = new Date();
     await client.demande.create({

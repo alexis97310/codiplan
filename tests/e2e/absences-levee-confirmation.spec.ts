@@ -8,7 +8,7 @@ import { Role } from "@/lib/auth/roles";
 import { uuidv7 } from "@/lib/db/uuid";
 import { fr } from "@/lib/i18n";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { ouvrirUneSession } from "./setup/session";
 
 /**
@@ -62,9 +62,7 @@ const JOUR_DU_BLOCAGE = dansNJours(45);
 const NOM_PERSONNE = "Technicien ABSLEV- (épreuve 99D-ABSENCES-1)";
 
 async function nouveauClientAdministration(): Promise<PrismaClient> {
-  return new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  return connexionPrisma(urlAdministration());
 }
 
 async function effacerLaScene(): Promise<void> {

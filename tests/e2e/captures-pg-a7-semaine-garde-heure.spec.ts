@@ -10,7 +10,7 @@ import { MARDI, MERCREDI, cleDeJour, jourDeLaScene } from "./setup/scene";
 import { glisser } from "./setup/glisser";
 import { reperesDeLaScene } from "./setup/reperes";
 import { ouvrirUneSession } from "./setup/session";
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import type { ReperesDeScene } from "./setup/scene";
 
 /**
@@ -38,9 +38,7 @@ const INTERVENTION_PGA7 = uuidv7();
 let reperes: ReperesDeScene;
 
 function admin(): PrismaClient {
-  return new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  return connexionPrisma(urlAdministration());
 }
 
 test.beforeAll(async () => {

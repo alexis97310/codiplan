@@ -1,4 +1,4 @@
-import { PrismaClient } from "@prisma/client";
+import { Prisma, PrismaClient } from "@prisma/client";
 
 /**
  * LE DÉNOMBREMENT DES LIGNES QUE LE RATTRAPAGE DE R3-02 DEVRA TRAITER (D104).
@@ -154,5 +154,5 @@ export function clientDenombrement(): PrismaClient {
         "dénombrement refuse de rendre un zéro sans avoir rien lu.",
     );
   }
-  return new PrismaClient({ datasources: { db: { url } } });
+  return new PrismaClient({ datasources: { db: { url } } } as Prisma.PrismaClientOptions);
 }

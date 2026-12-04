@@ -1,9 +1,8 @@
-import { PrismaClient } from "@prisma/client";
 
 import { jourDe, maintenant } from "@/lib/calendar/fuseau";
 import { lundiDeLaSemaine } from "@/lib/calendar/semaine";
 
-import { urlAdministration } from "./base";
+import { connexionPrisma, urlAdministration } from "./base";
 import {
   feriesDeLaSceneNc,
   lundiDeLaSceneMemorise,
@@ -33,9 +32,7 @@ import {
  * de sites de démonstration.*
  */
 export async function reperesDeLaScene(): Promise<ReperesDeScene> {
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     const societe = await client.societe.findFirstOrThrow({
       where: { code: "CODIMA-NC" },

@@ -7,7 +7,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { fr } from "@/lib/i18n";
 import { uuidv7 } from "@/lib/db/uuid";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { COMPTE_ADMIN_SOCIETE_EPREUVE } from "./setup/scene";
 import { ouvrirLaSessionSensible } from "./setup/session";
 
@@ -76,9 +76,7 @@ async function cibleDeLEpreuve(
 }
 
 async function preparerLaScene(): Promise<void> {
-  const admin = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const admin = connexionPrisma(urlAdministration());
   try {
     const { societeId: societeEuId } = await (async () => {
       const societe = await admin.societe.findFirstOrThrow({
@@ -187,9 +185,7 @@ let clientId = "";
 
 test.beforeAll(async () => {
   await preparerLaScene();
-  const admin = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const admin = connexionPrisma(urlAdministration());
   try {
     ({ clientId } = await cibleDeLEpreuve(admin));
   } finally {

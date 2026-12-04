@@ -7,7 +7,7 @@ import { jourSuivant } from "@/lib/calendar/fuseau";
 import { dureeCarteAffichee } from "@/app/(back-office)/planning/carte";
 import { heureDuCreneau } from "@/app/(back-office)/interventions/presentation";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { reperesDeLaScene } from "./setup/reperes";
 import { cleDeJour, type ReperesDeScene } from "./setup/scene";
 import { ouvrirUneSession } from "./setup/session";
@@ -40,9 +40,7 @@ const AFFECTEE_ID = uuidv7();
 let reperes: ReperesDeScene;
 
 function admin(): PrismaClient {
-  return new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  return connexionPrisma(urlAdministration());
 }
 
 /** Le mardi de la semaine +10 — même jour, calculé une seule fois. */

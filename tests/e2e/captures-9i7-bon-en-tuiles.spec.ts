@@ -6,7 +6,7 @@ import { deflateSync } from "node:zlib";
 import { PrismaClient } from "@prisma/client";
 import { test, type Page } from "@playwright/test";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { reperesDeLaScene } from "./setup/reperes";
 import { ouvrirUneSession } from "./setup/session";
 
@@ -89,9 +89,7 @@ const MENTIONS_LEGALES_DE_TEST =
   "CODIMA-NC — SARL au capital de 1 000 000 XPF\nRIDET 000 000.000\nSiège : 1 rue des Essais, Nouméa";
 
 function admin(): PrismaClient {
-  return new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  return connexionPrisma(urlAdministration());
 }
 
 test.beforeAll(async () => {

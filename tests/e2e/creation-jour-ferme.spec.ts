@@ -1,9 +1,8 @@
-import { PrismaClient } from "@prisma/client";
 import { expect, test } from "@playwright/test";
 
 import { fr } from "@/lib/i18n";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { choisirPriorite } from "./setup/formulaire-creation";
 import { reperesDeLaScene } from "./setup/reperes";
 import {
@@ -48,9 +47,7 @@ async function siteDeKone(): Promise<{
   readonly siteLibelle: string;
   readonly societeId: string;
 }> {
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     const societe = await client.societe.findFirstOrThrow({
       where: { code: "CODIMA-NC" },
@@ -87,9 +84,7 @@ async function compterInterventionsPlanifieesLe(
   siteId: string,
   jour: Date,
 ): Promise<number> {
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     return await client.intervention.count({
       where: { societe_id: societeId, site_id: siteId, date_planifiee: jour },

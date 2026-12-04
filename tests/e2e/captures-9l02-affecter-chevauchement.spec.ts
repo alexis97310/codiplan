@@ -8,7 +8,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { instantAMinutes, jourSuivant } from "@/lib/calendar/fuseau";
 import { fr } from "@/lib/i18n";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { reperesDeLaScene } from "./setup/reperes";
 import { dialogueOuvert } from "./setup/saisie-manuelle";
 import { ouvrirUneSession } from "./setup/session";
@@ -39,9 +39,7 @@ const DEBUT_MINUTES = 14 * 60;
 const DUREE_MIN = 60;
 
 function admin(): PrismaClient {
-  return new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  return connexionPrisma(urlAdministration());
 }
 
 let voisineId = "";

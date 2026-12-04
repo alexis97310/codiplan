@@ -9,7 +9,7 @@ import { expect, type Page, test } from "@playwright/test";
 
 import { fr } from "@/lib/i18n";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { reperesDeLaScene } from "./setup/reperes";
 import {
   COMPTE_ADMIN_SOCIETE_EPREUVE,
@@ -121,9 +121,7 @@ async function nettoyer(client: PrismaClient): Promise<void> {
 }
 
 async function retirerLeLogo(): Promise<void> {
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     const reperes = await reperesDeLaScene();
     await client.societe.update({
@@ -150,9 +148,7 @@ test.use({ storageState: CHEMIN_SESSION_ADMIN });
 test.beforeAll(async ({ browser }) => {
   // Fixture `zz9EZ-` (I9) : SA PROPRE intervention, jamais `SCENE.*`.
   const reperes = await reperesDeLaScene();
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     await nettoyer(client);
     const agence = await client.agence.findFirstOrThrow({
@@ -218,9 +214,7 @@ test.beforeAll(async ({ browser }) => {
 test.afterAll(async () => {
   unlinkSync(CHEMIN_SESSION_ADMIN);
   await retirerLeLogo();
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     await nettoyer(client);
   } finally {

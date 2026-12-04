@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 import { libelleCreerSite } from "@/app/(back-office)/sites/presentation";
 import { fr } from "@/lib/i18n";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { choisirPriorite } from "./setup/formulaire-creation";
 import {
   choisirResultatEnPaginant,
@@ -68,9 +68,7 @@ let idInterventionCreeParLeScenario2: string | null = null;
 let idMachineCreeParLeScenario3: string | null = null;
 
 test.beforeAll(async () => {
-  clientAcces = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  clientAcces = connexionPrisma(urlAdministration());
 
   const societe = await clientAcces.societe.findFirstOrThrow({
     where: { code: "CODIMA-NC" },

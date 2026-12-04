@@ -12,7 +12,7 @@ import { uuidv7 } from "@/lib/db/uuid";
 import { fr } from "@/lib/i18n";
 import { COLONNES_CLIENTS, marqueurDu } from "@/lib/imports/modeles";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { MOT_DE_PASSE_EPREUVE, SCENE } from "./setup/scene";
 import { ouvrirUneSession } from "./setup/session";
 
@@ -33,9 +33,7 @@ test.describe.configure({ mode: "serial" });
 const DOSSIER = process.env.CAPTURES_GR16_TEXTES ?? "";
 
 function admin(): PrismaClient {
-  return new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  return connexionPrisma(urlAdministration());
 }
 
 async function capturer(

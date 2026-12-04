@@ -1,4 +1,3 @@
-import { PrismaClient } from "@prisma/client";
 import { expect, test, type Page } from "@playwright/test";
 
 import { fr } from "@/lib/i18n";
@@ -8,7 +7,7 @@ import {
   TIRET_CRENEAU,
 } from "@/app/(back-office)/planning/carte";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { reperesDeLaScene } from "./setup/reperes";
 import { cleDeJour, jourDeLaScene, MARDI, SCENE } from "./setup/scene";
 import { ouvrirUneSession } from "./setup/session";
@@ -39,9 +38,7 @@ let dureeChevauchante: string;
 
 test.beforeAll(async () => {
   reperes = await reperesDeLaScene();
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     const obstacle = await client.intervention.findUniqueOrThrow({
       where: { id: SCENE.obstacle },

@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 
-import { PrismaClient } from "@prisma/client";
+import { Prisma, PrismaClient } from "@prisma/client";
 
 /**
  * LA BASE DES SCÉNARIOS DE BOUT EN BOUT — jetable, locale, jamais l'hébergée.
@@ -112,6 +112,22 @@ export async function recreerLaBase(): Promise<void> {
   } finally {
     await client.$disconnect();
   }
+}
+
+/**
+ * UNE connexion vers `url`, toujours typée `Prisma.PrismaClientOptions`.
+ *
+ * Mesuré le 04/12/2026 (9LB3) : un objet LITTÉRAL passé directement à
+ * `new PrismaClient({...})` force le vérificateur à calculer un type
+ * `ReverseMappedType` propre à CE site d'appel, puis à le comparer au
+ * `PrismaClient` par défaut partout où le client circule — répété à chaque
+ * site, pour 68 modèles Prisma. L'annotation ci-dessous fait résoudre
+ * `ClientOptions` directement sur le type par défaut : plus de type propre au
+ * site d'appel, plus de comparaison.
+ */
+export function connexionPrisma(url: string): PrismaClient {
+  const options: Prisma.PrismaClientOptions = { datasources: { db: { url } } };
+  return new PrismaClient(options);
 }
 
 /** Exécute une commande du dépôt contre la base d'administration. */

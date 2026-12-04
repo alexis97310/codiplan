@@ -14,7 +14,7 @@ import {
 import { lundiDeLaSemaine } from "@/lib/calendar/semaine";
 import { fr } from "@/lib/i18n";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { COMPTE_ADMIN_SOCIETE_EPREUVE } from "./setup/scene";
 import { ouvrirLaSessionSensible } from "./setup/session";
 
@@ -55,9 +55,7 @@ const NOM = fr["equipe.e2e.nom_pg_g16"];
 const COURRIEL = fr["equipe.e2e.courriel_pg_g16"];
 
 function admin(): PrismaClient {
-  return new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  return connexionPrisma(urlAdministration());
 }
 
 async function nettoyer(): Promise<void> {

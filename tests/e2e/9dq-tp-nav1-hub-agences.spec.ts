@@ -1,10 +1,9 @@
-import { PrismaClient } from "@prisma/client";
 import { expect, test } from "@playwright/test";
 
 import { fr } from "@/lib/i18n";
 import { TERRITOIRE_NOUVELLE_CALEDONIE } from "@/prisma/seed-data";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { COMPTE_ADMIN_SOCIETE_EPREUVE } from "./setup/scene";
 import { ouvrirLaSessionSensible } from "./setup/session";
 
@@ -56,9 +55,7 @@ test("LE HUB EST RANGÉ EN SECTIONS, SANS LES PORTES CLIENTS ET SITES, AVEC IMPO
 });
 
 test("LA CARTE « IDENTITÉ » LIT LA SOCIÉTÉ ACTIVE", async ({ page }) => {
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   const societe = await client.societe
     .findFirstOrThrow({
       where: { code: "CODIMA-NC" },
@@ -104,9 +101,7 @@ test("LA CARTE « IDENTITÉ » LIT LA SOCIÉTÉ ACTIVE", async ({ page }) => {
 test("LA FICHE D'UNE AGENCE SE REJOINT PAR SON PROPRE IDENTIFIANT, AVEC « Agence » EN TITRE", async ({
   page,
 }) => {
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   // L'agence DE LA SCÈNE, par son code — jamais la première trouvée sans
   // tri : une agence forgée par un autre spec sous `fullyParallel` peut être
   // supprimée en cours de route (9DW-SOLDE-9DR, Q2).
@@ -174,9 +169,7 @@ test("CRÉER UNE AGENCE : TERRITOIRE ET FUSEAU EN LISTE, AUCUNE VALEUR PAR DÉFA
     await expect(debut).toHaveValue("");
     await expect(fin).toHaveValue("");
   } finally {
-    const client = new PrismaClient({
-      datasources: { db: { url: urlAdministration() } },
-    });
+    const client = connexionPrisma(urlAdministration());
     try {
       const agence = await client.agence.findFirst({
         where: { code },

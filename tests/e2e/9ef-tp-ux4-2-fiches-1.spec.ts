@@ -10,7 +10,7 @@ import { uuidv7 } from "@/lib/db/uuid";
 import { fr, mot } from "@/lib/i18n";
 import { t } from "@/lib/i18n/fr";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { COMPTE_RM_EPREUVE, MOT_DE_PASSE_EPREUVE } from "./setup/scene";
 import { ouvrirUneSession } from "./setup/session";
 
@@ -53,9 +53,7 @@ const NOM_DONNEUR_ORDRE = "9EF1- Donneuse d'ordre";
 const COURRIEL_DONNEUR_ORDRE = "9ef1-donneuse@e2e.test";
 
 function admin(): PrismaClient {
-  return new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  return connexionPrisma(urlAdministration());
 }
 
 test.beforeAll(async () => {

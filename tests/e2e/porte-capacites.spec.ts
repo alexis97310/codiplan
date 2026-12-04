@@ -1,7 +1,6 @@
-import { PrismaClient } from "@prisma/client";
 import { expect, test } from "@playwright/test";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { reperesDeLaScene } from "./setup/reperes";
 import { COMPTE_TECHNICIEN_EPREUVE } from "./setup/scene";
 import { ouvrirLaSessionSensible } from "./setup/session";
@@ -42,9 +41,7 @@ const INTERVENTION_DU_COLLEGUE = "01a0f400-0000-7000-8000-000000000002";
 
 test.beforeAll(async () => {
   const reperes = await reperesDeLaScene();
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     const ducos = await client.agence.findFirstOrThrow({
       where: { societe_id: reperes.societeId, code: "DUCOS" },
@@ -133,9 +130,7 @@ test.beforeAll(async () => {
 test("un technicien ne peut pas se désigner lui-même une habilitation", async ({
   page,
 }) => {
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     const technicien = await client.utilisateur.findFirstOrThrow({
       where: { email: COMPTE_TECHNICIEN_EPREUVE },
@@ -202,9 +197,7 @@ test("un technicien ne peut pas se désigner lui-même une habilitation", async 
  * raisonnement que le cas ci-dessus.
  */
 test("un technicien ne peut pas créer de fiche client", async ({ page }) => {
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     const societe = await client.societe.findFirstOrThrow({
       where: { code: "CODIMA-NC" },
@@ -256,9 +249,7 @@ test("un technicien ne peut pas créer de fiche client", async ({ page }) => {
  * périmètre.
  */
 test("un technicien ne peut pas annuler une intervention", async ({ page }) => {
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     await ouvrirLaSessionSensible(page, COMPTE_TECHNICIEN_EPREUVE);
 
@@ -299,9 +290,7 @@ test("un technicien ne peut pas annuler une intervention", async ({ page }) => {
 test("un technicien ne peut pas clôturer l'intervention d'un collègue", async ({
   page,
 }) => {
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     // `INTERVENTION_DU_COLLEGUE` — affectée à `technicienKone`, jamais au
     // technicien de l'épreuve (`technicienDucos`) : hors de SON périmètre.

@@ -2,7 +2,6 @@ import { createHash } from "node:crypto";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 
-import { PrismaClient } from "@prisma/client";
 import { expect, test, type Page } from "@playwright/test";
 
 import { type ContexteSession } from "@/lib/auth/contexte";
@@ -12,7 +11,7 @@ import { Role } from "@/lib/auth/roles";
 import { uuidv7 } from "@/lib/db/uuid";
 import { fr } from "@/lib/i18n";
 
-import { urlAdministration, urlApplicative } from "./setup/base";
+import { connexionPrisma, urlAdministration, urlApplicative } from "./setup/base";
 import {
   COMPTE_ADMIN_SOCIETE_EPREUVE,
   COMPTE_TECHNICIEN_EPREUVE,
@@ -79,9 +78,7 @@ function jetonDeLUrl(url: string): string | null {
 }
 
 async function preparerLaScene(): Promise<void> {
-  const admin = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const admin = connexionPrisma(urlAdministration());
   try {
     const utilisateur = await admin.utilisateur.findFirstOrThrow({
       where: { email: COMPTE_ADMIN_SOCIETE_EPREUVE },
@@ -127,9 +124,7 @@ async function preparerLaScene(): Promise<void> {
       clientId: null,
     };
 
-    const applicatif = new PrismaClient({
-      datasources: { db: { url: urlApplicative() } },
-    });
+    const applicatif = connexionPrisma(urlApplicative());
     try {
       // POSÉE DIRECTEMENT, SOUS L'EXEMPTION « fixture_isolation »
       // (9L14-FIGE-A-LA-CLOTURE), PLUTÔT QUE PAR `deposerPhotoIntervention` —
@@ -205,9 +200,7 @@ async function preparerLaScene(): Promise<void> {
 
 async function effacerLaScene(): Promise<void> {
   if (interventionId === "") return;
-  const admin = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const admin = connexionPrisma(urlAdministration());
   try {
     // SOUS L'EXEMPTION « fixture_isolation » — le document cible une
     // intervention `cloturee` figée (9L14-FIGE-A-LA-CLOTURE), et le

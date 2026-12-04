@@ -1,14 +1,13 @@
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 
-import { PrismaClient } from "@prisma/client";
 import { expect, test, type Page } from "@playwright/test";
 
 import { instantDuJour, jourDe, maintenant } from "@/lib/calendar/fuseau";
 import { schemaFuseau } from "@/lib/calendar/fuseau-saisie";
 import { fr } from "@/lib/i18n";
 
-import { urlAdministration } from "./setup/base";
+import { connexionPrisma, urlAdministration } from "./setup/base";
 import { ouvrirUneSession } from "./setup/session";
 
 /**
@@ -113,9 +112,7 @@ const ONGLETS = [
 ] as const;
 
 async function ecrireLaScene(): Promise<void> {
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     const societe = await client.societe.findFirstOrThrow({
       where: { code: "CODIMA-NC" },
@@ -237,9 +234,7 @@ async function ecrireLaScene(): Promise<void> {
 }
 
 async function effacerLaScene(): Promise<void> {
-  const client = new PrismaClient({
-    datasources: { db: { url: urlAdministration() } },
-  });
+  const client = connexionPrisma(urlAdministration());
   try {
     await client.intervention.deleteMany({
       where: { id: { in: TOUTES_LES_INTERVENTIONS } },
@@ -356,9 +351,7 @@ for (const { vue, interventionId, statutBadge } of ONGLETS) {
         // une chaîne visible hors dictionnaire comme une autre — l'épreuve va
         // donc chercher ce que la ligne a réellement reçu plutôt que de
         // reposer sur une constante locale.
-        const client = new PrismaClient({
-          datasources: { db: { url: urlAdministration() } },
-        });
+        const client = connexionPrisma(urlAdministration());
         try {
           const { motif_suspension } =
             await client.intervention.findUniqueOrThrow({
