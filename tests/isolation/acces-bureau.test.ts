@@ -11,6 +11,7 @@ import {
   listerComptesDeBureau,
 } from "@/lib/auth/acces-bureau";
 import { RefusEnvoiAcces } from "@/lib/auth/lien-d-acces";
+import { retirerAccesInterne } from "@/lib/auth/retrait-acces";
 import { Role } from "@/lib/auth/roles";
 import { uuidv7 } from "@/lib/db/uuid";
 
@@ -751,6 +752,55 @@ describe("envoyerNouveauLienDAccesBureau — le geste du menu « … » (D86, po
     );
     expect(traces).toHaveLength(0);
   });
+
+  // Manquait à ce geste — les trois autres (envoyerLienDAccesBureau,
+  // copierLienDAccesBureau, copierNouveauLienDAccesBureau) la portent déjà.
+  it("un rôle qui n'administre pas (ADV) est refusé avant toute écriture — requête forgée", async () => {
+    const courrielCible = courriel();
+    const cree = await creerCompteDeBureau(
+      ADMIN_A,
+      {
+        nom: "9ET Nouveau lien refus ADV",
+        courriel: courrielCible,
+        role: Role.adv,
+      },
+      clientApp(),
+    );
+    expect(cree.accepte).toBe(true);
+    if (!cree.accepte) return;
+
+    await expect(
+      envoyerNouveauLienDAccesBureau(ADV_A, cree.utilisateurId, clientApp(), {}),
+    ).rejects.toBeInstanceOf(RefusEnvoiAcces);
+
+    const traces = await clientOwner().$queryRawUnsafe<unknown[]>(
+      `SELECT 1 FROM "journal_acces" WHERE detail LIKE '%cible:' || $1`,
+      cree.utilisateurId,
+    );
+    expect(traces).toHaveLength(0);
+  });
+});
+
+// LE COMPTE PORTAIL (Role.client, D10) N'EST PAS UN COMPTE DE BUREAU — il
+// n'a AUCUNE ligne `utilisateur_societe` (rattaché par `utilisateur_client`
+// seul), donc `compteDeBureauMembre` le rend « introuvable », exactement
+// comme un identifiant inconnu (D50, un seul motif pour les deux causes).
+describe("envoyerLienDAccesBureau — un compte portail n'est jamais un compte de bureau", () => {
+  it("le compte portail de la fixture (Role.client) est introuvable, sans jeton émis", async () => {
+    const resultat = await envoyerLienDAccesBureau(
+      ADMIN_A,
+      UTILISATEUR_PAR_ROLE[Role.client],
+      clientApp(),
+      {},
+    );
+    expect(resultat).toEqual({ accepte: false, motif: "introuvable" });
+
+    const [compte] = await clientOwner().$queryRawUnsafe<unknown[]>(
+      `SELECT 1 FROM "compte" WHERE utilisateur_id = $1::uuid`,
+      UTILISATEUR_PAR_ROLE[Role.client],
+    );
+    expect(compte).toBeUndefined();
+  });
 });
 
 /**
@@ -1251,5 +1301,107 @@ describe("copierNouveauLienDAccesBureau — D226, exclusivité", () => {
         `GRANT EXECUTE ON FUNCTION "app_identite_exclusive_a_la_societe"(uuid) TO "codiplan_app"`,
       );
     }
+  });
+});
+
+/**
+ * ÉCART MESURÉ, NON CORRIGÉ (9LB6-COUVERTURE-ACCES-BUREAU) — VOIR LA
+ * PASSATION DE CE LOT.
+ *
+ * D251 (10/11 puis 13/11/2026, 9L03A/9L03C) pose sa condition de réouverture
+ * en ces termes : « elle suppose aujourd'hui que **toute lecture qui
+ * détermine un ACCÈS ou un RÔLE filtre sur `actif = true`** ». `envoyer(Nouveau)
+ * LienDAccesBureau` et `copier(Nouveau)LienDAccesBureau` déterminent un
+ * accès — ils émettent ou retransmettent le jeton qui pose un mot de passe —
+ * et passent tous les trois par `compteDeBureauMembre` /
+ * `roleDuCompteDeBureauMembre`, qui lisent `utilisateur_societe.role` SANS
+ * jamais lire sa colonne `actif` (voir l'en-tête de ces deux fonctions dans
+ * `lib/auth/acces-bureau.ts`). Une ligne rendue INACTIVE par
+ * `retirerAccesInterne` (D251, « Désactiver ») n'est donc PAS exclue de ces
+ * trois gestes — à la différence de `creerCompteDeBureau`, qui lit `actif`
+ * explicitement (9L04K) et de `technicienMembreEtActif`
+ * (`lib/auth/acces-technicien.ts`), qui porte la même question nommément pour
+ * le technicien (`membre_inactif`).
+ *
+ * Attendu selon D251 : un refus (un motif propre à nommer, l'équivalent de
+ * `membre_inactif`). Obtenu : `accepte: true` — le lien part ou se copie
+ * comme pour une ligne active. Non corrigé ici (CLAUDE.md §8 : une règle
+ * métier absente est un point d'arrêt, pas un correctif pris sans
+ * arbitrage) — voir la passation pour les deux options proposées à Alexis.
+ */
+describe("D251 — une ligne INACTIVE (accès retiré) n'est PAS exclue de l'envoi/la copie d'un lien (défaut mesuré)", () => {
+  it("envoyerLienDAccesBureau accepte un PREMIER lien pour un compte dont l'accès vient d'être retiré", async () => {
+    const courrielCree = courriel();
+    const cree = await creerCompteDeBureau(
+      ADMIN_A,
+      { nom: "9LB6 Accès retiré", courriel: courrielCree, role: Role.adv },
+      clientApp(),
+    );
+    expect(cree.accepte).toBe(true);
+    if (!cree.accepte) return;
+
+    const retrait = await retirerAccesInterne(
+      ADMIN_A,
+      cree.utilisateurId,
+      clientApp(),
+    );
+    expect(retrait).toEqual({ accepte: true });
+    const [ligne] = await clientOwner().$queryRawUnsafe<{ actif: boolean }[]>(
+      `SELECT actif FROM "utilisateur_societe" WHERE utilisateur_id = $1::uuid`,
+      cree.utilisateurId,
+    );
+    expect(ligne?.actif).toBe(false);
+
+    // ATTENDU (D251) : un refus. OBTENU : accepté — voir l'en-tête ci-dessus.
+    const resultat = await envoyerLienDAccesBureau(
+      ADMIN_A,
+      cree.utilisateurId,
+      clientApp(),
+      {},
+    );
+    expect(resultat.accepte).toBe(true);
+  });
+
+  it("copierLienDAccesBureau et copierNouveauLienDAccesBureau acceptent aussi — même ligne inactive", async () => {
+    const courrielCree = courriel();
+    const cree = await creerCompteDeBureau(
+      ADMIN_A,
+      {
+        nom: "9LB6 Accès retiré (copie)",
+        courriel: courrielCree,
+        role: Role.adv,
+      },
+      clientApp(),
+    );
+    expect(cree.accepte).toBe(true);
+    if (!cree.accepte) return;
+    // ACTIVE LE COMPTE (premier lien copié, mot de passe posé) AVANT de
+    // retirer l'accès — pour atteindre `copierNouveauLienDAccesBureau`, qui
+    // exige un compte déjà actif (D86).
+    const premier = await copierLienDAccesBureau(
+      ADMIN_A,
+      cree.utilisateurId,
+      clientApp(),
+    );
+    expect(premier.accepte).toBe(true);
+    await clientOwner().$executeRawUnsafe(
+      `UPDATE "compte" SET mot_de_passe = 'empreinte-de-test' WHERE utilisateur_id = $1::uuid`,
+      cree.utilisateurId,
+    );
+
+    const retrait = await retirerAccesInterne(
+      ADMIN_A,
+      cree.utilisateurId,
+      clientApp(),
+    );
+    expect(retrait).toEqual({ accepte: true });
+
+    // ATTENDU (D251) : un refus. OBTENU : accepté.
+    const nouveau = await copierNouveauLienDAccesBureau(
+      ADMIN_A,
+      cree.utilisateurId,
+      clientApp(),
+    );
+    expect(nouveau.accepte).toBe(true);
   });
 });
