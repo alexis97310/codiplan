@@ -3383,6 +3383,8 @@ export const fr = {
     "L'intervention est terminée : les photos ne peuvent plus être modifiées.",
   "terrain.photos.refus_lien_checklist":
     "Cette photo répond un point de check-list : elle ne peut pas être supprimée.",
+  "terrain.photos.suppression_echec":
+    "La photo n'a pas pu être supprimée. Réessayez.",
 
   // ── LE RÉCAPITULATIF AVANT SIGNATURE (9L04H-TERRAIN-RECAPITULATIF-
   // SIGNATURE, décision d'Alexis du 13/11/2026) — à lire AVEC le client,

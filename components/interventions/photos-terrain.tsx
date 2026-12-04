@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Dialogue } from "@/components/ui/dialogue";
 import { estCleTraduction, t } from "@/lib/i18n/fr";
+import { estReferenceErreur } from "@/lib/reference-erreur";
 import {
   ajouterSaisie,
   EVENEMENT_FILE_MODIFIEE,
@@ -109,6 +110,8 @@ type TentativeEnvoi = {
   readonly fichier: File;
   readonly etat: EtatTentative;
   readonly motif: string | null;
+  /** D291 — posée seulement sur l'exception captée par `avecFiletTerrain`, jamais sur un refus métier nommé. */
+  readonly reference: string | null;
 };
 
 /** « Sans légende » détectée par repli — voir le docblock de tête. */
@@ -228,6 +231,7 @@ type DonneesVignette =
       readonly localId: string;
       readonly apercu: string;
       readonly motif: string | null;
+      readonly reference: string | null;
     };
 
 function Vignette({
@@ -398,6 +402,9 @@ function Vignette({
           ) : donnees.genre === "echec" ? (
             <p role="status" className="text-app-rouge-encre text-16 font-bold">
               {texteDuMotif(donnees.motif, t("terrain.photos.refus"))}
+              {donnees.reference === null
+                ? null
+                : ` ${t("erreur.reference")} ${donnees.reference}`}
             </p>
           ) : donnees.genre === "envoyee" ? (
             <p className="text-app-vert-encre text-16 font-bold">
@@ -528,6 +535,14 @@ export function PhotosTerrain({
   const idBibliotheque = useId();
   const [tentatives, setTentatives] = useState<readonly TentativeEnvoi[]>([]);
   const [enFile, setEnFile] = useState<readonly EntreeFile[]>([]);
+  // LA SUPPRESSION D'UNE PHOTO EXISTANTE NE MONTRAIT RIEN SUR UN REFUS
+  // (9LB1-TERRAIN-REFERENCE-ROUTES-9LA4) — ni motif ni référence : le bouton
+  // se contentait de rester sans effet visible. `null` au repos et après un
+  // succès (`router.refresh()` fait alors disparaître la vignette).
+  const [erreurSuppression, setErreurSuppression] = useState<{
+    readonly motif: string | null;
+    readonly reference: string | null;
+  } | null>(null);
   const urlsRef = useRef(new Map<string, string>());
 
   const identite = useMemo(
@@ -614,7 +629,7 @@ export function PhotosTerrain({
   }
 
   async function envoyer(tentativeId: string, fichier: File): Promise<void> {
-    majTentative(tentativeId, { etat: "envoi", motif: null });
+    majTentative(tentativeId, { etat: "envoi", motif: null, reference: null });
     let reduite: PhotoReduite;
     try {
       reduite = await reduire(fichier);
@@ -622,6 +637,7 @@ export function PhotosTerrain({
       majTentative(tentativeId, {
         etat: "echec",
         motif: "terrain.photos.reduction_impossible",
+        reference: null,
       });
       return;
     }
@@ -648,6 +664,7 @@ export function PhotosTerrain({
         majTentative(tentativeId, {
           etat: "echec",
           motif: "terrain.file.echec_gardee",
+          reference: null,
         });
       }
     };
@@ -665,6 +682,7 @@ export function PhotosTerrain({
       const resultat = (await reponseServeur.json()) as {
         readonly ok: boolean;
         readonly motif: string | null;
+        readonly reference?: string;
       };
       if (resultat.ok) {
         if (afficherExistantes) {
@@ -672,7 +690,11 @@ export function PhotosTerrain({
         } else {
           // Voir le docblock de `EtatTentative` — rien d'autre ne rend
           // jamais cette photo visible sous un point de checklist.
-          majTentative(tentativeId, { etat: "envoyee", motif: null });
+          majTentative(tentativeId, {
+            etat: "envoyee",
+            motif: null,
+            reference: null,
+          });
         }
         router.refresh();
         return;
@@ -682,7 +704,19 @@ export function PhotosTerrain({
         await garderEnFile();
         return;
       }
-      majTentative(tentativeId, { etat: "echec", motif: resultat.motif });
+      // LA RÉFÉRENCE D'UNE PANNE IMPRÉVUE (D291, 9LB1-TERRAIN-REFERENCE-
+      // ROUTES-9LA4) — posée seulement sur l'exception captée par
+      // `avecFiletTerrain`, jamais sur un refus métier nommé ; validée
+      // avant affichage, comme `motif` lui-même.
+      majTentative(tentativeId, {
+        etat: "echec",
+        motif: resultat.motif,
+        reference:
+          typeof resultat.reference === "string" &&
+          estReferenceErreur(resultat.reference)
+            ? resultat.reference
+            : null,
+      });
     } catch {
       await garderEnFile();
     }
@@ -707,13 +741,14 @@ export function PhotosTerrain({
       const apercu = URL.createObjectURL(fichier);
       setTentatives((precedentes) => [
         ...precedentes,
-        { id, apercu, fichier, etat: "envoi", motif: null },
+        { id, apercu, fichier, etat: "envoi", motif: null, reference: null },
       ]);
       void envoyer(id, fichier);
     }
   }
 
   function supprimerExistante(documentId: string): void {
+    setErreurSuppression(null);
     void (async () => {
       try {
         const donnees = new FormData();
@@ -725,10 +760,24 @@ export function PhotosTerrain({
         });
         const resultat = (await reponseServeur.json()) as {
           readonly ok: boolean;
+          readonly motif: string | null;
+          readonly reference?: string;
         };
         if (resultat.ok) {
           router.refresh();
+          return;
         }
+        // LA RÉFÉRENCE D'UNE PANNE IMPRÉVUE (D291) — posée seulement sur
+        // l'exception captée par `avecFiletTerrain`, jamais sur un refus
+        // métier nommé ; validée avant affichage, comme `motif` lui-même.
+        setErreurSuppression({
+          motif: resultat.motif,
+          reference:
+            typeof resultat.reference === "string" &&
+            estReferenceErreur(resultat.reference)
+              ? resultat.reference
+              : null,
+        });
       } catch {
         // HORS RÉSEAU : LA SUPPRESSION PART AVEC LA FILE, COMME L'AJOUT
         // (décision d'Alexis du 13/11/2026).
@@ -787,6 +836,7 @@ export function PhotosTerrain({
       localId: tentative.id,
       apercu: tentative.apercu,
       motif: tentative.motif,
+      reference: tentative.reference,
     })),
   ];
 
@@ -802,6 +852,17 @@ export function PhotosTerrain({
       // native).
       data-checklist-point-id={checklistPointId}
     >
+      {erreurSuppression === null ? null : (
+        <p role="status" className="text-app-rouge-encre text-16 font-bold">
+          {texteDuMotif(
+            erreurSuppression.motif,
+            t("terrain.photos.suppression_echec"),
+          )}
+          {erreurSuppression.reference === null
+            ? null
+            : ` ${t("erreur.reference")} ${erreurSuppression.reference}`}
+        </p>
+      )}
       {afficherExistantes && grille.length === 0 ? (
         <p className="text-app-encre-faible text-16 font-bold">
           {t("terrain.photos.aucune")}
