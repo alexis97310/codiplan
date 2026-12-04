@@ -154,3 +154,95 @@ Branche dédiée `9LA9-VERIFY-FULL-DUREE-PAR-ETAPE`, partant d'`origin/main` (HE
 détaché sur `origin/main` au démarrage du lot). Trois commits. Aucune migration. Aucune
 capture touchée (les PNG régénérés par le smoke-test ont été annulés avant de
 committer). `git status` propre au moment de cette passation.
+
+## Reprise 9LB2R (04/12/2026)
+
+### Contradiction signalée avant d'agir
+
+Le ticket 9LB2R porte un « RAPPEL DU PILOTE (06/11) » qui interdit explicitement de
+jouer `verify:full` moi-même (« Seul `verify:full` est laissé à la file », « Tu ne joues
+PAS `verify:full` : la file le joue après toi »), et pourtant son propre point 3 (« CE
+QUE TU FAIS ») demande « DEUX passes complètes de `CI=1 pnpm verify:full` consécutives,
+vertes ». Les deux ne peuvent pas être suivies à la lettre en même temps. J'ai traité le
+rappel daté et explicite comme l'instruction qui prime (une correction volontaire posée
+PAR-DESSUS le corps générique du ticket), et je n'ai donc PAS joué `verify:full` — la
+preuve chiffrée en deux passes complètes reste due à la file de nuit, exactement comme le
+rappel l'organise. Je l'écris ici plutôt que de trancher en silence.
+
+### Diagnostic de la cause recalée
+
+`origin/main` ne porte aucun commit `9LA9-VERIFY-FULL-DUREE-PAR-ETAPE` (condition d'arrêt
+non remplie). La branche LOCALE `9LA9-VERIFY-FULL-DUREE-PAR-ETAPE-garde` existait dans ce
+clone avec les trois commits ci-dessus ; reportés par `cherry-pick`, sans les modifier, sur
+une branche neuve partant d'`origin/main` — aucun conflit avec `9LAZ-SECURITE-DEPENDANCES`
+ni le reste publié depuis.
+
+La cause du double rouge (07:17 et 07:55, trace `55006 — accessed by other users`) tient à
+UNE ligne de `scripts/e2e-tranches.mts` : le serveur Next était démarré UNE SEULE FOIS,
+avant la boucle des quatre tranches, et arrêté seulement APRÈS elle. Mais
+`tests/e2e/setup/global.ts` recrée `codiplan_test` (`DROP DATABASE IF EXISTS` puis
+`CREATE DATABASE`, dans `tests/e2e/setup/base.ts:recreerLaBase`) au DÉBUT de chaque
+tranche — chaque tranche est un processus Playwright séparé, donc un `globalSetup`
+séparé. Le serveur partagé, resté connecté à `codiplan_test` tout le long (sa première
+requête HTTP de la tranche 1 ouvre la connexion, et rien ne la referme avant la fin de la
+tranche 4), est encore un « autre utilisateur » de la base quand la tranche 2 tente son
+`DROP DATABASE` : Postgres refuse. Le partage du serveur et la recréation par tranche ne
+tournaient donc jamais réellement « en série » malgré la boucle séquentielle qui les
+enchaînait — c'est le SERVEUR, pas la boucle, qui chevauchait.
+
+### Le correctif
+
+`scripts/e2e-tranches.mts` : la construction (`pnpm run build`, sautée si
+`E2E_NEXT_DEJA_CONSTRUIT=1`) reste UNIQUE — c'est elle qui portait le gain mesuré
+(~136 s). Le serveur, lui, est maintenant démarré et ARRÊTÉ (`arreterLeServeur`, qui
+attend l'évènement `exit`, pas seulement l'envoi du signal) À CHAQUE TRANCHE, dans une
+nouvelle fonction `jouerUneTranche`. Le gain d'un serveur partagé était de toute façon
+mesuré « négligeable » par la passation 9LA9 elle-même (« quelques secondes ») — l'abandonner
+ne coûte rien de significatif, et ferme exactement la fenêtre de chevauchement mesurée.
+`playwright.config.ts` : trois commentaires qui décrivaient un serveur partagé par les
+quatre tranches corrigés pour dire un serveur par tranche ; aucun changement de
+comportement dans ce fichier (le calcul de `SERVEUR_GERE_PAR_LE_LANCEUR` et de
+`environnementDuServeur` reste identique).
+
+Aucune épreuve retirée, aucun `skip`/`fixme`/`retries` touché, aucune étape de
+`verify`/`verify:full` supprimée, `pnpm verify` inchangée.
+
+### Vérification du mécanisme, hors Playwright
+
+Avant de rejouer la suite entière (coûteuse), le mécanisme a été éprouvé isolément par un
+script jetable (même idée que la vérification isolée de 9LA9) : `recreerLaBase()` ;
+démarrage du serveur ; deux requêtes HTTP pour forcer une connexion Prisma côté serveur ;
+`serveur.kill("SIGTERM")` PUIS attente de l'évènement `exit` (le même geste
+qu'`arreterLeServeur`) ; puis `recreerLaBase()` immédiatement après. Résultat : le second
+`DROP DATABASE` réussit sans aucune erreur « other users » — la fenêtre de chevauchement
+mesurée dans les deux passages recalés est bien fermée par l'arrêt attendu du serveur.
+
+Un smoke-test réel de `pnpm test:e2e` (tranches, sans `CI=1`, donc 12 workers locaux —
+PAS le `workers: 1` de la CI) a aussi été lancé deux fois, borné à 280 s puis 400 s : les
+deux se sont arrêtés en pleine tranche 1 (618 épreuves), avant d'atteindre la tranche 2 —
+le volume réel de la suite dépasse ce qu'un smoke-test borné en premier plan peut
+couvrir, ce que la vérification isolée ci-dessus comble. Une épreuve
+(`9l36-annuler-demarrage.spec.ts:120`, `test.setTimeout(60_000)`) a échoué par
+dépassement dans ces deux smoke-tests sous la charge de 12 workers locaux, mais passe en
+2,4 s quand elle est jouée seule (mode direct, 1 worker) : contention locale propre à ce
+smoke-test à haute parallélisation, pas une régression de ce lot — la CI force
+`workers: 1`, qui ne la reproduira pas. Les PNG régénérés par ces deux interruptions ont
+été annulés (`git checkout -- docs/propositions/`) avant de committer, comme la mémoire
+du poste le documente.
+
+### Vérifications jouées (premier plan)
+
+- `pnpm typecheck`, `pnpm lint`, `pnpm format:check` : verts.
+- `pnpm test` : 591/591 fichiers, 6487/6487 tests, vert.
+- `pnpm test:isolation` : 271/271 fichiers, 2622/2622 tests, vert.
+- `CI=1 pnpm verify` : vert (code de sortie 0), format:check + typecheck + lint + test +
+  test:isolation + build.
+- `CI=1 pnpm verify:full`, en DEUX passes consécutives : **non jouées par ce lot**, voir
+  la contradiction signalée plus haut — dues à la file de nuit.
+
+### État du dépôt (reprise)
+
+Branche `9LB2R-REPRISE-VERIFY-FULL-PARALLELE`, partant d'`origin/main` (trois commits
+9LA9 reportés par cherry-pick, un commit du correctif de ce lot, cette passation).
+Rebasée sur `origin/main` sans rien à rejouer (aucun nouveau commit publié pendant ce
+lot). Aucune migration. `git status` propre au moment de cette passation. Jamais poussée.
