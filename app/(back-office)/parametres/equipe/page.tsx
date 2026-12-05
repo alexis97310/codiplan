@@ -359,6 +359,12 @@ export default async function PageEquipe({
     typeof params.n === "string" ? Number(params.n) : undefined;
   const toutEnvoyeEchecsNombre =
     typeof params.echecs === "string" ? Number(params.echecs) : undefined;
+  // LES ACCÈS RETIRÉS SAUTÉS PAR « TOUT ENVOYER » (décision d'Alexis du
+  // 06/12/2026, 10-A, 9LBGA-ACCES-RETIRE-BLOQUE-LIEN) — `retires` est absent
+  // des redirections d'avant ce lot : `0` par défaut, jamais `undefined`, le
+  // compte rendu reste affichable sans lui.
+  const toutEnvoyeRetiresNombre =
+    typeof params.retires === "string" ? Number(params.retires) : 0;
   const toutEnvoye =
     motif === "equipe.acces.tous_envoyes" &&
     toutEnvoyeNombre !== undefined &&
@@ -366,8 +372,12 @@ export default async function PageEquipe({
     toutEnvoyeNombre >= 0 &&
     toutEnvoyeEchecsNombre !== undefined &&
     Number.isInteger(toutEnvoyeEchecsNombre) &&
-    toutEnvoyeEchecsNombre >= 0;
-  const toutEnvoyeAvecEchecs = toutEnvoye && (toutEnvoyeEchecsNombre ?? 0) > 0;
+    toutEnvoyeEchecsNombre >= 0 &&
+    Number.isInteger(toutEnvoyeRetiresNombre) &&
+    toutEnvoyeRetiresNombre >= 0;
+  const toutEnvoyeAvecDetail =
+    toutEnvoye &&
+    ((toutEnvoyeEchecsNombre ?? 0) > 0 || toutEnvoyeRetiresNombre > 0);
 
   // L'ALERTE « N PERSONNE(S) NE PEUVENT PAS ENCORE SE CONNECTER » (point 2) —
   // techniciens ACTIFS (indépendamment de `?etat=tous`, `affiches` en est
@@ -375,13 +385,20 @@ export default async function PageEquipe({
   // ACTIF — même jugement que `affichesApresAcces` ci-dessous. Aucune lecture
   // supplémentaire : `etatsAcces`/`etatsAccesBureau` couvrent déjà tout le
   // monde.
+  // Un accès RETIRÉ (`!accesInterneActif`, 9LBGA-ACCES-RETIRE-BLOQUE-LIEN) ne
+  // reçoit plus aucun lien (décision d'Alexis du 06/12/2026, 10-A) : il
+  // n'apparaît donc pas non plus comme « en attente d'accès » — cohérent
+  // avec ce que « Tout envoyer » saute désormais
+  // (`app/api/equipe/envoyer-acces/tous/route.ts`).
   const techniciensSansAccesActif = techniciens.filter(
     (technicien) =>
       technicien.actif &&
+      technicien.accesInterneActif &&
       (etatsAcces.get(technicien.utilisateurId)?.etat ?? "aucun") !== "actif",
   );
   const comptesBureauSansAccesActif = comptesBureau.filter(
     (compte) =>
+      compte.accesInterneActif &&
       (etatsAccesBureau.get(compte.utilisateurId)?.etat ?? "aucun") !== "actif",
   );
   const nombreAccesAOuvrir =
@@ -494,7 +511,7 @@ export default async function PageEquipe({
       ) : null}
 
       {toutEnvoye && toutEnvoyeNombre !== undefined ? (
-        toutEnvoyeAvecEchecs && toutEnvoyeEchecsNombre !== undefined ? (
+        toutEnvoyeAvecDetail && toutEnvoyeEchecsNombre !== undefined ? (
           <p
             role="status"
             className="border-app-orange-bord bg-app-orange-fond text-app-orange-encre rounded-md border px-3.5 py-2.5 text-13 font-bold"
@@ -502,6 +519,7 @@ export default async function PageEquipe({
             {libelleToutEnvoyeAvecEchecs(
               toutEnvoyeNombre,
               toutEnvoyeEchecsNombre,
+              toutEnvoyeRetiresNombre,
             )}
           </p>
         ) : (

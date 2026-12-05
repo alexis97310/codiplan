@@ -71,27 +71,46 @@ const TECH_1 = "aaaaaaaa-0000-7000-8000-000000000001";
 const TECH_2 = "aaaaaaaa-0000-7000-8000-000000000002";
 const TECH_ACTIF = "aaaaaaaa-0000-7000-8000-000000000003";
 const TECH_INACTIF = "aaaaaaaa-0000-7000-8000-000000000004";
+const TECH_ACCES_RETIRE = "aaaaaaaa-0000-7000-8000-000000000005";
 const COMPTE_1 = "bbbbbbbb-0000-7000-8000-000000000001";
 const COMPTE_ACTIF = "bbbbbbbb-0000-7000-8000-000000000002";
+const COMPTE_ACCES_RETIRE = "bbbbbbbb-0000-7000-8000-000000000003";
 
 function technicien(
   utilisateurId: string,
   actif: boolean,
-): { utilisateurId: string; nom: string; email: string; actif: boolean } {
+  accesInterneActif = true,
+): {
+  utilisateurId: string;
+  nom: string;
+  email: string;
+  actif: boolean;
+  accesInterneActif: boolean;
+} {
   return {
     utilisateurId,
     nom: `Technicien ${utilisateurId}`,
     email: "t@test",
     actif,
+    accesInterneActif,
   };
 }
 
-function compte(utilisateurId: string): {
+function compte(
+  utilisateurId: string,
+  accesInterneActif = true,
+): {
   utilisateurId: string;
   nom: string;
   email: string;
+  accesInterneActif: boolean;
 } {
-  return { utilisateurId, nom: `Compte ${utilisateurId}`, email: "c@test" };
+  return {
+    utilisateurId,
+    nom: `Compte ${utilisateurId}`,
+    email: "c@test",
+    accesInterneActif,
+  };
 }
 
 function requete(acces_a_ouvrir?: boolean): Request {
@@ -132,22 +151,26 @@ beforeEach(() => {
     technicien(TECH_2, true),
     technicien(TECH_ACTIF, true),
     technicien(TECH_INACTIF, false),
+    technicien(TECH_ACCES_RETIRE, true, false),
   ]);
   etatsAccesDesTechniciens.mockResolvedValue(
     new Map([
       [TECH_1, { etat: "aucun" }],
       [TECH_2, { etat: "lien_expire", horodatage: new Date() }],
       [TECH_ACTIF, { etat: "actif" }],
+      [TECH_ACCES_RETIRE, { etat: "aucun" }],
     ]),
   );
   listerComptesDeBureau.mockResolvedValue([
     compte(COMPTE_1),
     compte(COMPTE_ACTIF),
+    compte(COMPTE_ACCES_RETIRE, false),
   ]);
   etatsAccesDesComptes.mockResolvedValue(
     new Map([
       [COMPTE_1, { etat: "lien_envoye", horodatage: new Date() }],
       [COMPTE_ACTIF, { etat: "actif" }],
+      [COMPTE_ACCES_RETIRE, { etat: "aucun" }],
     ]),
   );
   envoyerLienDAcces.mockResolvedValue({
@@ -206,7 +229,26 @@ describe("POST /api/equipe/envoyer-acces/tous", () => {
     expect(url.searchParams.get("motif")).toBe("equipe.acces.tous_envoyes");
     expect(url.searchParams.get("n")).toBe("3");
     expect(url.searchParams.get("echecs")).toBe("0");
+    expect(url.searchParams.get("retires")).toBe("2");
     expect(url.searchParams.has("acces")).toBe(false);
+  });
+
+  it("UN ACCÈS RETIRÉ N'EST JAMAIS DANS LA POPULATION (décision d'Alexis du 06/12/2026, 10-A, 9LBGA-ACCES-RETIRE-BLOQUE-LIEN) — compté à part, jamais comme un échec", async () => {
+    const reponse = await POST(requete());
+
+    expect(envoyerLienDAcces).not.toHaveBeenCalledWith(
+      expect.anything(),
+      TECH_ACCES_RETIRE,
+    );
+    expect(envoyerLienDAccesBureau).not.toHaveBeenCalledWith(
+      expect.anything(),
+      COMPTE_ACCES_RETIRE,
+    );
+
+    const url = urlDeRetour(reponse);
+    expect(url.searchParams.get("n")).toBe("3");
+    expect(url.searchParams.get("echecs")).toBe("0");
+    expect(url.searchParams.get("retires")).toBe("2");
   });
 
   it("un échec (courriel non parti, ou RefusEnvoiAcces) est compté, et n'arrête pas les autres envois", async () => {

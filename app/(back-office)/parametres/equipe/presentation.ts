@@ -260,18 +260,40 @@ export function libelleToutEnvoye(nombre: number): string {
   }`;
 }
 
-/** Le bandeau de retour après « Tout envoyer » — avec au moins un échec. */
+/**
+ * Le bandeau de retour après « Tout envoyer » — avec au moins un échec et/ou
+ * au moins un accès retiré sauté.
+ *
+ * **`retires` (décision d'Alexis du 06/12/2026, 10-A, 9LBGA-ACCES-RETIRE-
+ * BLOQUE-LIEN)** — un accès retiré ne reçoit plus de lien (`acces_retire`,
+ * `lib/auth/lien-d-acces.ts`), et ce n'est pas un échec d'envoi : « Tout
+ * envoyer » le compte à part et le dit ici, jamais confondu avec `echecs`.
+ */
 export function libelleToutEnvoyeAvecEchecs(
   partis: number,
   echecs: number,
+  retires: number,
 ): string {
-  const partisTexte = libelleToutEnvoye(partis);
-  const echecsTexte = `${echecs} ${
-    echecs === 1
-      ? t("equipe.acces.tous_envoyes.echec_un")
-      : t("equipe.acces.tous_envoyes.echec")
-  }`;
-  return `${partisTexte}, ${echecsTexte}`;
+  const parties = [libelleToutEnvoye(partis)];
+  if (echecs > 0) {
+    parties.push(
+      `${echecs} ${
+        echecs === 1
+          ? t("equipe.acces.tous_envoyes.echec_un")
+          : t("equipe.acces.tous_envoyes.echec")
+      }`,
+    );
+  }
+  if (retires > 0) {
+    parties.push(
+      `${retires} ${
+        retires === 1
+          ? t("equipe.acces.tous_envoyes.retire_un")
+          : t("equipe.acces.tous_envoyes.retires")
+      }`,
+    );
+  }
+  return parties.join(", ");
 }
 
 /**

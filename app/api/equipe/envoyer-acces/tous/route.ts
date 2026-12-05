@@ -69,15 +69,35 @@ async function traiter(requete: Request): Promise<Response> {
     comptesBureau.map((compte) => compte.utilisateurId),
   );
 
+  // ── UN ACCÈS RETIRÉ NE REÇOIT PLUS AUCUN LIEN (décision d'Alexis du
+  // 06/12/2026, 10-A, 9LBGA-ACCES-RETIRE-BLOQUE-LIEN) — `accesInterneActif`
+  // vient de `listerLesTechniciens`/`listerComptesDeBureau`
+  // (`utilisateur_societe.actif`), jamais de `etat.etat` (qui ne porte que
+  // « a déjà un mot de passe »/« lien en cours »). Compté séparément des
+  // échecs : ce n'est pas une panne d'envoi, c'est la règle elle-même.
   const ciblesTechniciens = techniciensActifs.filter(
     (technicien) =>
+      technicien.accesInterneActif &&
       (etatsTechniciens.get(technicien.utilisateurId)?.etat ?? "aucun") !==
-      "actif",
+        "actif",
   );
   const ciblesBureau = comptesBureau.filter(
     (compte) =>
+      compte.accesInterneActif &&
       (etatsBureau.get(compte.utilisateurId)?.etat ?? "aucun") !== "actif",
   );
+  const retires =
+    techniciensActifs.filter(
+      (technicien) =>
+        !technicien.accesInterneActif &&
+        (etatsTechniciens.get(technicien.utilisateurId)?.etat ?? "aucun") !==
+          "actif",
+    ).length +
+    comptesBureau.filter(
+      (compte) =>
+        !compte.accesInterneActif &&
+        (etatsBureau.get(compte.utilisateurId)?.etat ?? "aucun") !== "actif",
+    ).length;
 
   let partis = 0;
   let echecs = 0;
@@ -124,6 +144,7 @@ async function traiter(requete: Request): Promise<Response> {
     motif: "equipe.acces.tous_envoyes",
     n: String(partis),
     echecs: String(echecs),
+    retires: String(retires),
   });
   if (depuisVueAOuvrir) {
     suite.set("acces", "a-ouvrir");
