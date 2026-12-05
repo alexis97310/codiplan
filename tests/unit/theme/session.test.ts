@@ -74,7 +74,9 @@ describe("themeDeLaSession ne lève JAMAIS, même quand ce qu'elle appelle lève
   });
 
   it("rend le thème neutre quand aucune société n'est active sur la session", async () => {
-    obtenirSessionSimulee.mockResolvedValue({ contexte: CONTEXTE_SANS_SOCIETE });
+    obtenirSessionSimulee.mockResolvedValue({
+      contexte: CONTEXTE_SANS_SOCIETE,
+    });
     await expect(themeDeLaSession(new Headers())).resolves.toEqual(
       THEME_DEFAUT,
     );

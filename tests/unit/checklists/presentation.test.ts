@@ -111,9 +111,9 @@ describe("valeurChecklistAffichee — case_faite", () => {
   it("rend `false` et NE LE CONFOND PAS avec « pas de réponse »", () => {
     // `??` laisse passer `false`, qui est falsy mais pas nullish : un bug
     // d'écriture (`||` au lieu de `??`) rendrait `null` ici.
-    expect(
-      valeurChecklistAffichee(TYPE, { ...BASE, valeurFait: false }),
-    ).toBe(false);
+    expect(valeurChecklistAffichee(TYPE, { ...BASE, valeurFait: false })).toBe(
+      false,
+    );
   });
 
   it("rend `true` quand la case est cochée", () => {
@@ -158,13 +158,13 @@ describe("valeurChecklistAffichee — photo", () => {
   const TYPE = "photo";
 
   it("rend `null` quand aucune photo n'est encore liée", () => {
-    expect(valeurChecklistAffichee(TYPE, { ...BASE, nombrePhotos: 0 })).toBeNull();
+    expect(
+      valeurChecklistAffichee(TYPE, { ...BASE, nombrePhotos: 0 }),
+    ).toBeNull();
   });
 
   it("rend le NOMBRE de photos déjà liées", () => {
-    expect(valeurChecklistAffichee(TYPE, { ...BASE, nombrePhotos: 3 })).toBe(
-      3,
-    );
+    expect(valeurChecklistAffichee(TYPE, { ...BASE, nombrePhotos: 3 })).toBe(3);
   });
 });
 
@@ -185,9 +185,7 @@ describe("la fiche EN LIGNE et l'instantané HORS RÉSEAU composent la MÊME val
   // MÊME réponse à cette fonction — ce scénario le rejoue pour les cinq types,
   // deux fois chacun, et prouve qu'ils ne peuvent PAS diverger : c'est une
   // seule fonction pure, jamais deux lectures.
-  const CAS: ReadonlyArray<
-    readonly [string, ReponseDeChecklist]
-  > = [
+  const CAS: ReadonlyArray<readonly [string, ReponseDeChecklist]> = [
     [
       "conforme_non_conforme_sans_objet",
       { ...BASE, valeurConforme: "sans_objet" },

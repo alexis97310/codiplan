@@ -45,7 +45,8 @@ import {
  */
 
 const DEMANDE_TRAITEE_A1 = "aaaaaaaa-0000-7000-8000-00000000d3a1";
-const DEMANDE_TRAITEE_A1_HORS_PERIMETRE = "aaaaaaaa-0000-7000-8000-00000000d3a2";
+const DEMANDE_TRAITEE_A1_HORS_PERIMETRE =
+  "aaaaaaaa-0000-7000-8000-00000000d3a2";
 const DEMANDE_TRAITEE_B1 = "bbbbbbbb-0000-7000-8000-00000000d3b1";
 
 function contextePortailA1(): ContexteSession {
