@@ -8,7 +8,6 @@ import {
 } from "@/lib/interventions/depot";
 
 import {
-  absenceCouvrant,
   etatAbsence,
   interventionsADeplanifier,
   traceDeDeplanification,
@@ -499,4 +498,4 @@ export async function absencesDeLaPeriode(
 }
 
 /** Ce que `periode.ts` expose, réexporté pour que l'écran n'ait qu'une porte. */
-export { absenceCouvrant, etatAbsence, type EtatAbsence };
+export { etatAbsence, type EtatAbsence };
