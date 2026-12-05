@@ -7529,6 +7529,11 @@ export const fr = {
     "Cette personne a déjà choisi son mot de passe.",
   "equipe.acces.refus.membre_inactif":
     "Ce technicien est inactif : réactivez-le avant de lui envoyer un lien d'accès.",
+  // Décision d'Alexis du 06/12/2026 (10-A, 9LBGA-ACCES-RETIRE-BLOQUE-LIEN) —
+  // affichée quand une requête forgée (deux onglets) vise un compte dont
+  // l'accès interne a déjà été retiré ; l'écran ne propose plus ce geste.
+  "equipe.acces.refus.acces_retire":
+    "L'accès de cette personne a été retiré. Rétablissez-le d'abord.",
   // (B5, relecture de 9I6B) — affichée par `BoutonCopierLien` sur une
   // requête forgée contre un identifiant hors société : un cas que l'écran
   // ne provoque jamais lui-même, mais que le bouton doit savoir nommer.
@@ -7924,6 +7929,10 @@ export const fr = {
     "Aucun compte de bureau ne correspond à cette fiche.",
   "equipe.bureau.acces.refus.deja_un_mot_de_passe":
     "Cette personne a déjà choisi son mot de passe.",
+  // Décision d'Alexis du 06/12/2026 (10-A, 9LBGA-ACCES-RETIRE-BLOQUE-LIEN) —
+  // même texte que son équivalent technicien, `equipe.acces.refus.acces_retire`.
+  "equipe.bureau.acces.refus.acces_retire":
+    "L'accès de cette personne a été retiré. Rétablissez-le d'abord.",
   // (B5, relecture de 9I6B) — même raison que son équivalent technicien,
   // `equipe.acces.refus.introuvable`, ci-dessus.
   "equipe.bureau.acces.refus.introuvable":
@@ -8180,6 +8189,13 @@ export const fr = {
   "equipe.acces.tous_envoyes.plusieurs": "liens d'accès envoyés",
   "equipe.acces.tous_envoyes.echec_un": "n'est pas parti.",
   "equipe.acces.tous_envoyes.echec": "ne sont pas partis.",
+  // Décision d'Alexis du 06/12/2026 (10-A, 9LBGA-ACCES-RETIRE-BLOQUE-LIEN) —
+  // « Tout envoyer » saute un accès retiré (`acces_retire`) : ce n'est pas un
+  // échec d'envoi, le compte rendu le nomme à part.
+  "equipe.acces.tous_envoyes.retire_un":
+    "n'a pas reçu de lien : accès retiré.",
+  "equipe.acces.tous_envoyes.retires":
+    "n'ont pas reçu de lien : accès retiré.",
 
   // ── « RENOUVELER <CODE> » SUR UNE HABILITATION EXPIRÉE (point 3) ─────────
   "habilitations.renouveler": "Renouveler",

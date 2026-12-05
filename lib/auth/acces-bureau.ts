@@ -22,9 +22,10 @@ import {
   copierLienDAccesPartage,
   detailEstCopie,
   envoyerLienDAccesPartage,
+  habilitationDansLaSocieteActive,
+  type HabilitationSociete,
   identiteExclusiveALaSociete,
   type MotifRefusAccesPartage,
-  roleDansLaSocieteActive,
   type ResultatEnvoiLien,
   viseCetteCible,
 } from "./lien-d-acces";
@@ -391,51 +392,58 @@ const LIBELLE_CHEMIN_NOUVEAU_LIEN =
   "société ou la direction — compte de bureau (D86)";
 
 /**
- * CETTE PERSONNE EST-ELLE UN COMPTE DE BUREAU DE LA SOCIÉTÉ ACTIVE ? —
- * partagé par `envoyerLienDAccesBureau` et `envoyerNouveauLienDAccesBureau`
- * (D86).
+ * CETTE PERSONNE EST-ELLE UN COMPTE DE BUREAU DE LA SOCIÉTÉ ACTIVE, ET SON
+ * ACCÈS EST-IL ACTIF ? — partagé par `envoyerLienDAccesBureau`,
+ * `envoyerNouveauLienDAccesBureau` et `copierLienDAccesBureau` (D86).
  *
- * `avecSociete` (jamais `avecContexteApplicatif`) : il ne pose PAS
- * `app.utilisateur_id`, et la forme « appartenance » (D61) ne peut donc
- * apporter aucune ligne supplémentaire — voir l'en-tête du module.
+ * `"retire"` (décision d'Alexis du 06/12/2026, 10-A, 9LBGA-ACCES-RETIRE-
+ * BLOQUE-LIEN) : `utilisateur_societe.actif` est faux — l'accès a été retiré
+ * (`retirerAccesInterne`) — et AUCUN des quatre gestes de lien ne doit plus
+ * en rendre, même un premier.
+ *
+ * Posée sur `habilitationDansLaSocieteActive` (`lib/auth/lien-d-acces.ts`,
+ * `avecSociete`, jamais `avecContexteApplicatif` — voir l'en-tête du module)
+ * : seule la restriction « rôle de bureau » est propre à ce module.
  */
 async function compteDeBureauMembre(
   contexteAdmin: ContexteSession,
   utilisateurId: string,
   client: PrismaClient,
-): Promise<boolean> {
-  const societeId = exigerSocieteActive(contexteAdmin);
-  const habilitation = await avecSociete(client, societeId, (tx) =>
-    tx.utilisateurSociete.findFirst({
-      where: { utilisateur_id: utilisateurId, societe_id: societeId },
-      select: { role: true },
-    }),
+): Promise<"non_membre" | "retire" | "membre"> {
+  const habilitation = await habilitationDansLaSocieteActive(
+    contexteAdmin,
+    utilisateurId,
+    client,
   );
-  return habilitation !== null && estRoleDeBureau(habilitation.role);
+  if (habilitation === null || !estRoleDeBureau(habilitation.role)) {
+    return "non_membre";
+  }
+  return habilitation.actif ? "membre" : "retire";
 }
 
 /**
- * LE RÔLE du compte de bureau membre, ou `null` s'il n'est pas membre —
- * variante de `compteDeBureauMembre` pour le SEUL appelant qui a besoin de
- * CONNAÎTRE le rôle de la cible avant d'agir (`copierNouveauLienDAccesBureau`,
- * décision B) plutôt que sa seule appartenance. Posée sur
- * `roleDansLaSocieteActive` (partagée avec le technicien, D226) : seule la
- * restriction « rôle de bureau » est propre à ce module.
+ * LE RÔLE **ET L'ÉTAT D'ACCÈS** du compte de bureau membre, ou `null` s'il
+ * n'est pas membre — variante de `compteDeBureauMembre` pour le SEUL
+ * appelant qui a besoin de CONNAÎTRE le rôle de la cible avant d'agir
+ * (`copierNouveauLienDAccesBureau`, décision B) plutôt que sa seule
+ * appartenance. Posée sur `habilitationDansLaSocieteActive` (partagée avec
+ * le technicien, D226) : seule la restriction « rôle de bureau » est propre
+ * à ce module.
  */
 async function roleDuCompteDeBureauMembre(
   contexteAdmin: ContexteSession,
   utilisateurId: string,
   client: PrismaClient,
-): Promise<Role | null> {
-  const role = await roleDansLaSocieteActive(
+): Promise<HabilitationSociete | null> {
+  const habilitation = await habilitationDansLaSocieteActive(
     contexteAdmin,
     utilisateurId,
     client,
   );
-  if (role === null || !estRoleDeBureau(role)) {
+  if (habilitation === null || !estRoleDeBureau(habilitation.role)) {
     return null;
   }
-  return role;
+  return habilitation;
 }
 
 /**
@@ -454,8 +462,12 @@ export async function envoyerLienDAccesBureau(
   client: PrismaClient = prisma,
   environnement: Record<string, string | undefined> = process.env,
 ): Promise<ResultatEnvoiLien> {
-  if (!(await compteDeBureauMembre(contexteAdmin, utilisateurId, client))) {
+  const etat = await compteDeBureauMembre(contexteAdmin, utilisateurId, client);
+  if (etat === "non_membre") {
     return { accepte: false, motif: "introuvable" };
+  }
+  if (etat === "retire") {
+    return { accepte: false, motif: "acces_retire" };
   }
 
   return envoyerLienDAccesPartage(
@@ -482,8 +494,12 @@ export async function envoyerNouveauLienDAccesBureau(
   client: PrismaClient = prisma,
   environnement: Record<string, string | undefined> = process.env,
 ): Promise<ResultatEnvoiLien> {
-  if (!(await compteDeBureauMembre(contexteAdmin, utilisateurId, client))) {
+  const etat = await compteDeBureauMembre(contexteAdmin, utilisateurId, client);
+  if (etat === "non_membre") {
     return { accepte: false, motif: "introuvable" };
+  }
+  if (etat === "retire") {
+    return { accepte: false, motif: "acces_retire" };
   }
 
   return envoyerLienDAccesPartage(
@@ -528,8 +544,12 @@ export async function copierLienDAccesBureau(
   utilisateurId: string,
   client: PrismaClient = prisma,
 ): Promise<ResultatCopieLienBureau> {
-  if (!(await compteDeBureauMembre(contexteAdmin, utilisateurId, client))) {
+  const etat = await compteDeBureauMembre(contexteAdmin, utilisateurId, client);
+  if (etat === "non_membre") {
     return { accepte: false, motif: "introuvable" };
+  }
+  if (etat === "retire") {
+    return { accepte: false, motif: "acces_retire" };
   }
   if (
     !(await identiteExclusiveALaSociete(contexteAdmin, utilisateurId, client))
@@ -570,15 +590,18 @@ export async function copierNouveauLienDAccesBureau(
   utilisateurId: string,
   client: PrismaClient = prisma,
 ): Promise<ResultatCopieNouveauLienBureau> {
-  const role = await roleDuCompteDeBureauMembre(
+  const habilitation = await roleDuCompteDeBureauMembre(
     contexteAdmin,
     utilisateurId,
     client,
   );
-  if (role === null) {
+  if (habilitation === null) {
     return { accepte: false, motif: "introuvable" };
   }
-  if (estCibleProtegeeCopieNouveauLien(role)) {
+  if (!habilitation.actif) {
+    return { accepte: false, motif: "acces_retire" };
+  }
+  if (estCibleProtegeeCopieNouveauLien(habilitation.role)) {
     return { accepte: false, motif: "cible_protegee" };
   }
   if (

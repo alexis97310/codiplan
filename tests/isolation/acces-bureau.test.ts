@@ -11,7 +11,10 @@ import {
   listerComptesDeBureau,
 } from "@/lib/auth/acces-bureau";
 import { RefusEnvoiAcces } from "@/lib/auth/lien-d-acces";
-import { retirerAccesInterne } from "@/lib/auth/retrait-acces";
+import {
+  retablirAccesInterne,
+  retirerAccesInterne,
+} from "@/lib/auth/retrait-acces";
 import { Role } from "@/lib/auth/roles";
 import { uuidv7 } from "@/lib/db/uuid";
 
@@ -1310,36 +1313,26 @@ describe("copierNouveauLienDAccesBureau — D226, exclusivité", () => {
 });
 
 /**
- * ÉCART MESURÉ, NON CORRIGÉ (9LB6-COUVERTURE-ACCES-BUREAU) — VOIR LA
- * PASSATION DE CE LOT.
+ * D251 AMENDÉ PAR LA DÉCISION D'ALEXIS DU 06/12/2026 (10-A,
+ * 9LBGA-ACCES-RETIRE-BLOQUE-LIEN) — VOIR LA PASSATION DE CE LOT.
  *
- * D251 (10/11 puis 13/11/2026, 9L03A/9L03C) pose sa condition de réouverture
- * en ces termes : « elle suppose aujourd'hui que **toute lecture qui
- * détermine un ACCÈS ou un RÔLE filtre sur `actif = true`** ». `envoyer(Nouveau)
- * LienDAccesBureau` et `copier(Nouveau)LienDAccesBureau` déterminent un
- * accès — ils émettent ou retransmettent le jeton qui pose un mot de passe —
- * et passent tous les trois par `compteDeBureauMembre` /
- * `roleDuCompteDeBureauMembre`, qui lisent `utilisateur_societe.role` SANS
- * jamais lire sa colonne `actif` (voir l'en-tête de ces deux fonctions dans
- * `lib/auth/acces-bureau.ts`). Une ligne rendue INACTIVE par
- * `retirerAccesInterne` (D251, « Désactiver ») n'est donc PAS exclue de ces
- * trois gestes — à la différence de `creerCompteDeBureau`, qui lit `actif`
- * explicitement (9L04K) et de `technicienMembreEtActif`
- * (`lib/auth/acces-technicien.ts`), qui porte la même question nommément pour
- * le technicien (`membre_inactif`).
- *
- * Attendu selon D251 : un refus (un motif propre à nommer, l'équivalent de
- * `membre_inactif`). Obtenu : `accepte: true` — le lien part ou se copie
- * comme pour une ligne active. Non corrigé ici (CLAUDE.md §8 : une règle
- * métier absente est un point d'arrêt, pas un correctif pris sans
- * arbitrage) — voir la passation pour les deux options proposées à Alexis.
+ * 9LB6-COUVERTURE-ACCES-BUREAU avait MESURÉ (sans corriger) que
+ * `envoyer(Nouveau)LienDAccesBureau` et `copier(Nouveau)LienDAccesBureau`
+ * acceptaient tous les quatre pour un compte dont l'accès venait d'être
+ * retiré (`retirerAccesInterne`) — `compteDeBureauMembre` et
+ * `roleDuCompteDeBureauMembre` lisaient `utilisateur_societe.role` sans
+ * jamais lire sa colonne `actif`. Alexis a tranché le 06/12/2026 (10-A) :
+ * **un compte dont l'accès est retiré ne reçoit plus AUCUN lien d'accès**
+ * — ce describe prouve désormais le REFUS, motif `acces_retire`
+ * (`lib/auth/lien-d-acces.ts`), plutôt que l'écart. Ce n'est pas un
+ * assouplissement d'épreuve : la RÈGLE a changé, la preuve suit la règle.
  */
-describe("D251 — une ligne INACTIVE (accès retiré) n'est PAS exclue de l'envoi/la copie d'un lien (défaut mesuré)", () => {
-  it("envoyerLienDAccesBureau accepte un PREMIER lien pour un compte dont l'accès vient d'être retiré", async () => {
+describe("10-A (06/12/2026) — un accès retiré ne reçoit plus aucun lien d'accès (compte de bureau)", () => {
+  it("envoyerLienDAccesBureau refuse, motif acces_retire", async () => {
     const courrielCree = courriel();
     const cree = await creerCompteDeBureau(
       ADMIN_A,
-      { nom: "9LB6 Accès retiré", courriel: courrielCree, role: Role.adv },
+      { nom: "9LBGA Accès retiré", courriel: courrielCree, role: Role.adv },
       clientApp(),
     );
     expect(cree.accepte).toBe(true);
@@ -1357,22 +1350,21 @@ describe("D251 — une ligne INACTIVE (accès retiré) n'est PAS exclue de l'env
     );
     expect(ligne?.actif).toBe(false);
 
-    // ATTENDU (D251) : un refus. OBTENU : accepté — voir l'en-tête ci-dessus.
     const resultat = await envoyerLienDAccesBureau(
       ADMIN_A,
       cree.utilisateurId,
       clientApp(),
       {},
     );
-    expect(resultat.accepte).toBe(true);
+    expect(resultat).toEqual({ accepte: false, motif: "acces_retire" });
   });
 
-  it("copierLienDAccesBureau et copierNouveauLienDAccesBureau acceptent aussi — même ligne inactive", async () => {
+  it("envoyerNouveauLienDAccesBureau, copierLienDAccesBureau et copierNouveauLienDAccesBureau refusent aussi, même motif", async () => {
     const courrielCree = courriel();
     const cree = await creerCompteDeBureau(
       ADMIN_A,
       {
-        nom: "9LB6 Accès retiré (copie)",
+        nom: "9LBGA Accès retiré (copie)",
         courriel: courrielCree,
         role: Role.adv,
       },
@@ -1401,12 +1393,60 @@ describe("D251 — une ligne INACTIVE (accès retiré) n'est PAS exclue de l'env
     );
     expect(retrait).toEqual({ accepte: true });
 
-    // ATTENDU (D251) : un refus. OBTENU : accepté.
+    const nouveauLien = await envoyerNouveauLienDAccesBureau(
+      ADMIN_A,
+      cree.utilisateurId,
+      clientApp(),
+      {},
+    );
+    expect(nouveauLien).toEqual({ accepte: false, motif: "acces_retire" });
+
+    const copie = await copierLienDAccesBureau(
+      ADMIN_A,
+      cree.utilisateurId,
+      clientApp(),
+    );
+    expect(copie).toEqual({ accepte: false, motif: "acces_retire" });
+
     const nouveau = await copierNouveauLienDAccesBureau(
       ADMIN_A,
       cree.utilisateurId,
       clientApp(),
     );
-    expect(nouveau.accepte).toBe(true);
+    expect(nouveau).toEqual({ accepte: false, motif: "acces_retire" });
+  });
+
+  it("rétablir l'accès puis envoyer de nouveau : accepté", async () => {
+    const courrielCree = courriel();
+    const cree = await creerCompteDeBureau(
+      ADMIN_A,
+      {
+        nom: "9LBGA Accès rétabli",
+        courriel: courrielCree,
+        role: Role.adv,
+      },
+      clientApp(),
+    );
+    expect(cree.accepte).toBe(true);
+    if (!cree.accepte) return;
+
+    expect(
+      await retirerAccesInterne(ADMIN_A, cree.utilisateurId, clientApp()),
+    ).toEqual({ accepte: true });
+    expect(
+      await envoyerLienDAccesBureau(ADMIN_A, cree.utilisateurId, clientApp(), {}),
+    ).toEqual({ accepte: false, motif: "acces_retire" });
+
+    expect(
+      await retablirAccesInterne(ADMIN_A, cree.utilisateurId, clientApp()),
+    ).toEqual({ accepte: true });
+
+    const resultat = await envoyerLienDAccesBureau(
+      ADMIN_A,
+      cree.utilisateurId,
+      clientApp(),
+      {},
+    );
+    expect(resultat.accepte).toBe(true);
   });
 });

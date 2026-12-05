@@ -15,6 +15,7 @@ import {
   copierLienDAccesPartage,
   detailEstCopie,
   envoyerLienDAccesPartage,
+  habilitationDansLaSocieteActive,
   identiteExclusiveALaSociete,
   RefusEnvoiAcces,
   roleDansLaSocieteActive,
@@ -106,6 +107,14 @@ export type MotifRefusAcces =
   | "introuvable"
   /** `Technicien.actif` est faux : on ne donne pas accès à qui est parti. */
   | "membre_inactif"
+  /**
+   * `utilisateur_societe.actif` est faux : l'accès INTERNE a été retiré
+   * (`retirerAccesInterne`) — décision d'Alexis du 06/12/2026 (10-A,
+   * 9LBGA-ACCES-RETIRE-BLOQUE-LIEN). Distincte de `membre_inactif` ci-dessus
+   * (D251 : « technicien inactif au planning » ≠ « accès retiré », deux
+   * colonnes).
+   */
+  | "acces_retire"
   /** Le cliquet de D65 : une identité qui a déjà choisi son mot de passe. */
   | "deja_un_mot_de_passe";
 
@@ -162,12 +171,25 @@ const LIBELLE_CHEMIN_NOUVEAU_LIEN =
 
 /**
  * LE TECHNICIEN EST-IL MEMBRE DE LA SOCIÉTÉ ACTIVE, ET ACTIF ? — partagé par
- * `envoyerLienDAcces` et `envoyerNouveauLienDAcces` (D86) : les deux gestes
- * posent la même question avant d'appeler `envoyerLienDAccesPartage`.
+ * les quatre gestes de lien (`envoyerLienDAcces`, `envoyerNouveauLienDAcces`,
+ * `copierLienDAcces`, `copierNouveauLienDAcces`) : tous posent la même
+ * question avant d'agir.
  *
  * `technicien` est de forme « société » (I1) : un identifiant d'une autre
  * société rend `null`, exactement comme un identifiant inconnu — même
  * refus, par construction, jamais par un `if` qui les distinguerait (D50).
+ *
+ * **`acces_retire` (décision d'Alexis du 06/12/2026, 10-A, 9LBGA-ACCES-
+ * RETIRE-BLOQUE-LIEN)** — lu APRÈS `membre_inactif` : les deux questions
+ * portent sur des colonnes distinctes (`technicien.actif`, le planning, vs
+ * `utilisateur_societe.actif`, l'accès interne retiré par
+ * `retirerAccesInterne`), et un technicien retiré du planning ET dont
+ * l'accès a été retiré rend `membre_inactif` — le refus déjà existant, qui ne
+ * change pas de sens. `habilitationDansLaSocieteActive` ne devrait jamais
+ * rendre `null` ici (`creerTechnicien` pose toujours la ligne
+ * `utilisateur_societe` en même temps que `technicien`) ; un `null` malgré
+ * tout laisse passer, fidèle à D50 — ce module ne invente pas un second sens
+ * à « introuvable » pour une incohérence qu'il n'a pas constatée.
  */
 async function technicienMembreEtActif(
   contexteAdmin: ContexteSession,
@@ -186,6 +208,14 @@ async function technicienMembreEtActif(
   }
   if (!technicien.actif) {
     return "membre_inactif";
+  }
+  const habilitation = await habilitationDansLaSocieteActive(
+    contexteAdmin,
+    utilisateurId,
+    client,
+  );
+  if (habilitation !== null && !habilitation.actif) {
+    return "acces_retire";
   }
   return null;
 }

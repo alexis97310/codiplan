@@ -8,7 +8,10 @@ import {
   etatsAccesDesTechniciens,
   RefusEnvoiAcces,
 } from "@/lib/auth/acces-technicien";
-import { retirerAccesInterne } from "@/lib/auth/retrait-acces";
+import {
+  retablirAccesInterne,
+  retirerAccesInterne,
+} from "@/lib/auth/retrait-acces";
 import { Role } from "@/lib/auth/roles";
 import { creerTechnicien } from "@/lib/techniciens/depot";
 import { uuidv7 } from "@/lib/db/uuid";
@@ -1039,33 +1042,25 @@ describe("copierNouveauLienDAcces — D223 et D226 (9I8D1)", () => {
 });
 
 /**
- * ÉCART MESURÉ, EN ATTENTE DE LA QUESTION 10 (9LB9-MESURE-D251-COTE-TECHNICIEN
- * — symétrique de 9LB6-COUVERTURE-ACCES-BUREAU, qui avait mesuré le même
- * écart côté bureau sans mesurer celui-ci). VOIR LA PASSATION DE CE LOT.
+ * D251 AMENDÉ PAR LA DÉCISION D'ALEXIS DU 06/12/2026 (10-A,
+ * 9LBGA-ACCES-RETIRE-BLOQUE-LIEN) — symétrique technicien du describe du
+ * même nom dans `tests/isolation/acces-bureau.test.ts`. VOIR LA PASSATION DE
+ * CE LOT.
  *
- * D251 (10/11 puis 13/11/2026, 9L03A/9L03C) pose sa condition de réouverture
- * en ces termes : « elle suppose aujourd'hui que **toute lecture qui
- * détermine un ACCÈS ou un RÔLE filtre sur `actif = true`** ». Les quatre
- * gestes de lien technicien (`envoyerLienDAcces`, `envoyerNouveauLienDAcces`,
- * `copierLienDAcces`, `copierNouveauLienDAcces`) déterminent un accès — ils
- * émettent ou retransmettent le jeton qui pose un mot de passe — et passent
- * tous par `technicienMembreEtActif` (`lib/auth/acces-technicien.ts`, ~l.
- * 172), qui lit `technicien.actif` (présent au planning) mais JAMAIS
- * `utilisateur_societe.actif` (accès interne retiré, D251) — deux colonnes
- * distinctes selon D251 lui-même (voir l'en-tête de `retirerAccesInterne`,
- * `lib/auth/retrait-acces.ts` : « la fiche `technicien` [...] n'en [est] pas
- * changée »). Une ligne `utilisateur_societe` rendue INACTIVE par
- * `retirerAccesInterne` laisse donc `technicien.actif` à `true`, et
- * `technicienMembreEtActif` continue de répondre « membre, et actif ».
- *
- * Attendu selon D251 : un refus (un motif propre à nommer). Obtenu :
- * `accepte: true` pour les quatre gestes — le lien part ou se copie comme
- * pour un accès jamais retiré. Non corrigé ici (CLAUDE.md §8 : une règle
- * métier absente est un point d'arrêt) — la décision (corriger ou exempter)
- * appartient à Alexis, question 10, en attente ; voir la passation.
+ * 9LB9-MESURE-D251-COTE-TECHNICIEN avait MESURÉ (sans corriger) que les
+ * quatre gestes de lien technicien acceptaient tous pour un technicien dont
+ * l'accès interne venait d'être retiré — `technicienMembreEtActif` lisait
+ * `technicien.actif` (le planning) mais jamais `utilisateur_societe.actif`
+ * (l'accès interne, D251 : deux colonnes distinctes, voir l'en-tête de
+ * `retirerAccesInterne`, `lib/auth/retrait-acces.ts`). Alexis a tranché le
+ * 06/12/2026 (10-A) : **un accès retiré ne reçoit plus AUCUN lien d'accès**
+ * — ce describe prouve désormais le REFUS, motif `acces_retire`
+ * (`lib/auth/lien-d-acces.ts`), distinct de `membre_inactif` (technicien
+ * retiré du PLANNING, l'autre colonne, inchangé). Ce n'est pas un
+ * assouplissement d'épreuve : la RÈGLE a changé, la preuve suit la règle.
  */
-describe("D251 — une ligne utilisateur_societe INACTIVE (accès retiré) n'est PAS exclue des gestes de lien technicien (écart mesuré, question 10 en attente)", () => {
-  it("envoyerLienDAcces accepte un PREMIER lien pour un technicien dont l'accès interne a été retiré", async () => {
+describe("10-A (06/12/2026) — un accès retiré ne reçoit plus aucun lien d'accès (technicien)", () => {
+  it("envoyerLienDAcces refuse, motif acces_retire — distinct de membre_inactif", async () => {
     const { utilisateurId } = await creerTechnicienDeTest();
 
     const retrait = await retirerAccesInterne(
@@ -1083,8 +1078,9 @@ describe("D251 — une ligne utilisateur_societe INACTIVE (accès retiré) n'est
     );
     expect(ligneSociete?.actif).toBe(false);
     // LA FICHE `technicien` N'EST PAS TOUCHÉE PAR LE RETRAIT (D196, voir
-    // l'en-tête de `retirerAccesInterne`) — c'est PRÉCISÉMENT pourquoi
-    // `technicienMembreEtActif`, qui ne lit que cette fiche, ne voit rien.
+    // l'en-tête de `retirerAccesInterne`) — `membre_inactif` (planning) ne
+    // doit donc PAS se déclencher ici : c'est bien `acces_retire` qui doit
+    // refuser, pas l'ancien motif.
     const [ligneTechnicien] = await clientOwner().$queryRawUnsafe<
       { actif: boolean }[]
     >(
@@ -1093,31 +1089,29 @@ describe("D251 — une ligne utilisateur_societe INACTIVE (accès retiré) n'est
     );
     expect(ligneTechnicien?.actif).toBe(true);
 
-    // ATTENDU (D251) : un refus. OBTENU : accepté — voir l'en-tête ci-dessus.
     const resultat = await envoyerLienDAcces(
       ADMIN_A,
       utilisateurId,
       clientApp(),
       {},
     );
-    expect(resultat.accepte).toBe(true);
+    expect(resultat).toEqual({ accepte: false, motif: "acces_retire" });
   });
 
-  it("envoyerNouveauLienDAcces accepte aussi — même ligne utilisateur_societe inactive", async () => {
+  it("envoyerNouveauLienDAcces refuse aussi, même ligne utilisateur_societe inactive", async () => {
     const { utilisateurId } = await creerTechnicienDeTest();
     await retirerAccesInterne(ADMIN_A, utilisateurId, clientApp());
 
-    // ATTENDU (D251) : un refus. OBTENU : accepté.
     const resultat = await envoyerNouveauLienDAcces(
       ADMIN_A,
       utilisateurId,
       clientApp(),
       {},
     );
-    expect(resultat.accepte).toBe(true);
+    expect(resultat).toEqual({ accepte: false, motif: "acces_retire" });
   });
 
-  it("copierLienDAcces et copierNouveauLienDAcces acceptent aussi — même ligne inactive", async () => {
+  it("copierLienDAcces et copierNouveauLienDAcces refusent aussi, même ligne inactive", async () => {
     const { utilisateurId } = await creerTechnicienDeTest();
     // ACTIVE LE COMPTE (premier lien copié, mot de passe posé) AVANT de
     // retirer l'accès — pour atteindre `copierNouveauLienDAcces`, qui exige
@@ -1136,12 +1130,37 @@ describe("D251 — une ligne utilisateur_societe INACTIVE (accès retiré) n'est
     );
     expect(retrait).toEqual({ accepte: true });
 
-    // ATTENDU (D251) : un refus. OBTENU : accepté.
+    const copie = await copierLienDAcces(ADMIN_A, utilisateurId, clientApp());
+    expect(copie).toEqual({ accepte: false, motif: "acces_retire" });
+
     const nouveau = await copierNouveauLienDAcces(
       ADMIN_A,
       utilisateurId,
       clientApp(),
     );
-    expect(nouveau.accepte).toBe(true);
+    expect(nouveau).toEqual({ accepte: false, motif: "acces_retire" });
+  });
+
+  it("rétablir l'accès puis envoyer de nouveau : accepté", async () => {
+    const { utilisateurId } = await creerTechnicienDeTest();
+
+    expect(
+      await retirerAccesInterne(ADMIN_A, utilisateurId, clientApp()),
+    ).toEqual({ accepte: true });
+    expect(
+      await envoyerLienDAcces(ADMIN_A, utilisateurId, clientApp(), {}),
+    ).toEqual({ accepte: false, motif: "acces_retire" });
+
+    expect(
+      await retablirAccesInterne(ADMIN_A, utilisateurId, clientApp()),
+    ).toEqual({ accepte: true });
+
+    const resultat = await envoyerLienDAcces(
+      ADMIN_A,
+      utilisateurId,
+      clientApp(),
+      {},
+    );
+    expect(resultat.accepte).toBe(true);
   });
 });

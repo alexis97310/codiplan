@@ -39,8 +39,19 @@ import { Role } from "./roles";
  * pas ici.
  */
 
-/** Ce qu'un refus NOMMÉ dit, et il n'en dit jamais plus (D50). */
-export type MotifRefusAccesPartage = "introuvable" | "deja_un_mot_de_passe";
+/**
+ * Ce qu'un refus NOMMÉ dit, et il n'en dit jamais plus (D50).
+ *
+ * `acces_retire` — décision d'Alexis du 06/12/2026 (10-A, 9LBGA-ACCES-RETIRE-
+ * BLOQUE-LIEN) : un compte dont l'accès interne a été retiré
+ * (`retirerAccesInterne`, `lib/auth/retrait-acces.ts`, `utilisateur_societe.
+ * actif = false`) ne reçoit plus AUCUN lien d'accès, bureau ou technicien —
+ * amende D251, qui ne l'exigeait pas encore pour ces quatre gestes.
+ */
+export type MotifRefusAccesPartage =
+  | "introuvable"
+  | "deja_un_mot_de_passe"
+  | "acces_retire";
 
 export type ResultatEnvoiLien =
   | {
@@ -392,14 +403,43 @@ export async function roleDansLaSocieteActive(
   utilisateurId: string,
   client: PrismaClient,
 ): Promise<Role | null> {
-  const societeId = exigerSocieteActive(contexteAdmin);
-  const habilitation = await avecSociete(client, societeId, (tx) =>
-    tx.utilisateurSociete.findFirst({
-      where: { utilisateur_id: utilisateurId, societe_id: societeId },
-      select: { role: true },
-    }),
+  const habilitation = await habilitationDansLaSocieteActive(
+    contexteAdmin,
+    utilisateurId,
+    client,
   );
   return habilitation?.role ?? null;
+}
+
+/** Ce que `habilitationDansLaSocieteActive` rend pour une ligne trouvée. */
+export type HabilitationSociete = {
+  readonly role: Role;
+  readonly actif: boolean;
+};
+
+/**
+ * LE RÔLE **ET** L'ÉTAT D'ACCÈS d'une identité dans `utilisateur_societe`,
+ * POUR LA SOCIÉTÉ ACTIVE — même lecture que `roleDansLaSocieteActive`
+ * ci-dessus, complétée par `actif` (décision d'Alexis du 06/12/2026, 10-A,
+ * 9LBGA-ACCES-RETIRE-BLOQUE-LIEN) : les quatre gestes de lien, bureau et
+ * technicien, doivent savoir si l'accès a été RETIRÉ (`retirerAccesInterne`),
+ * pas seulement quel rôle la ligne porte.
+ *
+ * `null` si l'identité n'a aucune ligne pour cette société — même confusion
+ * qu'un identifiant inconnu et une autre société, par construction RLS (I1).
+ */
+export async function habilitationDansLaSocieteActive(
+  contexteAdmin: ContexteSession,
+  utilisateurId: string,
+  client: PrismaClient,
+): Promise<HabilitationSociete | null> {
+  const societeId = exigerSocieteActive(contexteAdmin);
+  return avecSociete(client, societeId, (tx) =>
+    tx.utilisateurSociete.findFirst({
+      where: { utilisateur_id: utilisateurId, societe_id: societeId },
+      select: { role: true, actif: true },
+    }),
+  );
 }
 
 /** Le code SQLSTATE d'une erreur, jamais l'identifiant qui l'a déclenchée. */
