@@ -42,9 +42,9 @@ describe("la liste close des tables d'habilitation", () => {
 
   it("ÉCHOUE sur un RETRAIT, pour chacune des deux entrées", () => {
     for (const partie of ["utilisateur_client", "utilisateur_client_site"]) {
-      const restantes = TABLES_HABILITATION.map((entree) => entree.table).filter(
-        (table) => table !== partie,
-      );
+      const restantes = TABLES_HABILITATION.map(
+        (entree) => entree.table,
+      ).filter((table) => table !== partie);
       const ecarts = ecartsListeHabilitation(restantes);
 
       expect(ecarts, partie).toHaveLength(1);
