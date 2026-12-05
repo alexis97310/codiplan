@@ -8,6 +8,7 @@ import {
   etatsAccesDesTechniciens,
   RefusEnvoiAcces,
 } from "@/lib/auth/acces-technicien";
+import { retirerAccesInterne } from "@/lib/auth/retrait-acces";
 import { Role } from "@/lib/auth/roles";
 import { creerTechnicien } from "@/lib/techniciens/depot";
 import { uuidv7 } from "@/lib/db/uuid";
@@ -1034,5 +1035,113 @@ describe("copierNouveauLienDAcces — D223 et D226 (9I8D1)", () => {
         `GRANT EXECUTE ON FUNCTION "app_identite_exclusive_a_la_societe"(uuid) TO "codiplan_app"`,
       );
     }
+  });
+});
+
+/**
+ * ÉCART MESURÉ, EN ATTENTE DE LA QUESTION 10 (9LB9-MESURE-D251-COTE-TECHNICIEN
+ * — symétrique de 9LB6-COUVERTURE-ACCES-BUREAU, qui avait mesuré le même
+ * écart côté bureau sans mesurer celui-ci). VOIR LA PASSATION DE CE LOT.
+ *
+ * D251 (10/11 puis 13/11/2026, 9L03A/9L03C) pose sa condition de réouverture
+ * en ces termes : « elle suppose aujourd'hui que **toute lecture qui
+ * détermine un ACCÈS ou un RÔLE filtre sur `actif = true`** ». Les quatre
+ * gestes de lien technicien (`envoyerLienDAcces`, `envoyerNouveauLienDAcces`,
+ * `copierLienDAcces`, `copierNouveauLienDAcces`) déterminent un accès — ils
+ * émettent ou retransmettent le jeton qui pose un mot de passe — et passent
+ * tous par `technicienMembreEtActif` (`lib/auth/acces-technicien.ts`, ~l.
+ * 172), qui lit `technicien.actif` (présent au planning) mais JAMAIS
+ * `utilisateur_societe.actif` (accès interne retiré, D251) — deux colonnes
+ * distinctes selon D251 lui-même (voir l'en-tête de `retirerAccesInterne`,
+ * `lib/auth/retrait-acces.ts` : « la fiche `technicien` [...] n'en [est] pas
+ * changée »). Une ligne `utilisateur_societe` rendue INACTIVE par
+ * `retirerAccesInterne` laisse donc `technicien.actif` à `true`, et
+ * `technicienMembreEtActif` continue de répondre « membre, et actif ».
+ *
+ * Attendu selon D251 : un refus (un motif propre à nommer). Obtenu :
+ * `accepte: true` pour les quatre gestes — le lien part ou se copie comme
+ * pour un accès jamais retiré. Non corrigé ici (CLAUDE.md §8 : une règle
+ * métier absente est un point d'arrêt) — la décision (corriger ou exempter)
+ * appartient à Alexis, question 10, en attente ; voir la passation.
+ */
+describe("D251 — une ligne utilisateur_societe INACTIVE (accès retiré) n'est PAS exclue des gestes de lien technicien (écart mesuré, question 10 en attente)", () => {
+  it("envoyerLienDAcces accepte un PREMIER lien pour un technicien dont l'accès interne a été retiré", async () => {
+    const { utilisateurId } = await creerTechnicienDeTest();
+
+    const retrait = await retirerAccesInterne(
+      ADMIN_A,
+      utilisateurId,
+      clientApp(),
+    );
+    expect(retrait).toEqual({ accepte: true });
+    const [ligneSociete] = await clientOwner().$queryRawUnsafe<
+      { actif: boolean }[]
+    >(
+      `SELECT actif FROM "utilisateur_societe" WHERE utilisateur_id = $1::uuid AND societe_id = $2::uuid`,
+      utilisateurId,
+      SOCIETE_A,
+    );
+    expect(ligneSociete?.actif).toBe(false);
+    // LA FICHE `technicien` N'EST PAS TOUCHÉE PAR LE RETRAIT (D196, voir
+    // l'en-tête de `retirerAccesInterne`) — c'est PRÉCISÉMENT pourquoi
+    // `technicienMembreEtActif`, qui ne lit que cette fiche, ne voit rien.
+    const [ligneTechnicien] = await clientOwner().$queryRawUnsafe<
+      { actif: boolean }[]
+    >(
+      `SELECT actif FROM "technicien" WHERE utilisateur_id = $1::uuid`,
+      utilisateurId,
+    );
+    expect(ligneTechnicien?.actif).toBe(true);
+
+    // ATTENDU (D251) : un refus. OBTENU : accepté — voir l'en-tête ci-dessus.
+    const resultat = await envoyerLienDAcces(
+      ADMIN_A,
+      utilisateurId,
+      clientApp(),
+      {},
+    );
+    expect(resultat.accepte).toBe(true);
+  });
+
+  it("envoyerNouveauLienDAcces accepte aussi — même ligne utilisateur_societe inactive", async () => {
+    const { utilisateurId } = await creerTechnicienDeTest();
+    await retirerAccesInterne(ADMIN_A, utilisateurId, clientApp());
+
+    // ATTENDU (D251) : un refus. OBTENU : accepté.
+    const resultat = await envoyerNouveauLienDAcces(
+      ADMIN_A,
+      utilisateurId,
+      clientApp(),
+      {},
+    );
+    expect(resultat.accepte).toBe(true);
+  });
+
+  it("copierLienDAcces et copierNouveauLienDAcces acceptent aussi — même ligne inactive", async () => {
+    const { utilisateurId } = await creerTechnicienDeTest();
+    // ACTIVE LE COMPTE (premier lien copié, mot de passe posé) AVANT de
+    // retirer l'accès — pour atteindre `copierNouveauLienDAcces`, qui exige
+    // un compte déjà actif (D86).
+    const premier = await copierLienDAcces(ADMIN_A, utilisateurId, clientApp());
+    expect(premier.accepte).toBe(true);
+    await clientOwner().$executeRawUnsafe(
+      `UPDATE "compte" SET mot_de_passe = 'empreinte-de-test' WHERE utilisateur_id = $1::uuid`,
+      utilisateurId,
+    );
+
+    const retrait = await retirerAccesInterne(
+      ADMIN_A,
+      utilisateurId,
+      clientApp(),
+    );
+    expect(retrait).toEqual({ accepte: true });
+
+    // ATTENDU (D251) : un refus. OBTENU : accepté.
+    const nouveau = await copierNouveauLienDAcces(
+      ADMIN_A,
+      utilisateurId,
+      clientApp(),
+    );
+    expect(nouveau.accepte).toBe(true);
   });
 });
