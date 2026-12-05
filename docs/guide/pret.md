@@ -25,14 +25,14 @@ Une fois le prêt en cours, la carte montre l'appareil et sa date de retour pré
 
 ## Le bon de prêt
 
-Un bon au format PDF est généré automatiquement. Il porte : le numéro du prêt, l'identité de la société et du client, la référence de l'intervention, l'appareil prêté, l'état de départ, les dates de sortie et de retour prévu, et soit la signature du client avec son nom, soit le motif pour lequel il n'a pas signé. Il se télécharge depuis la fiche de l'intervention — jamais depuis le portail, le prêt restant une donnée interne.
+Un bon au format PDF est généré automatiquement. Il porte : le numéro du prêt, l'identité de la société et du client, la référence de l'intervention, l'appareil prêté, l'état de départ, les dates de sortie et de retour prévu, et soit la signature du client avec son nom, soit le motif pour lequel il n'a pas signé. Il se télécharge depuis la fiche de l'intervention ou depuis la fiche du client, au bureau — jamais depuis le portail, le prêt restant une donnée interne.
 
 ## Le retour
 
 Toujours depuis la carte **Prêt** de la fiche intervention, une fois le prêt en cours :
 
 1. Saisir la date de retour réelle, l'état du matériel au retour, et d'éventuelles observations.
-2. Cocher **Mettre en révision** si l'appareil ne peut pas repartir immédiatement.
+2. Cocher **Envoyer en révision** si l'appareil ne peut pas repartir immédiatement.
 
 L'appareil repasse alors disponible — ou en révision si la case a été cochée. Un retour ne peut pas être enregistré avant la date de sortie, ni deux fois pour le même prêt.
 
@@ -41,8 +41,9 @@ L'appareil repasse alors disponible — ou en révision si la case a été coch�
 Un prêt est en retard dès que sa date de retour prévue est dépassée et qu'il n'a pas encore été retourné. Cette situation apparaît :
 
 - sur le **tableau de bord**, dans un bloc dédié listant chaque prêt en retard avec un lien vers son intervention ;
-- sur la **fiche du client**, dans la liste de ses prêts, avec un badge « en retard » bien visible ;
 - directement sur la carte **Prêt** de l'intervention concernée.
+
+La fiche du client liste aussi ses prêts, mais seulement par leur état « en cours » ou « retourné », sans signaler spécifiquement un retard.
 
 ![La carte « Prêt » d'un appareil en retard](../captures/intervention-pret-en-retard--clair--1280.png)
 

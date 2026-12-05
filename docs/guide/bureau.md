@@ -14,7 +14,7 @@ Pour changer son mot de passe sans se déconnecter, ou simplement voir son ident
 
 ## Le tableau de bord
 
-C'est la première chose à regarder en arrivant. Il montre, sous forme de tuiles, ce qui attend une décision : interventions à planifier, celles du jour, celles en retard, celles à contrôler, les suspendues, les clôturées du mois, et d'autres blocs selon le rôle (absences du jour, accès à ouvrir, prêts en retard, habilitations qui expirent...). Une tuile rouge signale qu'une intervention urgente (P1) attend d'être planifiée depuis trop longtemps.
+C'est la première chose à regarder en arrivant. Il montre, sous forme de tuiles, ce qui attend une décision : interventions à planifier, celles du jour, celles en retard, celles à contrôler, les suspendues, les clôturées du mois, et d'autres blocs selon le rôle (absences du jour, prêts en retard, et pour la direction ou un administrateur de société : accès à ouvrir, habilitations qui expirent...). Un bandeau rouge, au-dessus des tuiles, signale qu'une intervention urgente (P1) attend d'être planifiée depuis trop longtemps.
 
 Chaque tuile est cliquable : elle ouvre directement la liste filtrée correspondante.
 
@@ -35,7 +35,7 @@ Pour ajouter une demande directement (appel reçu, par exemple) : le bouton **+ 
 
 ## Planifier une intervention
 
-Le **planning** affiche les techniciens en lignes ou en colonnes selon la vue choisie (semaine, jour, mois), avec les interventions déjà posées et une file d'attente de celles qui ne le sont pas encore.
+Le **planning** affiche les techniciens en lignes ou en colonnes selon la vue choisie (semaine, deux semaines, jour, mois), avec les interventions déjà posées et une file d'attente de celles qui ne le sont pas encore.
 
 - **Affecter un technicien à une intervention en attente** : la glisser depuis la file vers une case libre du technicien et du jour voulus, ou utiliser le formulaire « Planifier à la main ».
 - **Créer une intervention directement depuis le planning** : cliquer sur une case vide, bouton **+ Créer ici** — le technicien, le jour et l'heure sont déjà remplis.
@@ -47,7 +47,7 @@ La vue « Jour » montre une colonne par technicien et permet de repérer les tr
 
 ## Suivre une intervention jusqu'à sa clôture
 
-Le **registre des interventions** liste toutes les interventions, par onglets : à planifier, aujourd'hui, en cours, bloquées, à contrôler, historique, à venir, en retard.
+Le **registre des interventions** liste les interventions par onglets : à planifier, aujourd'hui, en retard, en cours, suspendues, à contrôler, et un onglet « Toutes » qui les montre sans distinction. Un onglet **À facturer** apparaît en plus pour les rôles habilités à préparer la facturation. Un écran voisin, **Suites à donner**, regroupe les demandes de suite à préciser après une intervention.
 
 Ouvrir une intervention affiche toujours **une seule action principale**, qui dépend de son statut :
 
@@ -80,7 +80,7 @@ Pour ouvrir l'accès du portail à un client, c'est depuis sa fiche : un adminis
 
 ## Les vérifications périodiques (VGP)
 
-L'écran **VGP** liste les machines soumises à vérification périodique, avec leur dernier contrôle et leur échéance. L'onglet **À déterminer** regroupe les familles de machines dont l'assujettissement n'a pas encore été tranché. CODIPLAN n'affirme jamais qu'une machine est conforme : il enregistre ce qu'on lui déclare.
+L'écran **VGP** liste les machines soumises à vérification périodique, avec leur dernier contrôle et leur échéance. L'onglet **Familles à déterminer** regroupe les familles de machines dont l'assujettissement n'a pas encore été tranché. CODIPLAN n'affirme jamais qu'une machine est conforme : il enregistre ce qu'on lui déclare.
 
 ![VGP](../captures/vgp--clair--1280.png)
 
@@ -98,9 +98,15 @@ L'écran **Imports** permet de déposer un fichier `.xlsx` (clients, sites, parc
 
 ![Rapport d'un import](../captures/imports-rapport--clair--1280.png)
 
+## Les indicateurs et les notifications
+
+L'écran **Indicateurs du mois**, ouvert depuis le tableau de bord, résume le mois en cours : interventions créées, planifiées et clôturées par nature, machines ajoutées au parc.
+
+L'écran **Notifications** liste les événements qui concernent l'utilisateur (signature non recueillie, devis sans réponse, pièce reçue, saisie après clôture...), avec la possibilité de les marquer comme lues.
+
 ## Les paramètres
 
-L'écran **Paramètres** regroupe les réglages de la société : agences et calendriers, équipe et accès, matériel, forfaits, prestations, habilitations requises, tarifs, trajets par défaut, et la fiche d'identité de la société (logo, devise, fuseau horaire).
+L'écran **Paramètres** regroupe les réglages de la société : tarifs (taux horaire et forfaits réunis dans un seul écran), trajets par zone, prestations, agences et calendriers, équipe et accès, habilitations requises, référentiel matériel, parc de prêt, checklists, et les imports. La fiche d'identité de la société (logo, devise, fuseau horaire) y est visible, mais en lecture seule : elle est réglée à la mise en service de la société et ne se modifie pas depuis cet écran.
 
 ![Paramètres](../captures/parametres--clair--1280.png)
 
