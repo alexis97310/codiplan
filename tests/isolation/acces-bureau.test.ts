@@ -1434,7 +1434,12 @@ describe("10-A (06/12/2026) — un accès retiré ne reçoit plus aucun lien d'a
       await retirerAccesInterne(ADMIN_A, cree.utilisateurId, clientApp()),
     ).toEqual({ accepte: true });
     expect(
-      await envoyerLienDAccesBureau(ADMIN_A, cree.utilisateurId, clientApp(), {}),
+      await envoyerLienDAccesBureau(
+        ADMIN_A,
+        cree.utilisateurId,
+        clientApp(),
+        {},
+      ),
     ).toEqual({ accepte: false, motif: "acces_retire" });
 
     expect(

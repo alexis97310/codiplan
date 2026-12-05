@@ -8192,10 +8192,8 @@ export const fr = {
   // Décision d'Alexis du 06/12/2026 (10-A, 9LBGA-ACCES-RETIRE-BLOQUE-LIEN) —
   // « Tout envoyer » saute un accès retiré (`acces_retire`) : ce n'est pas un
   // échec d'envoi, le compte rendu le nomme à part.
-  "equipe.acces.tous_envoyes.retire_un":
-    "n'a pas reçu de lien : accès retiré.",
-  "equipe.acces.tous_envoyes.retires":
-    "n'ont pas reçu de lien : accès retiré.",
+  "equipe.acces.tous_envoyes.retire_un": "n'a pas reçu de lien : accès retiré.",
+  "equipe.acces.tous_envoyes.retires": "n'ont pas reçu de lien : accès retiré.",
 
   // ── « RENOUVELER <CODE> » SUR UNE HABILITATION EXPIRÉE (point 3) ─────────
   "habilitations.renouveler": "Renouveler",

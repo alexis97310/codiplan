@@ -49,9 +49,7 @@ import { Role } from "./roles";
  * amende D251, qui ne l'exigeait pas encore pour ces quatre gestes.
  */
 export type MotifRefusAccesPartage =
-  | "introuvable"
-  | "deja_un_mot_de_passe"
-  | "acces_retire";
+  "introuvable" | "deja_un_mot_de_passe" | "acces_retire";
 
 export type ResultatEnvoiLien =
   | {
