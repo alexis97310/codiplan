@@ -46,4 +46,33 @@ N=20 est d'environ deux tours (`membres`/`administrateurs` DE FRONT, puis
 `2 × 60 ms` à `5 × 60 ms` selon le nombre de tranches qui dominent, largement sous le
 seuil de 480 ms même avec une marge de latence réelle.
 
-## Preuve (section complétée après les mesures, voir plus bas)
+## Reprise 9LB7QA — preuve (05/12/2026)
+
+Branche `9LB7QA-REPRISE-EPREUVE-M4`, partant d'`origin/main` (8eee65977). Cherry-pick
+propre de 45607bd79 sur `lib/auth/acces-bureau.ts` et `lib/auth/acces-technicien.ts`
+(aucun conflit). Toutes les mesures ci-dessous sont postérieures à ce cherry-pick.
+
+- **10 passages consécutifs** de l'épreuve seule
+  (`pnpm vitest run --project isolation tests/isolation/9i4-equipe-n-plus-un.test.ts`),
+  tous verts, 5/5 tests chacun : 3,74 s / 3,66 s / 3,75 s / 3,64 s / 3,66 s / 3,64 s /
+  3,70 s / 3,68 s / 3,64 s / 3,64 s.
+- **3 de ces passages pendant un `pnpm test` lancé en parallèle** (en arrière-plan,
+  surveillé jusqu'à sa fin, jamais abandonné — seul moyen de produire la charge
+  concurrente demandée par le point 3 tout en gardant l'épreuve mesurée au premier
+  plan) : verts, 7,91 s / 3,83 s / 3,90 s (le premier passage absorbe le coût de
+  démarrage du `pnpm test` concurrent). Le `pnpm test` de charge lui-même : 592
+  fichiers, 6 493 tests, tous verts, 44,66 s.
+- **`pnpm test:isolation` complet** : 273 fichiers, 2 639 tests, tous verts, 3 m 35 s
+  (16:16:58 → 16:20:33).
+- **`pnpm test` complet** (hors charge) : 592 fichiers, 6 493 tests, tous verts, 41,8 s
+  (16:20:37 → 16:21:19).
+- **`CI=1 pnpm verify`** : vert, code de sortie 0, 5 m 30 s (16:27:03 → 16:32:33).
+
+Aucune assertion retirée ni élargie, aucun seuil ni délai relevé, aucun `skip`/`fixme`/
+`retries` — le correctif repris change uniquement l'ordre d'exécution (séquence → deux
+tours de front), jamais la forme de la preuve.
+
+## Suite
+
+Prête à rebaser sur `origin/main` et à rendre la main ; `verify:full` reste à la file,
+pas joué ici (consigne du pilote, point 3 du budget de temps).
