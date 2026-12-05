@@ -221,6 +221,10 @@ const AMENDEMENTS_ATTENDUS: ReadonlyArray<readonly [string, string]> = [
   // « interne » — la base ne doit pas compter sur l'absence d'écran de
   // portail pour fermer ce qu'une clause RLS peut fermer elle-même.
   ["D287", "D289"],
+  // D294 (06/12/2026, 9LBGA-ACCES-RETIRE-BLOQUE-LIEN) amende D251 : un accès
+  // retiré par `retirerAccesInterne` ne reçoit plus AUCUN lien d'accès — D251
+  // n'exigeait pas encore ce refus pour les huit gestes de lien.
+  ["D251", "D294"],
 ];
 
 describe("câblage bidirectionnel entre décisions", () => {

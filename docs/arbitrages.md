@@ -8745,6 +8745,8 @@ Portée : `lib/auth/lien-d-acces.ts` (`inviterClientAuPortail`, `CompteDuPortail
 
 ## D251 — RETIRER L'ACCÈS D'UN COMPTE INTERNE DÉSACTIVE LA LIGNE `utilisateur_societe`, ELLE N'EST JAMAIS SUPPRIMÉE (décision d'Alexis du 10/11/2026, puis du 13/11/2026 « Désactiver » ; 9L03A-RETIRER-ACCES-INTERNE, 9L03C-RETIRER-ACCES-DESACTIVER)
 
+**Amendé par D294.**
+
 ### CE QUI A ÉTÉ MESURÉ
 
 9L03A a mesuré, avant tout code, que SUPPRIMER une ligne `utilisateur_societe` se heurte à cinq contraintes `ON DELETE RESTRICT` déjà en production (`technicien_habilitation`, `absence`, `segment_travail` auteur, `intervention_pause` ouvert_par et fermée_par) — posées délibérément pour qu'un départ n'efface pas une habilitation, une absence, un compteur ou une pause déjà rattachés. La suppression échoue donc pour tout technicien ayant une activité enregistrée, c'est-à-dire la cible la plus courante du geste « Retirer l'accès » demandé, pas un cas rare.
@@ -9903,3 +9905,33 @@ Elle ne change aucun invariant, aucune règle métier, aucun schéma. Elle ne re
 > Si un futur appel à `new PrismaClient({...})` réintroduit un littéral d'options non typé — dans `tests/e2e/**` sans passer par `connexionPrisma`, ou ailleurs sans annotation `Prisma.PrismaClientOptions` —, cette décision s'applique : le faire passer par la même forme plutôt que d'en inventer une autre. Si la marge se resserre à nouveau (nouveau modèle Prisma, nouvelle dépendance qui porte des types), rejouer `tsc --generateTrace` + `@typescript/analyze-trace` avant de conclure que le plafond doit monter — la cause mesurée ici n'est peut-être plus la même. Si `next`/`eslint-config-next` 15.5.29 (ou une version plus récente) sont proposés à nouveau, la mesure de ce ticket vaut déjà réponse pour 15.5.29 précisément ; pour toute version ultérieure, remesurer.
 
 Portée : `tests/e2e/setup/base.ts` (`connexionPrisma`), les ± 450 fichiers de `tests/e2e/**`, `tests/audit-fonctionnel/**`, `tests/audit-visuel/**` qui l'appellent désormais, `lib/reporting/connexion.ts`, `scripts/{controle-cloisonnement.mts,mesure-delais-import.mts,veille-hebergee.mts,lib/feries.ts,lib/partitions.ts,lib/suspensions-anterieures.ts}`, `tests/isolation/{9h1c-rattrapages-sous-role-reel.test.ts,horizon-feries-cloisonne.test.ts,migrations-sur-base-agee.test.ts,setup/db.ts,setup/global.ts}`.
+
+## D294 — UN COMPTE DONT L'ACCÈS INTERNE EST RETIRÉ NE REÇOIT PLUS AUCUN LIEN D'ACCÈS, BUREAU OU TECHNICIEN ; AMENDE D251 (décision d'Alexis du 06/12/2026, 10-A ; 9LBGA-ACCES-RETIRE-BLOQUE-LIEN)
+
+**Décisions amendées :** D251
+
+### CE QUI A ÉTÉ MESURÉ
+
+D251 pose sa condition de réouverture en ces termes : « elle suppose aujourd'hui que **toute lecture qui détermine un ACCÈS ou un RÔLE filtre sur `actif = true`** ». 9LB6-COUVERTURE-ACCES-BUREAU puis 9LB9-MESURE-D251-COTE-TECHNICIEN ont mesuré, sans corriger, que les HUIT gestes de lien d'accès (`envoyer(Nouveau)LienDAccesBureau`, `copier(Nouveau)LienDAccesBureau`, `envoyer(Nouveau)LienDAcces`, `copier(Nouveau)LienDAcces`) ne filtraient PAS `utilisateur_societe.actif` : un compte dont l'accès venait d'être retiré (`retirerAccesInterne`, D251) recevait quand même un premier lien, un nouveau lien, ou l'un et l'autre en copie — exactement comme un accès jamais retiré. Côté technicien, `technicienMembreEtActif` posait déjà la question « membre, et actif » mais sur `technicien.actif` (le planning), jamais sur `utilisateur_societe.actif` (l'accès interne) — deux colonnes distinctes selon D251 lui-même.
+
+### LA DÉCISION
+
+**Un compte dont l'accès interne est retiré ne reçoit plus AUCUN lien d'accès — bureau ET technicien.** Les huit gestes partagent désormais un même refus NOMMÉ, `acces_retire` (`MotifRefusAccesPartage`, `lib/auth/lien-d-acces.ts`, et son miroir `MotifRefusAcces` côté technicien), posé par une lecture commune, `habilitationDansLaSocieteActive` (même fichier) : le rôle ET `actif`, en une seule requête, pour la société active. Côté bureau, `compteDeBureauMembre` rend désormais `"non_membre" | "retire" | "membre"`, et `roleDuCompteDeBureauMembre` porte `actif` en plus du rôle. Côté technicien, `technicienMembreEtActif` lit la fiche `technicien` (inchangé, `membre_inactif` garde son sens — le planning) PUIS `utilisateur_societe.actif` (`acces_retire`, nouveau) : les deux refus restent distincts, aucun des deux n'efface l'autre.
+
+**Ordre des contrôles, partout** : appartenance (`introuvable`) → accès retiré (`acces_retire`) → rôle protégé (`cible_protegee`, D223, pour la copie d'un nouveau lien) → exclusivité (`autre_societe`, D226). Un accès retiré refuse donc AVANT même de savoir si la cible porterait un rôle protégé — elle n'a plus aucun accès à composer, peu importe lequel.
+
+**L'écran Équipe ne change pas de comportement** (il filtrait déjà `accesInterneActif` pour masquer les gestes de lien et proposer « Rétablir l'accès » à la place, depuis 9L04K) — cette décision ferme le trou qui restait si une requête atteignait quand même la route (deux onglets, requête forgée) : le serveur refuse maintenant lui aussi, avec un texte clair (`equipe.acces.refus.acces_retire` / `equipe.bureau.acces.refus.acces_retire`, « L'accès de cette personne a été retiré. Rétablissez-le d'abord. »).
+
+**« Envoyer à tous » (`app/api/equipe/envoyer-acces/tous/route.ts`) saute désormais les accès retirés** — ils ne faisaient déjà pas partie des cibles une fois qu'un geste était refusé, mais avant cette décision ils recevaient quand même leur lien puisque les gestes eux-mêmes acceptaient. Comptés à part (`retires`, dans le compte rendu), jamais confondus avec un échec d'envoi. La tuile « Accès à ouvrir » exclut de même un accès retiré de son décompte, par cohérence : il ne recevra jamais de lien avant d'être rétabli.
+
+**Rétablir l'accès rouvre tout, sans aucun second geste** : `retablirAccesInterne` pose `actif = true` sur la même ligne (inchangé, 9L04K) ; les huit gestes de lien redeviennent immédiatement acceptés, et « Envoyer à tous » les compte de nouveau dans sa population.
+
+### CE QUE CETTE DÉCISION N'EST PAS
+
+Elle ne corrige pas les points 2 à 5 de la recherche « autres lectures » de 9LB9 (`etatsAccesDesComptes`/`etatsAccesDesTechniciens`, `amorcage.ts`, `habilitations/depot.ts`) — aucun des quatre ne DÉCIDE un accès au sens de cette décision : les deux premiers sont des lectures d'AFFICHAGE (l'état d'un lien déjà envoyé, l'auteur d'un événement de journal), les deux derniers refusent déjà sur toute ligne quelle que soit `actif` ou répondent à une question différente (l'existence d'un rattachement, pour une compétence). Voir la passation pour le détail, fichier par fichier. Elle ne touche à aucune politique RLS : `utilisateur_societe` portait déjà sa colonne `actif`, lue différemment, jamais une colonne neuve.
+
+### CONDITION DE RÉOUVERTURE, vérifiable
+
+> Le jour où un NEUVIÈME geste de lien d'accès (bureau, technicien, ou un futur troisième type de compte interne) s'ajoute, cette décision s'applique : il passe par `habilitationDansLaSocieteActive` et refuse `acces_retire` dans le même ordre que les huit gestes ci-dessus, plutôt que d'inventer une quatrième lecture. Le jour où les points 2-5 de la recherche de 9LB9 sont rouverts (un rapport ou un export qui compterait par erreur un accès retiré comme actif), cette décision ne répond pas d'avance : elle n'a mesuré que les huit gestes de lien et l'« Accès à ouvrir ».
+
+Portée : `lib/auth/lien-d-acces.ts` (`MotifRefusAccesPartage`, `habilitationDansLaSocieteActive`, `HabilitationSociete`), `lib/auth/acces-bureau.ts` (`compteDeBureauMembre`, `roleDuCompteDeBureauMembre`, les quatre gestes bureau), `lib/auth/acces-technicien.ts` (`MotifRefusAcces`, `technicienMembreEtActif`), `app/api/equipe/envoyer-acces/tous/route.ts`, `app/(back-office)/parametres/equipe/page.tsx`, `app/(back-office)/parametres/equipe/presentation.ts`, `lib/i18n/fr.ts`, `tests/isolation/acces-bureau.test.ts`, `tests/isolation/acces-technicien.test.ts`, `tests/unit/equipe/envoyer-acces-tous.test.ts`.
