@@ -432,48 +432,38 @@ export async function etatsAccesDesTechniciens(
   const societeId = exigerSocieteActive(contexteAdmin);
   const designe = avecDesignationAuth(client);
 
-  const membres = await avecSociete(client, societeId, (tx) =>
-    tx.technicien.findMany({
-      where: {
-        societe_id: societeId,
-        utilisateur_id: { in: [...utilisateurIds] },
-      },
-      select: { utilisateur_id: true },
-    }),
-  );
+  // `membres` et `administrateurs` ne dépendent l'une de l'autre : les
+  // attendre l'une après l'autre ajoutait une attente de front (mesurée,
+  // 9LB7Q-EPREUVE-M4-INSTABLE) sans aucune raison — `idsValides` ne lit que
+  // `membres`, `evenements` ne lit que `administrateurs`.
+  const [membres, administrateurs] = await Promise.all([
+    avecSociete(client, societeId, (tx) =>
+      tx.technicien.findMany({
+        where: {
+          societe_id: societeId,
+          utilisateur_id: { in: [...utilisateurIds] },
+        },
+        select: { utilisateur_id: true },
+      }),
+    ),
+    avecSociete(client, societeId, (tx) =>
+      tx.utilisateurSociete.findMany({
+        where: {
+          societe_id: societeId,
+          role: {
+            in: ROLES.filter((r) =>
+              peutPleinement(r, "administrer_utilisateurs"),
+            ),
+          },
+        },
+        select: { utilisateur_id: true },
+      }),
+    ),
+  ]);
   const idsValides = new Set(membres.map((m) => m.utilisateur_id));
   if (idsValides.size === 0) {
     return new Map();
   }
-
-  const administrateurs = await avecSociete(client, societeId, (tx) =>
-    tx.utilisateurSociete.findMany({
-      where: {
-        societe_id: societeId,
-        role: {
-          in: ROLES.filter((r) =>
-            peutPleinement(r, "administrer_utilisateurs"),
-          ),
-        },
-      },
-      select: { utilisateur_id: true },
-    }),
-  );
-  const evenements = (
-    await Promise.all(
-      administrateurs.map((administrateur) =>
-        designe.journalAcces.findMany({
-          where: {
-            utilisateur_id: administrateur.utilisateur_id,
-            evenement: {
-              in: ["ouverture_identite", "reemission_premier_acces"],
-            },
-          },
-          select: { detail: true, horodatage: true },
-        }),
-      ),
-    )
-  ).flat();
 
   // `maintenant` exige un fuseau (gardien L0-08, point 2) même si cette
   // comparaison est une DURÉE, pas une lecture calendaire — le fuseau choisi
@@ -503,17 +493,38 @@ export async function etatsAccesDesTechniciens(
   // restent nécessaires, mais PAR TRANCHES DE `TAILLE_TRANCHE_LECTURE_COMPTE`
   // plutôt que l'une après l'autre OU toutes de front sans plafond — voir
   // `parTranchesDeCinq` (`lib/auth/acces-bureau.ts`).
-  const comptes = await parTranchesDeCinq(
-    utilisateurIds.filter((utilisateurId) => idsValides.has(utilisateurId)),
-    async (utilisateurId) => ({
-      utilisateurId,
-      compte: await designe.compte.findFirst({
-        where: { utilisateur_id: utilisateurId },
-        select: { mot_de_passe: true, cree_le: true },
-        orderBy: [{ cree_le: "asc" }, { id: "asc" }],
+  //
+  // `evenements` (le journal de CHAQUE administrateur) et `comptes` (les
+  // tranches ci-dessous) ne dépendent ni l'un ni l'autre : les attendre en
+  // séquence ajoutait là aussi une attente de front sans raison (même mesure,
+  // 9LB7Q-EPREUVE-M4-INSTABLE) — le premier ne lit que `administrateurs`, le
+  // second que `idsValides`.
+  const [evenements, comptes] = await Promise.all([
+    Promise.all(
+      administrateurs.map((administrateur) =>
+        designe.journalAcces.findMany({
+          where: {
+            utilisateur_id: administrateur.utilisateur_id,
+            evenement: {
+              in: ["ouverture_identite", "reemission_premier_acces"],
+            },
+          },
+          select: { detail: true, horodatage: true },
+        }),
+      ),
+    ).then((parAdministrateur) => parAdministrateur.flat()),
+    parTranchesDeCinq(
+      utilisateurIds.filter((utilisateurId) => idsValides.has(utilisateurId)),
+      async (utilisateurId) => ({
+        utilisateurId,
+        compte: await designe.compte.findFirst({
+          where: { utilisateur_id: utilisateurId },
+          select: { mot_de_passe: true, cree_le: true },
+          orderBy: [{ cree_le: "asc" }, { id: "asc" }],
+        }),
       }),
-    }),
-  );
+    ),
+  ]);
 
   const resultat = new Map<string, EtatAcces>();
   for (const { utilisateurId, compte } of comptes) {
