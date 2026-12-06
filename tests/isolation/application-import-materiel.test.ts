@@ -614,6 +614,7 @@ type LigneMachineEtendue = LigneMachine & {
   annee_fabrication: number | null;
   facture_origine: string | null;
   localisation: string | null;
+  criticite: string;
 };
 
 async function lireMachineEtendue(
@@ -623,7 +624,7 @@ async function lireMachineEtendue(
     `SELECT "id", "numero_serie", "reference_interne", "complet",
             "source_creation"::text AS "source_creation", "qr_token", "numero",
             "site_id", "client_id", "modele_id", "annee_fabrication",
-            "facture_origine", "localisation"
+            "facture_origine", "localisation", "criticite"::text AS "criticite"
        FROM "machine"
       WHERE "societe_id" = '${SOCIETE_A}' AND "numero_serie" = '${serie}'`,
   );
@@ -705,5 +706,191 @@ describe("9L40 — une modification venue du gabarit ne touche jamais une colonn
     expect(motifs).toEqual(["site_introuvable"]);
     expect(creations).toBe(0);
     expect(modifications).toBe(0);
+  });
+});
+
+/* ════════════════════════════════════════════════════════════════════════
+ * 9LBN (06/12/2026) — DÉCISION D'ALEXIS : une cellule vide sur référence
+ * interne, localisation ou criticité ne remet PLUS une machine existante à
+ * vide / au défaut, à la MODIFICATION. Mesuré sur les trois colonnes que le
+ * gabarit « équipements » EXPOSE — à la différence de 9L40, ci-dessus, dont
+ * les cinq colonnes ne sont JAMAIS portées par aucune cellule.
+ * ════════════════════════════════════════════════════════════════════════ */
+
+describe("9LBN — une cellule vide, sur ces trois colonnes, ne remet jamais une machine existante à vide", () => {
+  it("MODIFICATION, cellule vide : la valeur déjà en fiche survit, et une cellule remplie continue de s'écrire", async () => {
+    // 1. Création par import, les trois colonnes REMPLIES.
+    const { lotId: lotCreation, creations } = await deposer("equipements", [
+      [
+        "C-001",
+        "Site A1-1",
+        "Ravaglioli",
+        "KPX-337",
+        "R6M-GARDE-VALEUR",
+        "R6M-GARDE-REF",
+        "Quai Z",
+        "bloquante",
+      ],
+    ]);
+    expect(creations).toBe(1);
+    expect(
+      (await appliquerLeLotDeEquipements(SESSION, lotCreation, clientApp()))
+        .applique,
+    ).toBe(true);
+    const cree = await lireMachineEtendue("R6M-GARDE-VALEUR");
+    expect(cree?.reference_interne).toBe("R6M-GARDE-REF");
+    expect(cree?.localisation).toBe("Quai Z");
+    expect(cree?.criticite).toBe("bloquante");
+
+    // 2. Un fichier qui change la LOCALISATION (le témoin d'une vraie
+    // modification) et laisse les cellules de RÉFÉRENCE INTERNE et de
+    // CRITICITÉ VIDES — la règle du ticket, tenue sur une vraie écriture.
+    const { lotId: lotModification, modifications } = await deposer(
+      "equipements",
+      [
+        [
+          "C-001",
+          "Site A1-1",
+          "Ravaglioli",
+          "KPX-337",
+          "R6M-GARDE-VALEUR",
+          "",
+          "Quai W",
+          "",
+        ],
+      ],
+    );
+    expect(modifications).toBe(1);
+    const resultat = await appliquerLeLotDeEquipements(
+      SESSION,
+      lotModification,
+      clientApp(),
+    );
+    expect(resultat.applique).toBe(true);
+    if (!resultat.applique) return;
+    expect(resultat.modifications).toBe(1);
+
+    const modifie = await lireMachineEtendue("R6M-GARDE-VALEUR");
+    expect(modifie?.localisation).toBe("Quai W");
+    // Ni `null` (le défaut de `texteFacultatif`), ni `normale` (le défaut de
+    // l'énumération) : la valeur déjà en fiche, AVANT cette écriture.
+    expect(modifie?.reference_interne).toBe("R6M-GARDE-REF");
+    expect(modifie?.criticite).toBe("bloquante");
+
+    // 3. LE MÊME FICHIER REDÉPOSÉ, à l'identique : rien n'a changé, y compris
+    // sur les deux colonnes gardées — ce n'est donc PAS une modification
+    // (point 1, 16/09/2026, la même règle que 9L40 ci-dessus).
+    const { lotId: lotRedepose, modifications: modificationsRedepose } =
+      await deposer("equipements", [
+        [
+          "C-001",
+          "Site A1-1",
+          "Ravaglioli",
+          "KPX-337",
+          "R6M-GARDE-VALEUR",
+          "",
+          "Quai W",
+          "",
+        ],
+      ]);
+    expect(modificationsRedepose).toBe(1);
+    const resultatRedepose = await appliquerLeLotDeEquipements(
+      SESSION,
+      lotRedepose,
+      clientApp(),
+    );
+    expect(resultatRedepose.applique).toBe(true);
+    if (!resultatRedepose.applique) return;
+    expect(resultatRedepose.modifications).toBe(0);
+    expect(resultatRedepose.inchangees).toBe(1);
+
+    // 4. L'ANNULATION du lot de l'étape 2 rend TOUJOURS la valeur d'AVANT,
+    // prouvé ici sur une ligne où DEUX cellules étaient vides : sans la garde
+    // de l'annulation (`CHAMPS_EQUIPEMENTS_MODIFIES` filtré des champs vides,
+    // `lib/imports/annulation.ts`), la reconstitution depuis la cellule vide
+    // de l'étape 2 (référence `null`, criticité `normale`) ne porterait PLUS
+    // ce que la fiche porte réellement (« R6M-GARDE-REF », « bloquante », les
+    // valeurs gardées) — et l'annulation serait refusée `modifiee_depuis`,
+    // sur la foi d'une colonne que cet import n'a jamais écrite.
+    const annulation = await annulerLeLotDeEquipements(
+      SESSION,
+      lotModification,
+      clientApp(),
+    );
+    expect(annulation.annule).toBe(true);
+    if (!annulation.annule) return;
+    expect(annulation.lignes[0]?.defaite).toBe(true);
+    expect(annulation.lignes[0]?.motif).toBeUndefined();
+    const apresAnnulation = await lireMachineEtendue("R6M-GARDE-VALEUR");
+    // Les trois colonnes redeviennent ce qu'elles étaient AVANT l'étape 2.
+    expect(apresAnnulation?.localisation).toBe("Quai Z");
+    expect(apresAnnulation?.reference_interne).toBe("R6M-GARDE-REF");
+    expect(apresAnnulation?.criticite).toBe("bloquante");
+  });
+
+  it("MODIFICATION, cellule REMPLIE : continue de s'écrire, la garde ne vaut que pour une cellule VIDE", async () => {
+    const { lotId: lotCreation, creations } = await deposer("equipements", [
+      [
+        "C-001",
+        "Site A1-1",
+        "Ravaglioli",
+        "KPX-337",
+        "R6M-GARDE-REMPLISSAGE",
+        "R6M-GARDE-REMPLISSAGE-REF",
+        "Quai Z",
+        "normale",
+      ],
+    ]);
+    expect(creations).toBe(1);
+    expect(
+      (await appliquerLeLotDeEquipements(SESSION, lotCreation, clientApp()))
+        .applique,
+    ).toBe(true);
+
+    // Les trois colonnes gardées sont RE-REMPLIES, avec des valeurs NEUVES.
+    const { lotId: lotModification, modifications } = await deposer(
+      "equipements",
+      [
+        [
+          "C-001",
+          "Site A1-1",
+          "Ravaglioli",
+          "KPX-337",
+          "R6M-GARDE-REMPLISSAGE",
+          "R6M-GARDE-REMPLISSAGE-REF-2",
+          "Quai W",
+          "importante",
+        ],
+      ],
+    );
+    expect(modifications).toBe(1);
+    const resultat = await appliquerLeLotDeEquipements(
+      SESSION,
+      lotModification,
+      clientApp(),
+    );
+    expect(resultat.applique).toBe(true);
+    if (!resultat.applique) return;
+    expect(resultat.modifications).toBe(1);
+
+    const apres = await lireMachineEtendue("R6M-GARDE-REMPLISSAGE");
+    expect(apres?.reference_interne).toBe("R6M-GARDE-REMPLISSAGE-REF-2");
+    expect(apres?.localisation).toBe("Quai W");
+    expect(apres?.criticite).toBe("importante");
+  });
+
+  it("CRÉATION, criticité vide : le défaut du schéma s'applique, inchangé (seule la MODIFICATION est gardée)", async () => {
+    const { lotId, creations } = await deposer("equipements", [
+      equipement("R6M-CREATION-CRITICITE-VIDE"),
+    ]);
+    expect(creations).toBe(1);
+    expect(
+      (await appliquerLeLotDeEquipements(SESSION, lotId, clientApp()))
+        .applique,
+    ).toBe(true);
+    const machine = await lireMachineEtendue("R6M-CREATION-CRITICITE-VIDE");
+    expect(machine?.criticite).toBe("normale");
+    expect(machine?.reference_interne).toBeNull();
+    expect(machine?.localisation).toBeNull();
   });
 });

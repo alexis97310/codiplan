@@ -26,6 +26,7 @@ import {
   CHAMPS_MODELES,
   CHAMPS_PRESTATIONS,
   COLONNES_VGP_OBSERVATIONS,
+  champsEquipementVidesEnModification,
   preparerUnEquipement,
   preparerUneFamille,
   preparerUneReprise,
@@ -1080,10 +1081,20 @@ export async function annulerLeLotDeEquipements(
       const ecrit = schemaMachine.parse(
         reconstitue.saisie,
       ) as unknown as Record<string, unknown>;
+      // **À LA MODIFICATION, UNE CELLULE VIDE SUR LES TROIS GARDÉES (9LBN,
+      // 06/12/2026) N'EST PAS UNE COLONNE QUE CET IMPORT A ÉCRITE** — même
+      // raison que les trois parents, juste au-dessus : les comparer
+      // rejetterait l'annulation sur la foi d'une colonne que l'import a
+      // laissée à la fiche, jamais touchée par CETTE écriture.
       const compares =
         ligne.action === "creation"
           ? CHAMPS_ECRITS_EQUIPEMENTS
-          : CHAMPS_EQUIPEMENTS_MODIFIES;
+          : CHAMPS_EQUIPEMENTS_MODIFIES.filter(
+              (champ) =>
+                !champsEquipementVidesEnModification(ligne.valeurs).includes(
+                  champ,
+                ),
+            );
       if (!porteEncore(fiche, ecrit, compares)) {
         return { rang: ligne.rang, defaite: false, motif: "modifiee_depuis" };
       }

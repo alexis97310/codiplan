@@ -48,6 +48,7 @@ import { conserverLesChampsAbsents, porteEncore } from "./comparaison";
 import { DELAIS_APPLICATION } from "./delais";
 import {
   CHAMPS_CLIENTS,
+  champsEquipementVidesEnModification,
   preparerUnEquipement,
   preparerUnModele,
   preparerUnePrestation,
@@ -189,6 +190,17 @@ type ModificationPreparee<Ecrit> =
       readonly cible: string;
       readonly ecrit: Ecrit;
       readonly comparaison: Readonly<Record<string, unknown>>;
+      /**
+       * LES CHAMPS À CONSERVER DE CETTE LIGNE PRÉCISE, EN PLUS DE
+       * `config.champsConservesSiAbsents` (9LBN, 06/12/2026).
+       *
+       * `champsConservesSiAbsents` est une liste FIXE, pour un gabarit qui ne
+       * porte jamais la colonne. Ici, la colonne EXISTE dans le gabarit, mais
+       * la cellule est vide seulement sur CETTE ligne — la garde se calcule
+       * donc par ligne, pas pour tout le type. `undefined` quand personne ne
+       * s'en sert.
+       */
+      readonly champsConservesSiVides?: readonly string[];
     };
 
 /**
@@ -385,6 +397,7 @@ async function appliquerLesLignes<
           readonly cible: string;
           readonly ecrit: Ecrit;
           readonly comparaison: Readonly<Record<string, unknown>>;
+          readonly champsConservesSiVides?: readonly string[];
         }[] = [];
 
         for (const ligne of lignes) {
@@ -405,6 +418,7 @@ async function appliquerLesLignes<
                 cible: prepare.cible,
                 ecrit: prepare.ecrit,
                 comparaison: prepare.comparaison,
+                champsConservesSiVides: prepare.champsConservesSiVides,
               });
             }
           }
@@ -447,15 +461,21 @@ async function appliquerLesLignes<
           // Voir `champsConservesSiAbsents` ci-dessus : AVANT toute
           // comparaison, les colonnes qu'aucune cellule ne peut porter
           // reprennent la valeur déjà en fiche — jamais le défaut du schéma.
+          // `champsConservesSiVides` (9LBN) s'y ajoute : la garde, LÀ, varie
+          // d'une ligne à l'autre de ce même gabarit.
+          const champsConserves = [
+            ...(config.champsConservesSiAbsents ?? []),
+            ...(m.champsConservesSiVides ?? []),
+          ];
           const ecrit = conserverLesChampsAbsents(
             m.ecrit,
             avant,
-            config.champsConservesSiAbsents,
+            champsConserves,
           );
           const comparaison = conserverLesChampsAbsents(
             m.comparaison,
             avant,
-            config.champsConservesSiAbsents,
+            champsConserves,
           );
 
           // **UNE MODIFICATION QUI NE MODIFIE RIEN N'EST PAS UNE MODIFICATION**
@@ -1265,7 +1285,19 @@ export async function appliquerLeLotDeEquipements(
         );
         if (!prepare.prete) return { prete: false };
         const saisie = schemaMachine.parse(prepare.saisie);
-        return { prete: true, cible, ecrit: saisie, comparaison: saisie };
+        return {
+          prete: true,
+          cible,
+          ecrit: saisie,
+          comparaison: saisie,
+          // Décision d'Alexis du 06/12/2026 (9LBN) : une cellule vide sur
+          // référence interne, localisation ou criticité ne remet plus une
+          // fiche existante à vide / au défaut — voir
+          // `champsEquipementVidesEnModification`.
+          champsConservesSiVides: champsEquipementVidesEnModification(
+            ligne.valeurs,
+          ),
+        };
       },
       creerEnLot: (tx, societeId, lignes) =>
         creerMachinesEnLot(

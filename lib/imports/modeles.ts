@@ -1233,6 +1233,43 @@ function criticiteDeclaree(brut: string | undefined): string | undefined {
 }
 
 /**
+ * LES TROIS COLONNES OÙ UNE CELLULE VIDE NE REMET PLUS À VIDE UNE MACHINE
+ * EXISTANTE (9LBN, décision d'Alexis du 06/12/2026, arbitrage à poser).
+ *
+ * **À la différence des cinq colonnes de `CHAMPS_EQUIPEMENTS_JAMAIS_ECRASES`
+ * (9L40, `lib/imports/application.ts`), ce gabarit PORTE ces trois colonnes** :
+ * une cellule vide n'y est donc pas TOUJOURS vide, elle l'est parfois, LIGNE
+ * PAR LIGNE. La garde ne peut donc pas être une liste de colonnes fixée pour
+ * tout le gabarit — elle se calcule par ligne, ici, et seulement pour une
+ * MODIFICATION : à la création, une cellule vide prend le défaut du schéma
+ * comme avant, et c'est voulu (il n'y a rien à conserver).
+ */
+const COLONNES_EQUIPEMENTS_GARDEES_SI_VIDES: Readonly<Record<string, string>> =
+  {
+    reference_interne: COLONNES_EQUIPEMENTS.referenceInterne,
+    localisation: COLONNES_EQUIPEMENTS.localisation,
+    criticite: COLONNES_EQUIPEMENTS.criticite,
+  };
+
+/**
+ * LES CHAMPS, PARMI LES TROIS CI-DESSUS, DONT LA CELLULE EST VIDE SUR CETTE
+ * LIGNE — ceux-là, une MODIFICATION les laisse à la valeur déjà en fiche.
+ *
+ * Appelée par `appliquerLeLotDeEquipements` (pour conserver) ET par
+ * `annulerLeLotDeEquipements` (pour ne pas les comparer : l'import ne les a
+ * pas écrits, les comparer rejetterait l'annulation sur la foi d'une colonne
+ * qu'il n'a jamais touchée) — même raison que les trois parents à la
+ * MODIFICATION, § ci-dessous dans `annulation.ts`.
+ */
+export function champsEquipementVidesEnModification(
+  valeurs: Readonly<Record<string, string | undefined>>,
+): readonly string[] {
+  return Object.entries(COLONNES_EQUIPEMENTS_GARDEES_SI_VIDES)
+    .filter(([, colonne]) => (valeurs[colonne]?.trim() ?? "") === "")
+    .map(([champ]) => champ);
+}
+
+/**
  * LES CHAMPS DE `champsMachine` QUE LE GABARIT N'EXPOSE PAS — avec leur motif.
  *
  * *Un champ écarté sans motif est un champ oublié, et rien ne les distingue.*
