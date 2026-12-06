@@ -72,9 +72,7 @@ async function controlerEtEnregistrer(
   return lotId;
 }
 
-async function ficheParCode(
-  code: string,
-): Promise<{ id: string } | undefined> {
+async function ficheParCode(code: string): Promise<{ id: string } | undefined> {
   const [fiche] = await clientOwner().$queryRawUnsafe<Array<{ id: string }>>(
     `SELECT "id" FROM "client"
       WHERE "societe_id" = '${SOCIETE_A}' AND "code_externe" = '${code}'`,
@@ -115,11 +113,12 @@ describe("9LBJ — le compte de requêtes reste loin du ratio mesuré avant (9LB
       datasources: { db: { url: urlApp() } },
       log: [{ emit: "event", level: "query" }],
     } as unknown as Prisma.PrismaClientOptions);
-    (
-      mesure as unknown as { $on: (e: string, cb: () => void) => void }
-    ).$on("query", () => {
-      compteur += 1;
-    });
+    (mesure as unknown as { $on: (e: string, cb: () => void) => void }).$on(
+      "query",
+      () => {
+        compteur += 1;
+      },
+    );
 
     try {
       const resultat = await annulerLeLotDeClients(SESSION, lotId, mesure);
@@ -175,17 +174,26 @@ describe("9LBJ — la décision, ligne à ligne, est celle qu'un contrôle UN PA
      * que l'ancien `estReferencee` comptait, une PAR FICHE. Si le fichier
      * changé rend un autre verdict que ce comptage direct, le motif est faux.
      */
-    async function referenceeUnParUn(clientId: string | undefined): Promise<boolean> {
+    async function referenceeUnParUn(
+      clientId: string | undefined,
+    ): Promise<boolean> {
       if (clientId === undefined) return false;
       const comptes = await Promise.all(
-        ["site", "machine", "intervention", "contact", "utilisateur_client"].map(
-          (table) =>
-            clientOwner().$queryRawUnsafe<Array<{ n: bigint }>>(
-              `SELECT COUNT(*)::bigint AS n FROM "${table}" WHERE "client_id" = '${clientId}'`,
-            ),
+        [
+          "site",
+          "machine",
+          "intervention",
+          "contact",
+          "utilisateur_client",
+        ].map((table) =>
+          clientOwner().$queryRawUnsafe<Array<{ n: bigint }>>(
+            `SELECT COUNT(*)::bigint AS n FROM "${table}" WHERE "client_id" = '${clientId}'`,
+          ),
         ),
       );
-      return comptes.some(([ligne]) => ligne !== undefined && Number(ligne.n) > 0);
+      return comptes.some(
+        ([ligne]) => ligne !== undefined && Number(ligne.n) > 0,
+      );
     }
 
     expect(await referenceeUnParUn(idIntact)).toBe(false);

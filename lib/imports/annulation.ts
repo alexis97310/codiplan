@@ -724,7 +724,12 @@ export async function annulerLeLotDePrestations(
     preparerGroupe: async (tx, lignes) => {
       const fichesBrutes = await tx.prestation.findMany({
         where: { id: { in: lignes.map((l) => l.entiteId) } },
-        select: { id: true, code: true, libelle: true, duree_standard_min: true },
+        select: {
+          id: true,
+          code: true,
+          libelle: true,
+          duree_standard_min: true,
+        },
       });
       return { fiches: new Map(fichesBrutes.map((f) => [f.id, f])) };
     },
@@ -955,7 +960,11 @@ async function equipementsReferences(
         select: { machine_id: true },
         distinct: ["machine_id"],
       })
-      .then((lignes) => lignes.map((l) => l.machine_id).filter((id): id is string => id !== null)),
+      .then((lignes) =>
+        lignes
+          .map((l) => l.machine_id)
+          .filter((id): id is string => id !== null),
+      ),
     tx.vgpVerification
       .findMany({
         where: { machine_id: { in: [...idsACreer] } },
@@ -1068,10 +1077,9 @@ export async function annulerLeLotDeEquipements(
       // **`complet` est relu du SCHÉMA, jamais recalculé ici** : c'est lui qui le
       // déduit du numéro de série (§6), et une seconde déduction écrite ici
       // divergerait le jour où la règle changerait.
-      const ecrit = schemaMachine.parse(reconstitue.saisie) as unknown as Record<
-        string,
-        unknown
-      >;
+      const ecrit = schemaMachine.parse(
+        reconstitue.saisie,
+      ) as unknown as Record<string, unknown>;
       const compares =
         ligne.action === "creation"
           ? CHAMPS_ECRITS_EQUIPEMENTS
