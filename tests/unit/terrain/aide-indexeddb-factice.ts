@@ -109,6 +109,13 @@ class ObjectStoreFactice {
       this.magasin.table.delete(cle);
     });
   }
+
+  // `lib/terrain/copie-locale.ts:effacerCopie` — vide le magasin entier.
+  clear(): RequeteFactice {
+    return this.transaction.lancer(() => {
+      this.magasin.table.clear();
+    });
+  }
 }
 
 class BaseFactice {
@@ -125,11 +132,17 @@ class BaseFactice {
     this.magasins.set(nom, new MagasinFactice(options?.keyPath));
   }
 
-  transaction(): {
+  // RENVOIE LA TRANSACTION ELLE-MÊME, augmentée d'`objectStore` — comme la
+  // vraie API, où `oncomplete`/`onerror` vivent SUR `IDBTransaction` et non
+  // sur un objet à part. `lib/terrain/copie-locale.ts` les pose directement
+  // sur ce que rend `base.transaction(...)` (patron standard) ; `objectStore.
+  // transaction.oncomplete` (patron de `ecrireEntreeBrute` ci-dessous, et de
+  // `file-saisies.ts`) continue de fonctionner, puisque c'est le MÊME objet.
+  transaction(): TransactionFactice & {
     objectStore(nom: string): ObjectStoreFactice;
   } {
     const transaction = new TransactionFactice(this.abandonnerTransactions);
-    return {
+    return Object.assign(transaction, {
       objectStore: (nom: string) => {
         const magasin = this.magasins.get(nom);
         if (magasin === undefined) {
@@ -137,7 +150,7 @@ class BaseFactice {
         }
         return new ObjectStoreFactice(magasin, transaction);
       },
-    };
+    });
   }
 
   close(): void {
