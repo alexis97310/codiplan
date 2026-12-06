@@ -10008,3 +10008,41 @@ Ni `codiplan_reporting` ni une nouvelle forme de politique RLS ne sont nécessai
 Portée : `lib/suite-a-donner/depot.ts`, `lib/notifications/depot.ts`,
 `app/(back-office)/interventions/suites-a-donner/page.tsx` — aucun n'est modifié par CE ticket ; portée documentaire
 seulement, pour le futur lot qui implémentera le plan.
+
+## D298 — LE DICTIONNAIRE FRANÇAIS SERA SCINDÉ PAR PARTIE DE L'APPLICATION, PAS PAR ÉCRAN (décision d'Alexis 6-1, 06/12/2026 ; 9LBP-ETUDE-DECOUPAGE-DICTIONNAIRE)
+
+### CE QUI CHANGE
+
+`lib/i18n/fr.ts` — tête de fichier, D26 — dit « le dictionnaire est **plat** », et trois lots (9L77, 9L98, 9LA5)
+ont buté sur cette phrase pour s'arrêter avant de scinder le fichier en plusieurs, chacun signalant le même constat
+sans le trancher : le dictionnaire (3708 clés, 532 814 octets de source, 257 224 octets non compressés dans le
+paquet du navigateur) est chargé ENTIER par tout composant client qui appelle `t()` une seule fois — y compris
+le terrain, où AUCUNE route n'a pu être allégée par les trois lots (ils n'avaient pu corriger que des fuites
+isolées côté bureau et portail). **Cette phrase est rouverte, dans un sens précis** : le dictionnaire reste plat
+— une clé, une chaîne, jamais d'imbrication, dans CHAQUE fichier — mais cesse de vivre dans un seul fichier.
+Il se scinde en cinq dictionnaires de domaine (`partage`, `terrain`, `back-office`, `portail`, `sans-session`) et
+un sixième, `e2e`, pour les 295 clés de fixtures qui ne sont jamais appelées en production — plus un agrégateur,
+`lib/i18n/fr.ts`, qui fusionne les cinq premiers et reste la seule chose qu'importent les gardiens et le code
+serveur qui a besoin de voir n'importe quelle clé.
+
+### CE QUI N'A PAS CHANGÉ ICI
+
+**Aucun code, aucune migration dans ce ticket** : 9LBP est une étude. Le plan complet — la mesure avant (taille du
+dictionnaire par espace, nombre de clés réellement utilisées par chaque écran, 7 % seulement pour le terrain), le
+découpage proposé et sa règle d'attribution clé par clé, ce qui arrive aux gardiens existants (aucun n'a besoin
+d'être modifié dans son assertion ; un seul gardien neuf, anti-collision entre fichiers de domaine, reste à
+écrire), et le découpage en lots (un pilote sur le terrain seul, puis portail, sans-session, bureau) — est écrit
+dans `docs/propositions/9LBP-ETUDE-DECOUPAGE-DICTIONNAIRE/plan.md`.
+
+### CONDITION DE RÉOUVERTURE, vérifiable
+
+> Tant qu'aucun lot n'a scindé le premier domaine, `lib/i18n/fr.ts` reste l'unique fichier plat qu'il est
+> aujourd'hui — cette décision ne le change pas d'elle-même, le lot pilote (terrain, §4.1 du plan) le fait. Si ce
+> lot découvre qu'une famille dynamique de clés (`PREFIXES_DYNAMIQUES`) est appelée depuis plus de deux espaces à
+> la fois dans une proportion qui rend le panier « partagé » aussi lourd que l'actuel fichier unique, cette
+> décision ne répond pas d'avance de ce cas : le plan n'a mesuré, par recherche littérale, que 252 clés propres
+> au terrain sur 3413 — une estimation, pas une mesure après découpage réel.
+
+Portée : `lib/i18n/fr.ts`, `lib/i18n/index.ts`, `lib/i18n/obligatoire.ts`, et tout fichier qui importe `t`/
+`estCleTraduction` (254 aujourd'hui) — aucun n'est modifié par CE ticket ; portée documentaire seulement, pour le
+lot pilote qui implémentera le plan.
