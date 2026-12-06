@@ -123,7 +123,9 @@ describe("la liste des types dit la vérité sur ce qu'on sait appliquer", () =>
   });
 
   it("les équipements portent l'aide « case vide » (9LBS, D296)", () => {
-    const equipements = TYPES_DIMPORT.find((type) => type.cle === "equipements");
+    const equipements = TYPES_DIMPORT.find(
+      (type) => type.cle === "equipements",
+    );
     expect(equipements?.detailCaseVide).toBe(
       "imports.type.equipements_detail_case_vide",
     );
