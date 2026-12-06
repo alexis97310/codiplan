@@ -100,7 +100,27 @@ export type ResultatAnnulation =
     };
 
 /**
- * QUELQUE CHOSE RETIENT-IL CETTE FICHE ?
+ * UNION DES IDENTIFIANTS QUE PLUSIEURS TABLES RÉFÈRENT, LUE PAR TABLE PLUTÔT
+ * QUE PAR FICHE (9LBJ, 06/12/2026 ; 9LBD §3.1).
+ *
+ * `estReferencee` et ses jumeaux faisaient CINQ `count`, PAR FICHE — mesuré
+ * par 9LBD : 707 requêtes pour annuler 100 créations de clients, l'essentiel
+ * de ce total. **Un `findMany … distinct` par table, sur TOUT LE LOT**,
+ * remplace ces comptages : même décision que `lireAvant` dans
+ * `lib/imports/application.ts`, qui lit déjà toutes les cibles d'une
+ * modification en un seul aller-retour plutôt qu'une par ligne. Rendre un
+ * ENSEMBLE plutôt qu'un compte suffit ici — la seule question qui reste,
+ * ligne par ligne, est « cet identifiant y est-il ? ».
+ */
+async function idsReferences(
+  lectures: readonly Promise<readonly string[]>[],
+): Promise<ReadonlySet<string>> {
+  const listes = await Promise.all(lectures);
+  return new Set(listes.flat());
+}
+
+/**
+ * QUELQUE CHOSE RETIENT-IL CES CLIENTS CRÉÉS PAR LE LOT ?
  *
  * **Les cinq tables sont celles que le SCHÉMA déclare**, et non une liste
  * d'intuition : `client` porte exactement cinq relations inverses. *Le jour où
@@ -108,21 +128,87 @@ export type ResultatAnnulation =
  * genre de liste que le §9 veut voir dériver du schéma. Elle ne le peut pas
  * ici : Prisma n'expose pas ses relations inverses à l'exécution. **La limite
  * est donc écrite, et le gardien de la migration ne la couvre pas.**
+ *
+ * `idsACreer` ne porte QUE les lignes de CRÉATION du lot — la seule action
+ * que I6 retient avant suppression — jamais toutes les lignes.
  */
-async function estReferencee(
+async function clientsReferences(
   tx: Prisma.TransactionClient,
-  clientId: string,
-): Promise<boolean> {
-  const [sites, machines, interventions, contacts, comptes] = await Promise.all(
-    [
-      tx.site.count({ where: { client_id: clientId } }),
-      tx.machine.count({ where: { client_id: clientId } }),
-      tx.intervention.count({ where: { client_id: clientId } }),
-      tx.contact.count({ where: { client_id: clientId } }),
-      tx.utilisateurClient.count({ where: { client_id: clientId } }),
-    ],
-  );
-  return sites + machines + interventions + contacts + comptes > 0;
+  idsACreer: readonly string[],
+): Promise<ReadonlySet<string>> {
+  if (idsACreer.length === 0) return new Set();
+  return idsReferences([
+    tx.site
+      .findMany({
+        where: { client_id: { in: [...idsACreer] } },
+        select: { client_id: true },
+        distinct: ["client_id"],
+      })
+      .then((lignes) => lignes.map((l) => l.client_id)),
+    tx.machine
+      .findMany({
+        where: { client_id: { in: [...idsACreer] } },
+        select: { client_id: true },
+        distinct: ["client_id"],
+      })
+      .then((lignes) => lignes.map((l) => l.client_id)),
+    tx.intervention
+      .findMany({
+        where: { client_id: { in: [...idsACreer] } },
+        select: { client_id: true },
+        distinct: ["client_id"],
+      })
+      .then((lignes) => lignes.map((l) => l.client_id)),
+    tx.contact
+      .findMany({
+        where: { client_id: { in: [...idsACreer] } },
+        select: { client_id: true },
+        distinct: ["client_id"],
+      })
+      .then((lignes) => lignes.map((l) => l.client_id)),
+    tx.utilisateurClient
+      .findMany({
+        where: { client_id: { in: [...idsACreer] } },
+        select: { client_id: true },
+        distinct: ["client_id"],
+      })
+      .then((lignes) => lignes.map((l) => l.client_id)),
+  ]);
+}
+
+/**
+ * LES FICHES CLIENTS DU LOT, ET CE QUI LES RETIENT — LUES D'UN SEUL COUP
+ * (9LBJ, 06/12/2026).
+ *
+ * Remplace le `client.findUnique` posé PAR LIGNE : un `findMany … id IN […]`
+ * sur TOUTES les cibles du lot, même patron que `config.lireAvant` dans
+ * `lib/imports/application.ts`.
+ */
+async function preparerGroupeClients(
+  tx: Prisma.TransactionClient,
+  lignes: readonly LigneADefaire[],
+): Promise<{
+  readonly fiches: ReadonlyMap<string, Record<string, unknown>>;
+  readonly referencees: ReadonlySet<string>;
+}> {
+  const fichesBrutes = await tx.client.findMany({
+    where: { id: { in: lignes.map((l) => l.entiteId) } },
+    select: {
+      id: true,
+      code_externe: true,
+      raison_sociale: true,
+      ridet: true,
+      categorie: true,
+      conditions_reglement: true,
+      commercial_referent: true,
+    },
+  });
+  const fiches = new Map(fichesBrutes.map((f) => [f.id, f]));
+  const idsACreer = lignes
+    .filter((l) => l.action === "creation")
+    .map((l) => l.entiteId);
+  const referencees = await clientsReferences(tx, idsACreer);
+  return { fiches, referencees };
 }
 
 /**
@@ -169,15 +255,30 @@ type LigneADefaire = {
  * que « partielle » veut dire. *Un lot qui resterait « appliqué » parce qu'une
  * ligne sur trois cents n'a pas pu être défaite obligerait à tout refaire pour
  * rien, et personne ne saurait ce qui a déjà été rendu.*
+ *
+ * **`preparerGroupe`, ajouté le 06/12/2026 (9LBJ) : une lecture AVANT la
+ * boucle, sur TOUT le lot** — les fiches à défaire et ce qui les retient,
+ * plutôt qu'un aller-retour par ligne dans `defaire`. *Elle ne porte, elle
+ * non plus, aucune décision* : c'est `defaire` qui lit le résultat et qui
+ * seul sait ce qu'il en fait. Le `delete` (ou la restauration) reste par
+ * ligne — la trace posée sur `import_lot_ligne` est une table AUDITÉE (I8),
+ * même raison que `appliquerLesLignes` pour sa propre trace.
  */
-async function annulerLesLignes(
+async function annulerLesLignes<Groupe>(
   contexte: ContexteSession,
   lotId: string,
   client: PrismaClient | undefined,
-  defaire: (
-    tx: Prisma.TransactionClient,
-    ligne: LigneADefaire,
-  ) => Promise<LigneAnnulee>,
+  config: {
+    readonly preparerGroupe: (
+      tx: Prisma.TransactionClient,
+      lignes: readonly LigneADefaire[],
+    ) => Promise<Groupe>;
+    readonly defaire: (
+      tx: Prisma.TransactionClient,
+      ligne: LigneADefaire,
+      groupe: Groupe,
+    ) => Promise<LigneAnnulee>;
+  },
 ): Promise<ResultatAnnulation> {
   return avecContexteApplicatif(
     contexte,
@@ -209,23 +310,29 @@ async function annulerLesLignes(
         return { annule: false as const, motif: "lot_non_applique" as const };
       }
 
-      const lignes: LigneAnnulee[] = [];
-
       // **DANS L'ORDRE INVERSE.** Un lot peut créer une fiche puis la modifier ;
       // défaire dans l'ordre d'écriture restaurerait un état intermédiaire avant
       // de supprimer, ce qui ne change rien ici mais cessera d'être vrai dès
       // qu'un lot touchera deux fois la même fiche.
-      for (const brute of [...lot.lignes].reverse()) {
-        if (brute.entite_id === null) continue;
-        lignes.push(
-          await defaire(tx, {
-            rang: brute.rang,
-            action: brute.action,
-            entiteId: brute.entite_id,
-            valeurs: brute.valeurs as Record<string, string | undefined>,
-            valeursAvant: brute.valeurs_avant,
-          }),
-        );
+      const lignesADefaire: LigneADefaire[] = [...lot.lignes]
+        .reverse()
+        .filter(
+          (brute): brute is typeof brute & { entite_id: string } =>
+            brute.entite_id !== null,
+        )
+        .map((brute) => ({
+          rang: brute.rang,
+          action: brute.action,
+          entiteId: brute.entite_id,
+          valeurs: brute.valeurs as Record<string, string | undefined>,
+          valeursAvant: brute.valeurs_avant,
+        }));
+
+      const groupe = await config.preparerGroupe(tx, lignesADefaire);
+
+      const lignes: LigneAnnulee[] = [];
+      for (const ligne of lignesADefaire) {
+        lignes.push(await config.defaire(tx, ligne, groupe));
       }
 
       const societe = await tx.societe.findFirstOrThrow({
@@ -251,50 +358,47 @@ export async function annulerLeLotDeClients(
   lotId: string,
   client?: PrismaClient,
 ): Promise<ResultatAnnulation> {
-  return annulerLesLignes(contexte, lotId, client, async (tx, ligne) => {
-    const fiche = await tx.client.findUnique({
-      where: { id: ligne.entiteId },
-      select: {
-        code_externe: true,
-        raison_sociale: true,
-        ridet: true,
-        categorie: true,
-        conditions_reglement: true,
-        commercial_referent: true,
-      },
-    });
-    // Effacée entre-temps. *Il n'y a rien à défaire, et le dire est plus utile
-    // que de le taire* — le rapport doit expliquer chaque ligne.
-    if (fiche === null) {
-      return { rang: ligne.rang, defaite: false, motif: "fiche_absente" };
-    }
-
-    const ecrit = saisieDepuisLaLigne(ligne.valeurs, CHAMPS_CLIENTS);
-    if (!porteEncore(fiche, ecrit, CHAMPS_ECRITS_CLIENTS)) {
-      return { rang: ligne.rang, defaite: false, motif: "modifiee_depuis" };
-    }
-
-    if (ligne.action === "creation") {
-      // **JAMAIS DE SUPPRESSION EN CASCADE** (I6) : ce qui référence la fiche
-      // la retient, et c'est la ligne qui est refusée — pas ses enfants qui
-      // sont emportés.
-      if (await estReferencee(tx, ligne.entiteId)) {
-        return { rang: ligne.rang, defaite: false, motif: "referencee_depuis" };
+  return annulerLesLignes(contexte, lotId, client, {
+    preparerGroupe: preparerGroupeClients,
+    defaire: async (tx, ligne, groupe) => {
+      const fiche = groupe.fiches.get(ligne.entiteId);
+      // Effacée entre-temps. *Il n'y a rien à défaire, et le dire est plus
+      // utile que de le taire* — le rapport doit expliquer chaque ligne.
+      if (fiche === undefined) {
+        return { rang: ligne.rang, defaite: false, motif: "fiche_absente" };
       }
-      await tx.client.delete({ where: { id: ligne.entiteId } });
-      return { rang: ligne.rang, defaite: true };
-    }
 
-    // MODIFICATION : on rend la fiche à ce qu'elle était. `valeurs_avant` porte
-    // les champs écrits, `null` compris — et `null` veut bien dire « efface »,
-    // ce que `schemaModificationClient` distingue de « ne touche pas »
-    // (`undefined`).
-    await modifierClientDans(
-      tx,
-      ligne.entiteId,
-      schemaModificationClient.parse(ligne.valeursAvant ?? {}),
-    );
-    return { rang: ligne.rang, defaite: true };
+      const ecrit = saisieDepuisLaLigne(ligne.valeurs, CHAMPS_CLIENTS);
+      if (!porteEncore(fiche, ecrit, CHAMPS_ECRITS_CLIENTS)) {
+        return { rang: ligne.rang, defaite: false, motif: "modifiee_depuis" };
+      }
+
+      if (ligne.action === "creation") {
+        // **JAMAIS DE SUPPRESSION EN CASCADE** (I6) : ce qui référence la
+        // fiche la retient, et c'est la ligne qui est refusée — pas ses
+        // enfants qui sont emportés.
+        if (groupe.referencees.has(ligne.entiteId)) {
+          return {
+            rang: ligne.rang,
+            defaite: false,
+            motif: "referencee_depuis",
+          };
+        }
+        await tx.client.delete({ where: { id: ligne.entiteId } });
+        return { rang: ligne.rang, defaite: true };
+      }
+
+      // MODIFICATION : on rend la fiche à ce qu'elle était. `valeurs_avant`
+      // porte les champs écrits, `null` compris — et `null` veut bien dire
+      // « efface », ce que `schemaModificationClient` distingue de « ne
+      // touche pas » (`undefined`).
+      await modifierClientDans(
+        tx,
+        ligne.entiteId,
+        schemaModificationClient.parse(ligne.valeursAvant ?? {}),
+      );
+      return { rang: ligne.rang, defaite: true };
+    },
   });
 }
 
@@ -313,19 +417,57 @@ export async function annulerLeLotDeClients(
  * l'annulation ENTIÈRE plutôt que de supprimer en cascade. *C'est le bon sens
  * de défaillance, et c'est ce qui rend la limite acceptable.*
  */
-async function siteEstReference(
+async function sitesReferences(
   tx: Prisma.TransactionClient,
-  siteId: string,
-): Promise<boolean> {
-  const comptes = await Promise.all([
-    tx.machine.count({ where: { site_id: siteId } }),
-    tx.intervention.count({ where: { site_id: siteId } }),
-    tx.demande.count({ where: { site_id: siteId } }),
-    tx.contact.count({ where: { site_id: siteId } }),
-    tx.utilisateurClientSite.count({ where: { site_id: siteId } }),
-    tx.siteHabilitationRequise.count({ where: { site_id: siteId } }),
+  idsACreer: readonly string[],
+): Promise<ReadonlySet<string>> {
+  if (idsACreer.length === 0) return new Set();
+  return idsReferences([
+    tx.machine
+      .findMany({
+        where: { site_id: { in: [...idsACreer] } },
+        select: { site_id: true },
+        distinct: ["site_id"],
+      })
+      .then((lignes) => lignes.map((l) => l.site_id)),
+    tx.intervention
+      .findMany({
+        where: { site_id: { in: [...idsACreer] } },
+        select: { site_id: true },
+        distinct: ["site_id"],
+      })
+      .then((lignes) => lignes.map((l) => l.site_id)),
+    tx.demande
+      .findMany({
+        where: { site_id: { in: [...idsACreer] } },
+        select: { site_id: true },
+        distinct: ["site_id"],
+      })
+      .then((lignes) => lignes.map((l) => l.site_id)),
+    tx.contact
+      .findMany({
+        where: { site_id: { in: [...idsACreer] } },
+        select: { site_id: true },
+        distinct: ["site_id"],
+      })
+      .then((lignes) =>
+        lignes.map((l) => l.site_id).filter((id): id is string => id !== null),
+      ),
+    tx.utilisateurClientSite
+      .findMany({
+        where: { site_id: { in: [...idsACreer] } },
+        select: { site_id: true },
+        distinct: ["site_id"],
+      })
+      .then((lignes) => lignes.map((l) => l.site_id)),
+    tx.siteHabilitationRequise
+      .findMany({
+        where: { site_id: { in: [...idsACreer] } },
+        select: { site_id: true },
+        distinct: ["site_id"],
+      })
+      .then((lignes) => lignes.map((l) => l.site_id)),
   ]);
-  return comptes.reduce((a, b) => a + b, 0) > 0;
 }
 
 /**
@@ -378,55 +520,73 @@ export async function annulerLeLotDeSites(
   const clients = await indexerLeParcClients(contexte, client);
   const agences = await indexerLesAgences(contexte, client);
 
-  return annulerLesLignes(contexte, lotId, client, async (tx, ligne) => {
-    const fiche = await tx.site.findUnique({
-      where: { id: ligne.entiteId },
-      select: {
-        client_id: true,
-        agence_id: true,
-        libelle: true,
-        commune: true,
-        zone_geo: true,
-        consignes_acces: true,
-      },
-    });
-    if (fiche === null) {
-      return { rang: ligne.rang, defaite: false, motif: "fiche_absente" };
-    }
-
-    // **Ce que l'import a écrit se RECONSTITUE par la fonction même qui l'a
-    // produit** — `preparerUnSite` —, jamais par une seconde lecture. Elle rend
-    // les quatre colonnes du fichier ET les deux parents résolus, ce qui est
-    // exactement l'ensemble que `CHAMPS_ECRITS_SITES` compare.
-    const reconstitue = preparerUnSite(clients, agences, ligne.valeurs);
-    if (!reconstitue.prete) {
-      // Le parc a bougé au point qu'on ne sait plus ce que l'import avait
-      // écrit. *Refuser est la seule lecture qui ne détruit rien* : défaire
-      // sans pouvoir comparer, c'est supprimer une fiche dont on ignore si
-      // quelqu'un l'a reprise depuis.
-      return { rang: ligne.rang, defaite: false, motif: "modifiee_depuis" };
-    }
-    const ecrit = reconstitue.saisie as Record<string, string>;
-    const compares =
-      ligne.action === "creation" ? CHAMPS_ECRITS_SITES : CHAMPS_SITES_MODIFIES;
-    if (!porteEncore(fiche, ecrit, compares)) {
-      return { rang: ligne.rang, defaite: false, motif: "modifiee_depuis" };
-    }
-
-    if (ligne.action === "creation") {
-      if (await siteEstReference(tx, ligne.entiteId)) {
-        return { rang: ligne.rang, defaite: false, motif: "referencee_depuis" };
+  return annulerLesLignes(contexte, lotId, client, {
+    preparerGroupe: async (tx, lignes) => {
+      const fichesBrutes = await tx.site.findMany({
+        where: { id: { in: lignes.map((l) => l.entiteId) } },
+        select: {
+          id: true,
+          client_id: true,
+          agence_id: true,
+          libelle: true,
+          commune: true,
+          zone_geo: true,
+          consignes_acces: true,
+        },
+      });
+      const fiches = new Map(fichesBrutes.map((f) => [f.id, f]));
+      const idsACreer = lignes
+        .filter((l) => l.action === "creation")
+        .map((l) => l.entiteId);
+      const referencees = await sitesReferences(tx, idsACreer);
+      return { fiches, referencees };
+    },
+    defaire: async (tx, ligne, groupe) => {
+      const fiche = groupe.fiches.get(ligne.entiteId);
+      if (fiche === undefined) {
+        return { rang: ligne.rang, defaite: false, motif: "fiche_absente" };
       }
-      await tx.site.delete({ where: { id: ligne.entiteId } });
-      return { rang: ligne.rang, defaite: true };
-    }
 
-    await modifierSiteDans(
-      tx,
-      ligne.entiteId,
-      schemaModificationSite.parse(ligne.valeursAvant ?? {}),
-    );
-    return { rang: ligne.rang, defaite: true };
+      // **Ce que l'import a écrit se RECONSTITUE par la fonction même qui l'a
+      // produit** — `preparerUnSite` —, jamais par une seconde lecture. Elle rend
+      // les quatre colonnes du fichier ET les deux parents résolus, ce qui est
+      // exactement l'ensemble que `CHAMPS_ECRITS_SITES` compare.
+      const reconstitue = preparerUnSite(clients, agences, ligne.valeurs);
+      if (!reconstitue.prete) {
+        // Le parc a bougé au point qu'on ne sait plus ce que l'import avait
+        // écrit. *Refuser est la seule lecture qui ne détruit rien* : défaire
+        // sans pouvoir comparer, c'est supprimer une fiche dont on ignore si
+        // quelqu'un l'a reprise depuis.
+        return { rang: ligne.rang, defaite: false, motif: "modifiee_depuis" };
+      }
+      const ecrit = reconstitue.saisie as Record<string, string>;
+      const compares =
+        ligne.action === "creation"
+          ? CHAMPS_ECRITS_SITES
+          : CHAMPS_SITES_MODIFIES;
+      if (!porteEncore(fiche, ecrit, compares)) {
+        return { rang: ligne.rang, defaite: false, motif: "modifiee_depuis" };
+      }
+
+      if (ligne.action === "creation") {
+        if (groupe.referencees.has(ligne.entiteId)) {
+          return {
+            rang: ligne.rang,
+            defaite: false,
+            motif: "referencee_depuis",
+          };
+        }
+        await tx.site.delete({ where: { id: ligne.entiteId } });
+        return { rang: ligne.rang, defaite: true };
+      }
+
+      await modifierSiteDans(
+        tx,
+        ligne.entiteId,
+        schemaModificationSite.parse(ligne.valeursAvant ?? {}),
+      );
+      return { rang: ligne.rang, defaite: true };
+    },
   });
 }
 
@@ -434,15 +594,31 @@ export async function annulerLeLotDeSites(
  * CE QUI RETIENT UN MODÈLE — `machine` et `document`, les deux que le schéma
  * déclare. Même limite qu'aux sites, et même sens de défaillance.
  */
-async function modeleEstReference(
+async function modelesReferences(
   tx: Prisma.TransactionClient,
-  modeleId: string,
-): Promise<boolean> {
-  const comptes = await Promise.all([
-    tx.machine.count({ where: { modele_id: modeleId } }),
-    tx.document.count({ where: { modele_id: modeleId } }),
+  idsACreer: readonly string[],
+): Promise<ReadonlySet<string>> {
+  if (idsACreer.length === 0) return new Set();
+  return idsReferences([
+    tx.machine
+      .findMany({
+        where: { modele_id: { in: [...idsACreer] } },
+        select: { modele_id: true },
+        distinct: ["modele_id"],
+      })
+      .then((lignes) => lignes.map((l) => l.modele_id)),
+    tx.document
+      .findMany({
+        where: { modele_id: { in: [...idsACreer] } },
+        select: { modele_id: true },
+        distinct: ["modele_id"],
+      })
+      .then((lignes) =>
+        lignes
+          .map((l) => l.modele_id)
+          .filter((id): id is string => id !== null),
+      ),
   ]);
-  return comptes.reduce((a, b) => a + b, 0) > 0;
 }
 
 const CHAMPS_ECRITS_MODELES = ["marque", "reference"] as const;
@@ -462,44 +638,60 @@ export async function annulerLeLotDeModeles(
   lotId: string,
   client?: PrismaClient,
 ): Promise<ResultatAnnulation> {
-  return annulerLesLignes(contexte, lotId, client, async (tx, ligne) => {
-    const fiche = await tx.modeleMateriel.findUnique({
-      where: { id: ligne.entiteId },
-      select: {
-        famille_id: true,
-        marque: true,
-        reference: true,
-        periodicite_jours: true,
-        periodicite_compteur: true,
-      },
-    });
-    if (fiche === null) {
-      return { rang: ligne.rang, defaite: false, motif: "fiche_absente" };
-    }
-
-    const ecrit = saisieDepuisLaLigne(ligne.valeurs, CHAMPS_MODELES);
-    if (!porteEncore(fiche, ecrit, CHAMPS_ECRITS_MODELES)) {
-      return { rang: ligne.rang, defaite: false, motif: "modifiee_depuis" };
-    }
-
-    if (ligne.action === "creation") {
-      if (await modeleEstReference(tx, ligne.entiteId)) {
-        return { rang: ligne.rang, defaite: false, motif: "referencee_depuis" };
+  return annulerLesLignes(contexte, lotId, client, {
+    preparerGroupe: async (tx, lignes) => {
+      const fichesBrutes = await tx.modeleMateriel.findMany({
+        where: { id: { in: lignes.map((l) => l.entiteId) } },
+        select: {
+          id: true,
+          famille_id: true,
+          marque: true,
+          reference: true,
+          periodicite_jours: true,
+          periodicite_compteur: true,
+        },
+      });
+      const fiches = new Map(fichesBrutes.map((f) => [f.id, f]));
+      const idsACreer = lignes
+        .filter((l) => l.action === "creation")
+        .map((l) => l.entiteId);
+      const referencees = await modelesReferences(tx, idsACreer);
+      return { fiches, referencees };
+    },
+    defaire: async (tx, ligne, groupe) => {
+      const fiche = groupe.fiches.get(ligne.entiteId);
+      if (fiche === undefined) {
+        return { rang: ligne.rang, defaite: false, motif: "fiche_absente" };
       }
-      await tx.modeleMateriel.delete({ where: { id: ligne.entiteId } });
-      return { rang: ligne.rang, defaite: true };
-    }
 
-    // **Le schéma du matériel est UNIQUE — il n'a pas de jumeau « modification
-    // », et tous ses champs ne sont pas facultatifs.** `valeurs_avant` porte
-    // les cinq colonnes lues avant l'écriture, ce qui suffit à le satisfaire :
-    // la restauration est donc une réécriture complète, jamais un `patch`.
-    await modifierModeleDans(
-      tx,
-      ligne.entiteId,
-      schemaModeleMateriel.parse(ligne.valeursAvant ?? {}),
-    );
-    return { rang: ligne.rang, defaite: true };
+      const ecrit = saisieDepuisLaLigne(ligne.valeurs, CHAMPS_MODELES);
+      if (!porteEncore(fiche, ecrit, CHAMPS_ECRITS_MODELES)) {
+        return { rang: ligne.rang, defaite: false, motif: "modifiee_depuis" };
+      }
+
+      if (ligne.action === "creation") {
+        if (groupe.referencees.has(ligne.entiteId)) {
+          return {
+            rang: ligne.rang,
+            defaite: false,
+            motif: "referencee_depuis",
+          };
+        }
+        await tx.modeleMateriel.delete({ where: { id: ligne.entiteId } });
+        return { rang: ligne.rang, defaite: true };
+      }
+
+      // **Le schéma du matériel est UNIQUE — il n'a pas de jumeau « modification
+      // », et tous ses champs ne sont pas facultatifs.** `valeurs_avant` porte
+      // les cinq colonnes lues avant l'écriture, ce qui suffit à le satisfaire :
+      // la restauration est donc une réécriture complète, jamais un `patch`.
+      await modifierModeleDans(
+        tx,
+        ligne.entiteId,
+        schemaModeleMateriel.parse(ligne.valeursAvant ?? {}),
+      );
+      return { rang: ligne.rang, defaite: true };
+    },
   });
 }
 
@@ -528,36 +720,38 @@ export async function annulerLeLotDePrestations(
   lotId: string,
   client?: PrismaClient,
 ): Promise<ResultatAnnulation> {
-  return annulerLesLignes(contexte, lotId, client, async (tx, ligne) => {
-    const fiche = await tx.prestation.findUnique({
-      where: { id: ligne.entiteId },
-      select: {
-        code: true,
-        libelle: true,
-        duree_standard_min: true,
-      },
-    });
-    if (fiche === null) {
-      return { rang: ligne.rang, defaite: false, motif: "fiche_absente" };
-    }
+  return annulerLesLignes(contexte, lotId, client, {
+    preparerGroupe: async (tx, lignes) => {
+      const fichesBrutes = await tx.prestation.findMany({
+        where: { id: { in: lignes.map((l) => l.entiteId) } },
+        select: { id: true, code: true, libelle: true, duree_standard_min: true },
+      });
+      return { fiches: new Map(fichesBrutes.map((f) => [f.id, f])) };
+    },
+    defaire: async (tx, ligne, groupe) => {
+      const fiche = groupe.fiches.get(ligne.entiteId);
+      if (fiche === undefined) {
+        return { rang: ligne.rang, defaite: false, motif: "fiche_absente" };
+      }
 
-    const ecrit = saisieDepuisLaLigne(ligne.valeurs, CHAMPS_PRESTATIONS);
-    if (!porteEncore(fiche, ecrit, CHAMPS_ECRITS_PRESTATIONS)) {
-      return { rang: ligne.rang, defaite: false, motif: "modifiee_depuis" };
-    }
+      const ecrit = saisieDepuisLaLigne(ligne.valeurs, CHAMPS_PRESTATIONS);
+      if (!porteEncore(fiche, ecrit, CHAMPS_ECRITS_PRESTATIONS)) {
+        return { rang: ligne.rang, defaite: false, motif: "modifiee_depuis" };
+      }
 
-    if (ligne.action === "creation") {
-      await tx.prestation.delete({ where: { id: ligne.entiteId } });
+      if (ligne.action === "creation") {
+        await tx.prestation.delete({ where: { id: ligne.entiteId } });
+        return { rang: ligne.rang, defaite: true };
+      }
+
+      await modifierPrestationDans(
+        tx,
+        exigerSocieteActive(contexte),
+        ligne.entiteId,
+        schemaPrestation.parse(ligne.valeursAvant ?? {}),
+      );
       return { rang: ligne.rang, defaite: true };
-    }
-
-    await modifierPrestationDans(
-      tx,
-      exigerSocieteActive(contexte),
-      ligne.entiteId,
-      schemaPrestation.parse(ligne.valeursAvant ?? {}),
-    );
-    return { rang: ligne.rang, defaite: true };
+    },
   });
 }
 
@@ -578,20 +772,48 @@ export async function annulerLeLotDePrestations(
  * qu'une relation oubliée fait échouer l'annulation ENTIÈRE plutôt que de
  * supprimer en cascade. *C'est le bon sens de défaillance.*
  */
-async function familleEstReferencee(
+async function famillesReferences(
   tx: Prisma.TransactionClient,
-  familleId: string,
-): Promise<boolean> {
-  const comptes = await Promise.all([
-    tx.modeleMateriel.count({ where: { famille_id: familleId } }),
-    tx.forfait.count({ where: { famille_id: familleId } }),
+  idsACreer: readonly string[],
+): Promise<ReadonlySet<string>> {
+  if (idsACreer.length === 0) return new Set();
+  return idsReferences([
+    tx.modeleMateriel
+      .findMany({
+        where: { famille_id: { in: [...idsACreer] } },
+        select: { famille_id: true },
+        distinct: ["famille_id"],
+      })
+      .then((lignes) => lignes.map((l) => l.famille_id)),
+    tx.forfait
+      .findMany({
+        where: { famille_id: { in: [...idsACreer] } },
+        select: { famille_id: true },
+        distinct: ["famille_id"],
+      })
+      .then((lignes) =>
+        lignes
+          .map((l) => l.famille_id)
+          .filter((id): id is string => id !== null),
+      ),
     // 9L04J, D259 — `prestation.famille_id` (scalaire) a été REMPLACÉ par la
     // table de liaison `prestation_famille_materiel` : c'est elle qui porte
     // désormais ce qui retient une famille depuis une prestation.
-    tx.prestationFamilleMateriel.count({ where: { famille_id: familleId } }),
-    tx.vgpCampagne.count({ where: { famille_id: familleId } }),
+    tx.prestationFamilleMateriel
+      .findMany({
+        where: { famille_id: { in: [...idsACreer] } },
+        select: { famille_id: true },
+        distinct: ["famille_id"],
+      })
+      .then((lignes) => lignes.map((l) => l.famille_id)),
+    tx.vgpCampagne
+      .findMany({
+        where: { famille_id: { in: [...idsACreer] } },
+        select: { famille_id: true },
+        distinct: ["famille_id"],
+      })
+      .then((lignes) => lignes.map((l) => l.famille_id)),
   ]);
-  return comptes.reduce((a, b) => a + b, 0) > 0;
 }
 
 /**
@@ -621,65 +843,81 @@ export async function annulerLeLotDeFamilles(
   lotId: string,
   client?: PrismaClient,
 ): Promise<ResultatAnnulation> {
-  return annulerLesLignes(contexte, lotId, client, async (tx, ligne) => {
-    const fiche = await tx.familleMateriel.findUnique({
-      where: { id: ligne.entiteId },
-      select: {
-        code: true,
-        libelle: true,
-        assujettissement_vgp: true,
-        vgp_periodicite_mois: true,
-        vgp_reference_texte: true,
-      },
-    });
-    if (fiche === null) {
-      return { rang: ligne.rang, defaite: false, motif: "fiche_absente" };
-    }
-
-    // **Ce que l'import a écrit se RECONSTITUE par la fonction même qui l'a
-    // produit** — `preparerUneFamille` —, jamais par une seconde lecture :
-    // l'assujettissement d'une cellule vide vaut `a_determiner`, et
-    // `saisieDepuisLaLigne` seule ne le rendrait pas.
-    const reconstitue = preparerUneFamille(ligne.valeurs);
-    if (!reconstitue.prete) {
-      // *Refuser est la seule lecture qui ne détruit rien* : défaire sans
-      // pouvoir comparer, c'est supprimer une fiche dont on ignore si quelqu'un
-      // l'a reprise depuis.
-      return { rang: ligne.rang, defaite: false, motif: "modifiee_depuis" };
-    }
-    const ecrit = {
-      ...reconstitue.saisie,
-      assujettissement_vgp: reconstitue.vgp.assujettissement,
-      vgp_periodicite_mois: reconstitue.vgp.periodiciteMois,
-      vgp_reference_texte: reconstitue.vgp.referenceTexte,
-    };
-    if (!porteEncore(fiche, ecrit, CHAMPS_ECRITS_FAMILLES)) {
-      return { rang: ligne.rang, defaite: false, motif: "modifiee_depuis" };
-    }
-
-    if (ligne.action === "creation") {
-      if (await familleEstReferencee(tx, ligne.entiteId)) {
-        return { rang: ligne.rang, defaite: false, motif: "referencee_depuis" };
+  return annulerLesLignes(contexte, lotId, client, {
+    preparerGroupe: async (tx, lignes) => {
+      const fichesBrutes = await tx.familleMateriel.findMany({
+        where: { id: { in: lignes.map((l) => l.entiteId) } },
+        select: {
+          id: true,
+          code: true,
+          libelle: true,
+          assujettissement_vgp: true,
+          vgp_periodicite_mois: true,
+          vgp_reference_texte: true,
+        },
+      });
+      const fiches = new Map(fichesBrutes.map((f) => [f.id, f]));
+      const idsACreer = lignes
+        .filter((l) => l.action === "creation")
+        .map((l) => l.entiteId);
+      const referencees = await famillesReferences(tx, idsACreer);
+      return { fiches, referencees };
+    },
+    defaire: async (tx, ligne, groupe) => {
+      const fiche = groupe.fiches.get(ligne.entiteId);
+      if (fiche === undefined) {
+        return { rang: ligne.rang, defaite: false, motif: "fiche_absente" };
       }
-      await tx.familleMateriel.delete({ where: { id: ligne.entiteId } });
-      return { rang: ligne.rang, defaite: true };
-    }
 
-    // **`valeurs_avant` porte les CINQ colonnes lues avant l'écriture**, et la
-    // restauration les rend toutes — les deux schémas sont sans jumeau « de
-    // modification », si bien que la restauration est une réécriture complète.
-    const avant = (ligne.valeursAvant ?? {}) as Record<string, unknown>;
-    await modifierFamilleDans(
-      tx,
-      ligne.entiteId,
-      schemaFamilleMateriel.parse(avant),
-      schemaAssujettissementFamille.parse({
-        assujettissement: avant.assujettissement_vgp,
-        periodiciteMois: avant.vgp_periodicite_mois ?? null,
-        referenceTexte: avant.vgp_reference_texte ?? null,
-      }),
-    );
-    return { rang: ligne.rang, defaite: true };
+      // **Ce que l'import a écrit se RECONSTITUE par la fonction même qui l'a
+      // produit** — `preparerUneFamille` —, jamais par une seconde lecture :
+      // l'assujettissement d'une cellule vide vaut `a_determiner`, et
+      // `saisieDepuisLaLigne` seule ne le rendrait pas.
+      const reconstitue = preparerUneFamille(ligne.valeurs);
+      if (!reconstitue.prete) {
+        // *Refuser est la seule lecture qui ne détruit rien* : défaire sans
+        // pouvoir comparer, c'est supprimer une fiche dont on ignore si quelqu'un
+        // l'a reprise depuis.
+        return { rang: ligne.rang, defaite: false, motif: "modifiee_depuis" };
+      }
+      const ecrit = {
+        ...reconstitue.saisie,
+        assujettissement_vgp: reconstitue.vgp.assujettissement,
+        vgp_periodicite_mois: reconstitue.vgp.periodiciteMois,
+        vgp_reference_texte: reconstitue.vgp.referenceTexte,
+      };
+      if (!porteEncore(fiche, ecrit, CHAMPS_ECRITS_FAMILLES)) {
+        return { rang: ligne.rang, defaite: false, motif: "modifiee_depuis" };
+      }
+
+      if (ligne.action === "creation") {
+        if (groupe.referencees.has(ligne.entiteId)) {
+          return {
+            rang: ligne.rang,
+            defaite: false,
+            motif: "referencee_depuis",
+          };
+        }
+        await tx.familleMateriel.delete({ where: { id: ligne.entiteId } });
+        return { rang: ligne.rang, defaite: true };
+      }
+
+      // **`valeurs_avant` porte les CINQ colonnes lues avant l'écriture**, et la
+      // restauration les rend toutes — les deux schémas sont sans jumeau « de
+      // modification », si bien que la restauration est une réécriture complète.
+      const avant = (ligne.valeursAvant ?? {}) as Record<string, unknown>;
+      await modifierFamilleDans(
+        tx,
+        ligne.entiteId,
+        schemaFamilleMateriel.parse(avant),
+        schemaAssujettissementFamille.parse({
+          assujettissement: avant.assujettissement_vgp,
+          periodiciteMois: avant.vgp_periodicite_mois ?? null,
+          referenceTexte: avant.vgp_reference_texte ?? null,
+        }),
+      );
+      return { rang: ligne.rang, defaite: true };
+    },
   });
 }
 
@@ -698,17 +936,45 @@ export async function annulerLeLotDeFamilles(
  * `ON DELETE RESTRICT` fera échouer le `DELETE`, donc l'annulation entière,
  * bruyamment et jamais en silence.
  */
-async function equipementEstReference(
+async function equipementsReferences(
   tx: Prisma.TransactionClient,
-  machineId: string,
-): Promise<boolean> {
-  const comptes = await Promise.all([
-    tx.interventionMachine.count({ where: { machine_id: machineId } }),
-    tx.demande.count({ where: { machine_id: machineId } }),
-    tx.vgpVerification.count({ where: { machine_id: machineId } }),
-    tx.machine.count({ where: { machine_remplacee_id: machineId } }),
+  idsACreer: readonly string[],
+): Promise<ReadonlySet<string>> {
+  if (idsACreer.length === 0) return new Set();
+  return idsReferences([
+    tx.interventionMachine
+      .findMany({
+        where: { machine_id: { in: [...idsACreer] } },
+        select: { machine_id: true },
+        distinct: ["machine_id"],
+      })
+      .then((lignes) => lignes.map((l) => l.machine_id)),
+    tx.demande
+      .findMany({
+        where: { machine_id: { in: [...idsACreer] } },
+        select: { machine_id: true },
+        distinct: ["machine_id"],
+      })
+      .then((lignes) => lignes.map((l) => l.machine_id).filter((id): id is string => id !== null)),
+    tx.vgpVerification
+      .findMany({
+        where: { machine_id: { in: [...idsACreer] } },
+        select: { machine_id: true },
+        distinct: ["machine_id"],
+      })
+      .then((lignes) => lignes.map((l) => l.machine_id)),
+    tx.machine
+      .findMany({
+        where: { machine_remplacee_id: { in: [...idsACreer] } },
+        select: { machine_remplacee_id: true },
+        distinct: ["machine_remplacee_id"],
+      })
+      .then((lignes) =>
+        lignes
+          .map((l) => l.machine_remplacee_id)
+          .filter((id): id is string => id !== null),
+      ),
   ]);
-  return comptes.reduce((a, b) => a + b, 0) > 0;
 }
 
 /**
@@ -760,78 +1026,94 @@ export async function annulerLeLotDeEquipements(
   const sites = await indexerLeParcSites(contexte, client);
   const modeles = await indexerLeParcModeles(contexte, client);
 
-  return annulerLesLignes(contexte, lotId, client, async (tx, ligne) => {
-    const fiche = await tx.machine.findUnique({
-      where: { id: ligne.entiteId },
-      select: {
-        modele_id: true,
-        client_id: true,
-        site_id: true,
-        numero_serie: true,
-        reference_interne: true,
-        localisation: true,
-        criticite: true,
-        complet: true,
-      },
-    });
-    if (fiche === null) {
-      return { rang: ligne.rang, defaite: false, motif: "fiche_absente" };
-    }
-
-    const reconstitue = preparerUnEquipement(
-      clients,
-      sites,
-      modeles,
-      ligne.valeurs,
-      ligne.rang,
-    );
-    if (!reconstitue.prete) {
-      return { rang: ligne.rang, defaite: false, motif: "modifiee_depuis" };
-    }
-    // **`complet` est relu du SCHÉMA, jamais recalculé ici** : c'est lui qui le
-    // déduit du numéro de série (§6), et une seconde déduction écrite ici
-    // divergerait le jour où la règle changerait.
-    const ecrit = schemaMachine.parse(reconstitue.saisie) as unknown as Record<
-      string,
-      unknown
-    >;
-    const compares =
-      ligne.action === "creation"
-        ? CHAMPS_ECRITS_EQUIPEMENTS
-        : CHAMPS_EQUIPEMENTS_MODIFIES;
-    if (!porteEncore(fiche, ecrit, compares)) {
-      return { rang: ligne.rang, defaite: false, motif: "modifiee_depuis" };
-    }
-
-    if (ligne.action === "creation") {
-      // **JAMAIS DE SUPPRESSION EN CASCADE** (I6) : ce qui référence la fiche la
-      // retient, et c'est la LIGNE qui est refusée — pas ses enfants qui sont
-      // emportés.
-      if (await equipementEstReference(tx, ligne.entiteId)) {
-        return { rang: ligne.rang, defaite: false, motif: "referencee_depuis" };
+  return annulerLesLignes(contexte, lotId, client, {
+    preparerGroupe: async (tx, lignes) => {
+      const fichesBrutes = await tx.machine.findMany({
+        where: { id: { in: lignes.map((l) => l.entiteId) } },
+        select: {
+          id: true,
+          modele_id: true,
+          client_id: true,
+          site_id: true,
+          numero_serie: true,
+          reference_interne: true,
+          localisation: true,
+          criticite: true,
+          complet: true,
+        },
+      });
+      const fiches = new Map(fichesBrutes.map((f) => [f.id, f]));
+      const idsACreer = lignes
+        .filter((l) => l.action === "creation")
+        .map((l) => l.entiteId);
+      const referencees = await equipementsReferences(tx, idsACreer);
+      return { fiches, referencees };
+    },
+    defaire: async (tx, ligne, groupe) => {
+      const fiche = groupe.fiches.get(ligne.entiteId);
+      if (fiche === undefined) {
+        return { rang: ligne.rang, defaite: false, motif: "fiche_absente" };
       }
-      await tx.machine.delete({ where: { id: ligne.entiteId } });
-      return { rang: ligne.rang, defaite: true };
-    }
 
-    // **`valeurs_avant` ne porte que ce que cette écriture touche**, et les
-    // trois parents en sont donc absents. `schemaMachine` les EXIGE pourtant —
-    // ils sont les obligatoires de D6 —, si bien que la restauration les relit
-    // sur la FICHE : ce sont les valeurs qu'elle porte déjà, et les réécrire
-    // identiques ne déplace rien. *Les inventer serait pire ; les omettre ne
-    // compile pas.*
-    const avant = (ligne.valeursAvant ?? {}) as Record<string, unknown>;
-    await modifierMachineDans(
-      tx,
-      ligne.entiteId,
-      schemaMachine.parse({
-        ...avant,
-        modele_id: fiche.modele_id,
-        client_id: fiche.client_id,
-        site_id: fiche.site_id,
-      }),
-    );
-    return { rang: ligne.rang, defaite: true };
+      const reconstitue = preparerUnEquipement(
+        clients,
+        sites,
+        modeles,
+        ligne.valeurs,
+        ligne.rang,
+      );
+      if (!reconstitue.prete) {
+        return { rang: ligne.rang, defaite: false, motif: "modifiee_depuis" };
+      }
+      // **`complet` est relu du SCHÉMA, jamais recalculé ici** : c'est lui qui le
+      // déduit du numéro de série (§6), et une seconde déduction écrite ici
+      // divergerait le jour où la règle changerait.
+      const ecrit = schemaMachine.parse(reconstitue.saisie) as unknown as Record<
+        string,
+        unknown
+      >;
+      const compares =
+        ligne.action === "creation"
+          ? CHAMPS_ECRITS_EQUIPEMENTS
+          : CHAMPS_EQUIPEMENTS_MODIFIES;
+      if (!porteEncore(fiche, ecrit, compares)) {
+        return { rang: ligne.rang, defaite: false, motif: "modifiee_depuis" };
+      }
+
+      if (ligne.action === "creation") {
+        // **JAMAIS DE SUPPRESSION EN CASCADE** (I6) : ce qui référence la fiche la
+        // retient, et c'est la LIGNE qui est refusée — pas ses enfants qui sont
+        // emportés.
+        if (groupe.referencees.has(ligne.entiteId)) {
+          return {
+            rang: ligne.rang,
+            defaite: false,
+            motif: "referencee_depuis",
+          };
+        }
+        await tx.machine.delete({ where: { id: ligne.entiteId } });
+        return { rang: ligne.rang, defaite: true };
+      }
+
+      // **`valeurs_avant` ne porte que ce que cette écriture touche**, et les
+      // trois parents en sont donc absents. `schemaMachine` les EXIGE pourtant —
+      // ils sont les obligatoires de D6 —, si bien que la restauration les relit
+      // sur la FICHE : ce sont les valeurs qu'elle porte déjà, et les réécrire
+      // identiques ne déplace rien. *Les inventer serait pire ; les omettre ne
+      // compile pas.*
+      const avant = (ligne.valeursAvant ?? {}) as Record<string, unknown>;
+      await modifierMachineDans(
+        tx,
+        ligne.entiteId,
+        schemaMachine.parse({
+          ...avant,
+          modele_id: fiche.modele_id,
+          client_id: fiche.client_id,
+          site_id: fiche.site_id,
+        }),
+      );
+      return { rang: ligne.rang, defaite: true };
+    },
   });
 }
 
@@ -852,15 +1134,31 @@ export async function annulerLeLotDeEquipements(
  * écrit. Même limite que partout : Prisma n'expose pas ses relations inverses,
  * la liste est tenue à la main, et `RESTRICT` reste la garantie finale.
  */
-async function interventionEstReferencee(
+async function interventionsReferencees(
   tx: Prisma.TransactionClient,
-  interventionId: string,
-): Promise<boolean> {
-  const comptes = await Promise.all([
-    tx.segmentTravail.count({ where: { intervention_id: interventionId } }),
-    tx.vgpObservation.count({ where: { intervention_id: interventionId } }),
+  idsACreer: readonly string[],
+): Promise<ReadonlySet<string>> {
+  if (idsACreer.length === 0) return new Set();
+  return idsReferences([
+    tx.segmentTravail
+      .findMany({
+        where: { intervention_id: { in: [...idsACreer] } },
+        select: { intervention_id: true },
+        distinct: ["intervention_id"],
+      })
+      .then((lignes) => lignes.map((l) => l.intervention_id)),
+    tx.vgpObservation
+      .findMany({
+        where: { intervention_id: { in: [...idsACreer] } },
+        select: { intervention_id: true },
+        distinct: ["intervention_id"],
+      })
+      .then((lignes) =>
+        lignes
+          .map((l) => l.intervention_id)
+          .filter((id): id is string => id !== null),
+      ),
   ]);
-  return comptes.reduce((a, b) => a + b, 0) > 0;
 }
 
 /**
@@ -892,57 +1190,76 @@ export async function annulerLeLotDeHistorique(
   const parcs = await indexerLesParcs(contexte, client);
   const sansLesDocuments = { ...parcs, historique: { fiches: new Map() } };
 
-  return annulerLesLignes(contexte, lotId, client, async (tx, ligne) => {
-    const fiche = await tx.intervention.findUnique({
-      where: { id: ligne.entiteId },
-      select: {
-        statut: true,
-        type: true,
-        client_id: true,
-        site_id: true,
-        agence_id: true,
-        date_planifiee: true,
-        montant_ht: true,
-        devise_code: true,
-      },
-    });
-    if (fiche === null) {
-      return { rang: ligne.rang, defaite: false, motif: "fiche_absente" };
-    }
-    // Aucune modification n'est jamais écrite par ce type : une ligne qui ne
-    // serait pas une création ne peut pas être ici, et si elle l'était, rien
-    // ne serait su de ce qu'elle a fait. *Refuser est la seule lecture qui ne
-    // détruit rien.*
-    if (ligne.action !== "creation") {
-      return { rang: ligne.rang, defaite: false, motif: "modifiee_depuis" };
-    }
+  return annulerLesLignes(contexte, lotId, client, {
+    preparerGroupe: async (tx, lignes) => {
+      const fichesBrutes = await tx.intervention.findMany({
+        where: { id: { in: lignes.map((l) => l.entiteId) } },
+        select: {
+          id: true,
+          statut: true,
+          type: true,
+          client_id: true,
+          site_id: true,
+          agence_id: true,
+          date_planifiee: true,
+          montant_ht: true,
+          devise_code: true,
+        },
+      });
+      const fiches = new Map(fichesBrutes.map((f) => [f.id, f]));
+      // Ce type n'écrit jamais de modification (voir plus bas) : toute ligne
+      // qui en est une est refusée avant d'avoir besoin de ce comptage, mais
+      // le lire pour TOUTES les créations reste le plus simple.
+      const idsACreer = lignes
+        .filter((l) => l.action === "creation")
+        .map((l) => l.entiteId);
+      const referencees = await interventionsReferencees(tx, idsACreer);
+      return { fiches, referencees };
+    },
+    defaire: async (tx, ligne, groupe) => {
+      const fiche = groupe.fiches.get(ligne.entiteId);
+      if (fiche === undefined) {
+        return { rang: ligne.rang, defaite: false, motif: "fiche_absente" };
+      }
+      // Aucune modification n'est jamais écrite par ce type : une ligne qui ne
+      // serait pas une création ne peut pas être ici, et si elle l'était, rien
+      // ne serait su de ce qu'elle a fait. *Refuser est la seule lecture qui ne
+      // détruit rien.*
+      if (ligne.action !== "creation") {
+        return { rang: ligne.rang, defaite: false, motif: "modifiee_depuis" };
+      }
 
-    const reconstitue = preparerUneReprise(sansLesDocuments, ligne.valeurs);
-    if (!reconstitue.prete) {
-      return { rang: ligne.rang, defaite: false, motif: "modifiee_depuis" };
-    }
-    const ecrit = reconstitue.saisie;
-    const intacte =
-      fiche.statut === STATUT_REPRISE &&
-      fiche.type === TYPE_INTERVENTION_REPRISE &&
-      fiche.client_id === ecrit.client_id &&
-      fiche.site_id === ecrit.site_id &&
-      fiche.agence_id === ecrit.agence_id &&
-      fiche.date_planifiee?.getTime() === ecrit.date.getTime() &&
-      fiche.montant_ht === ecrit.montant_ht &&
-      fiche.devise_code === ecrit.devise_code;
-    if (!intacte) {
-      return { rang: ligne.rang, defaite: false, motif: "modifiee_depuis" };
-    }
+      const reconstitue = preparerUneReprise(sansLesDocuments, ligne.valeurs);
+      if (!reconstitue.prete) {
+        return { rang: ligne.rang, defaite: false, motif: "modifiee_depuis" };
+      }
+      const ecrit = reconstitue.saisie;
+      const intacte =
+        fiche.statut === STATUT_REPRISE &&
+        fiche.type === TYPE_INTERVENTION_REPRISE &&
+        fiche.client_id === ecrit.client_id &&
+        fiche.site_id === ecrit.site_id &&
+        fiche.agence_id === ecrit.agence_id &&
+        fiche.date_planifiee?.getTime() === ecrit.date.getTime() &&
+        fiche.montant_ht === ecrit.montant_ht &&
+        fiche.devise_code === ecrit.devise_code;
+      if (!intacte) {
+        return { rang: ligne.rang, defaite: false, motif: "modifiee_depuis" };
+      }
 
-    // **JAMAIS DE SUPPRESSION EN CASCADE sur le travail d'un autre** (I6) : un
-    // segment de compteur ou une observation VGP posés depuis retiennent la
-    // fiche, et c'est la LIGNE qui est refusée.
-    if (await interventionEstReferencee(tx, ligne.entiteId)) {
-      return { rang: ligne.rang, defaite: false, motif: "referencee_depuis" };
-    }
-    await tx.intervention.delete({ where: { id: ligne.entiteId } });
-    return { rang: ligne.rang, defaite: true };
+      // **JAMAIS DE SUPPRESSION EN CASCADE sur le travail d'un autre** (I6) : un
+      // segment de compteur ou une observation VGP posés depuis retiennent la
+      // fiche, et c'est la LIGNE qui est refusée.
+      if (groupe.referencees.has(ligne.entiteId)) {
+        return {
+          rang: ligne.rang,
+          defaite: false,
+          motif: "referencee_depuis",
+        };
+      }
+      await tx.intervention.delete({ where: { id: ligne.entiteId } });
+      return { rang: ligne.rang, defaite: true };
+    },
   });
 }
 
@@ -980,47 +1297,72 @@ export async function annulerLeLotDeVgp(
 ): Promise<ResultatAnnulation> {
   const parcs = await indexerLesParcs(contexte, client);
 
-  return annulerLesLignes(contexte, lotId, client, async (tx, ligne) => {
-    const fiche = await tx.vgpVerification.findUnique({
-      where: { id: ligne.entiteId },
-      select: {
-        machine_id: true,
-        date_verification: true,
-        organisme: true,
-        reference_rapport: true,
-        origine: true,
-      },
-    });
-    if (fiche === null) {
-      return { rang: ligne.rang, defaite: false, motif: "fiche_absente" };
-    }
-    if (ligne.action !== "creation") {
-      return { rang: ligne.rang, defaite: false, motif: "modifiee_depuis" };
-    }
+  return annulerLesLignes(contexte, lotId, client, {
+    preparerGroupe: async (tx, lignes) => {
+      const fichesBrutes = await tx.vgpVerification.findMany({
+        where: { id: { in: lignes.map((l) => l.entiteId) } },
+        select: {
+          id: true,
+          machine_id: true,
+          date_verification: true,
+          organisme: true,
+          reference_rapport: true,
+          origine: true,
+        },
+      });
+      const fiches = new Map(fichesBrutes.map((f) => [f.id, f]));
+      const idsACreer = lignes
+        .filter((l) => l.action === "creation")
+        .map((l) => l.entiteId);
+      const referencees =
+        idsACreer.length === 0
+          ? new Set<string>()
+          : await idsReferences([
+              tx.vgpObservation
+                .findMany({
+                  where: { verification_id: { in: [...idsACreer] } },
+                  select: { verification_id: true },
+                  distinct: ["verification_id"],
+                })
+                .then((l) => l.map((x) => x.verification_id)),
+            ]);
+      return { fiches, referencees };
+    },
+    defaire: async (tx, ligne, groupe) => {
+      const fiche = groupe.fiches.get(ligne.entiteId);
+      if (fiche === undefined) {
+        return { rang: ligne.rang, defaite: false, motif: "fiche_absente" };
+      }
+      if (ligne.action !== "creation") {
+        return { rang: ligne.rang, defaite: false, motif: "modifiee_depuis" };
+      }
 
-    const reconstitue = preparerUnPv(parcs, ligne.valeurs);
-    if (!reconstitue.prete) {
-      return { rang: ligne.rang, defaite: false, motif: "modifiee_depuis" };
-    }
-    const ecrit = reconstitue.saisie;
-    const intacte =
-      fiche.machine_id === ecrit.machine_id &&
-      fiche.date_verification.getTime() === ecrit.date_verification.getTime() &&
-      fiche.organisme === ecrit.organisme &&
-      fiche.reference_rapport === ecrit.reference_rapport &&
-      fiche.origine === ecrit.origine;
-    if (!intacte) {
-      return { rang: ligne.rang, defaite: false, motif: "modifiee_depuis" };
-    }
+      const reconstitue = preparerUnPv(parcs, ligne.valeurs);
+      if (!reconstitue.prete) {
+        return { rang: ligne.rang, defaite: false, motif: "modifiee_depuis" };
+      }
+      const ecrit = reconstitue.saisie;
+      const intacte =
+        fiche.machine_id === ecrit.machine_id &&
+        fiche.date_verification.getTime() ===
+          ecrit.date_verification.getTime() &&
+        fiche.organisme === ecrit.organisme &&
+        fiche.reference_rapport === ecrit.reference_rapport &&
+        fiche.origine === ecrit.origine;
+      if (!intacte) {
+        return { rang: ligne.rang, defaite: false, motif: "modifiee_depuis" };
+      }
 
-    const observations = await tx.vgpObservation.count({
-      where: { verification_id: ligne.entiteId },
-    });
-    if (observations > 0) {
-      return { rang: ligne.rang, defaite: false, motif: "referencee_depuis" };
-    }
-    await tx.vgpVerification.delete({ where: { id: ligne.entiteId } });
-    return { rang: ligne.rang, defaite: true };
+      if (groupe.referencees.has(ligne.entiteId)) {
+        return {
+          rang: ligne.rang,
+          defaite: false,
+          motif: "referencee_depuis",
+        };
+      }
+      await tx.vgpVerification.delete({ where: { id: ligne.entiteId } });
+      return { rang: ligne.rang, defaite: true };
+    },
   });
 }
 
@@ -1042,26 +1384,36 @@ export async function annulerLeLotDeVgp_observations(
   lotId: string,
   client?: PrismaClient,
 ): Promise<ResultatAnnulation> {
-  return annulerLesLignes(contexte, lotId, client, async (tx, ligne) => {
-    const fiche = await tx.vgpObservation.findUnique({
-      where: { id: ligne.entiteId },
-      select: { libelle: true, intervention_id: true },
-    });
-    if (fiche === null) {
-      return { rang: ligne.rang, defaite: false, motif: "fiche_absente" };
-    }
-    if (ligne.action !== "creation") {
-      return { rang: ligne.rang, defaite: false, motif: "modifiee_depuis" };
-    }
-    const libelle =
-      ligne.valeurs[COLONNES_VGP_OBSERVATIONS.observation]?.trim();
-    if (libelle === undefined || fiche.libelle !== libelle) {
-      return { rang: ligne.rang, defaite: false, motif: "modifiee_depuis" };
-    }
-    if (fiche.intervention_id !== null) {
-      return { rang: ligne.rang, defaite: false, motif: "referencee_depuis" };
-    }
-    await tx.vgpObservation.delete({ where: { id: ligne.entiteId } });
-    return { rang: ligne.rang, defaite: true };
+  return annulerLesLignes(contexte, lotId, client, {
+    preparerGroupe: async (tx, lignes) => {
+      const fichesBrutes = await tx.vgpObservation.findMany({
+        where: { id: { in: lignes.map((l) => l.entiteId) } },
+        select: { id: true, libelle: true, intervention_id: true },
+      });
+      return { fiches: new Map(fichesBrutes.map((f) => [f.id, f])) };
+    },
+    defaire: async (tx, ligne, groupe) => {
+      const fiche = groupe.fiches.get(ligne.entiteId);
+      if (fiche === undefined) {
+        return { rang: ligne.rang, defaite: false, motif: "fiche_absente" };
+      }
+      if (ligne.action !== "creation") {
+        return { rang: ligne.rang, defaite: false, motif: "modifiee_depuis" };
+      }
+      const libelle =
+        ligne.valeurs[COLONNES_VGP_OBSERVATIONS.observation]?.trim();
+      if (libelle === undefined || fiche.libelle !== libelle) {
+        return { rang: ligne.rang, defaite: false, motif: "modifiee_depuis" };
+      }
+      if (fiche.intervention_id !== null) {
+        return {
+          rang: ligne.rang,
+          defaite: false,
+          motif: "referencee_depuis",
+        };
+      }
+      await tx.vgpObservation.delete({ where: { id: ligne.entiteId } });
+      return { rang: ligne.rang, defaite: true };
+    },
   });
 }
