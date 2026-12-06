@@ -337,7 +337,7 @@ function refus<T>(verdict: Verdict, confirmable?: boolean): Resultat<T> | null {
  * depuis `affecterTechnicien` (décision d'Alexis du 10/11/2026) : *deux
  * lectures d'un même critère divergent en silence* (§9, 01/09).
  */
-async function fuseauDeLAgenceSous(
+export async function fuseauDeLAgenceSous(
   tx: Prisma.TransactionClient,
   agenceId: string,
 ): Promise<Fuseau> {

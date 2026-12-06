@@ -1,10 +1,11 @@
 import { type Prisma, type PrismaClient } from "@prisma/client";
 
 import { type ContexteSession } from "@/lib/auth/contexte";
+import { maintenant, type Fuseau } from "@/lib/calendar/fuseau";
 import { avecContexteApplicatif } from "@/lib/db/client";
 import {
   debutDuJourSociete,
-  instantDeLAgence,
+  fuseauDeLAgenceSous,
 } from "@/lib/interventions/depot";
 
 import {
@@ -253,13 +254,32 @@ export async function declarerAbsence(
         // une écriture par ligne ; SQL brut restant interdit hors migrations
         // (CLAUDE.md §2), ce sont ces `update` qui la portent.
         const parId = new Map(posees.map((posee) => [posee.id, posee]));
+        // ── LE FUSEAU, UNE SEULE FOIS PAR AGENCE (9LBD §3.3, 9LBK) ──────────
+        //
+        // L'agence est presque toujours la même pour tout le lot rendu à la
+        // file ; `instantDeLAgence` relisait son fuseau à CHAQUE ligne. Le
+        // cache porte le FUSEAU, jamais l'instant : `instantDeLAgence`
+        // (L0-08) veut l'instant AU MOMENT de chaque écriture, et une seconde
+        // ligne postée une minute après la première doit pouvoir porter une
+        // trace différente à la seconde — seule la lecture du fuseau, qui ne
+        // varie pas pendant la transaction, se partage sans y toucher.
+        const fuseauParAgence = new Map<string, Promise<Fuseau>>();
+        const fuseauDeCache = (agenceId: string): Promise<Fuseau> => {
+          const existant = fuseauParAgence.get(agenceId);
+          if (existant !== undefined) return existant;
+          const lecture = fuseauDeLAgenceSous(tx, agenceId);
+          fuseauParAgence.set(agenceId, lecture);
+          return lecture;
+        };
         await Promise.all(
           aRendre.map(async (id) => {
             const posee = parId.get(id);
             // Impossible en pratique : `aRendre` est dérivé de `posees` par
             // `interventionsADeplanifier`, qui ne peut pas inventer un `id`.
             if (posee === undefined || posee.date_planifiee === null) return;
-            const instant = await instantDeLAgence(tx, posee.agence_id);
+            const instant = maintenant(
+              await fuseauDeCache(posee.agence_id),
+            ).instant;
             await tx.intervention.update({
               where: { id },
               data: {
