@@ -32,6 +32,11 @@ const SITE_9LBM = uuidv7();
 const INTERVENTION_9LBM = uuidv7();
 const APPAREIL_9LBM = uuidv7();
 const PRET_9LBM = uuidv7();
+// Un UUID, SANS AUCUN PRÉFIXE LISIBLE (même discipline que
+// `tests/e2e/9l61-prets-ecrans-bureau.spec.ts#DESIGNATIONS_CREEES`) : `getByText`
+// interroge l'écran (L0-11), et un littéral lisible y ferait rougir le gardien
+// `tests/unit/i18n/sans-chaine-visible-en-dur.test.ts`.
+const DESIGNATION_APPAREIL = uuidv7();
 
 function admin(): PrismaClient {
   return connexionPrisma(urlAdministration());
@@ -85,7 +90,7 @@ test.beforeAll(async () => {
       data: {
         id: APPAREIL_9LBM,
         societe_id: reperes.societeId,
-        designation: "9LBM appareil en retard",
+        designation: DESIGNATION_APPAREIL,
         statut: "prete",
       },
     });
@@ -128,7 +133,7 @@ for (const largeur of [1280, 375] as const) {
     ).toBeVisible();
     await expect(
       page
-        .getByText("9LBM appareil en retard")
+        .getByText(DESIGNATION_APPAREIL)
         .and(page.locator(":visible"))
         .first(),
     ).toBeVisible();
