@@ -314,40 +314,6 @@ type DetectionRetard = {
 };
 
 /**
- * Pose la notification d'un dossier en retard, SI ELLE N'EXISTE PAS DÉJÀ —
- * au plus une par (suite à donner, événement), jamais une seconde à chaque
- * revisite de l'écran. Lecture puis écriture en deux temps (pas une seule
- * transaction) : voir le docblock de ce fichier pour le risque nommé.
- */
-async function poserNotificationSiAbsente(
-  contexte: ContexteSession,
-  suiteADonnerId: string,
-  evenement: EvenementRelance,
-  client?: PrismaClient,
-): Promise<void> {
-  const existe = await avecContexteApplicatif(
-    contexte,
-    (tx) =>
-      tx.notification.findFirst({
-        where: { suite_a_donner_id: suiteADonnerId, evenement },
-        select: { id: true },
-      }),
-    client,
-  );
-  if (existe !== null) {
-    return;
-  }
-  await poserNotification(
-    contexte,
-    evenement,
-    { cible: "suite_a_donner", suite_a_donner_id: suiteADonnerId },
-    CAPACITE_RELANCE,
-    undefined,
-    client,
-  );
-}
-
-/**
  * LE MÉCANISME COMMUN À FLX-2 ET FLX-3 — voir le docblock de ce fichier.
  *
  * Si `delai_relance_suite_jours` est NUL, rend une liste vide SANS RIEN
@@ -355,6 +321,24 @@ async function poserNotificationSiAbsente(
  * en JOUR CIVIL, dans le fuseau de la société (L0-08) — jamais en instant,
  * même discipline que `jourCivilDeDatePlanifiee`
  * (`lib/interventions/retard.ts`).
+ *
+ * **Lecture des notifications déjà posées GROUPÉE (9LBI-RELANCES-EN-RETARD-GROUPEES,
+ * rapport 9LBD §3.2)** : un seul `notification.findMany` sur TOUS les dossiers
+ * en retard de cet appel (même `evenement`), plutôt qu'un aller-retour par
+ * dossier — c'était la source des 8,13 requêtes/dossier mesurées par 9LBD.
+ * La pose reste, elle, une écriture par dossier manquant : seule la LECTURE
+ * est groupée (portée du ticket). Au plus une notification par (suite à
+ * donner, événement), jamais une seconde à une revisite — inchangé.
+ *
+ * **Le risque de concurrence nommé plus haut dans ce fichier S'ÉLARGIT
+ * légèrement** : avant, la fenêtre entre « lu absente » et « écrite » d'un
+ * dossier ne couvrait que SA propre paire lecture/écriture, immédiatement
+ * consécutive. Désormais, la lecture groupée de tous les dossiers précède la
+ * boucle d'écriture : pour un dossier qui n'est pas le premier de la liste,
+ * la fenêtre court aussi le temps des écritures des dossiers qui le
+ * précèdent dans la boucle. La conclusion ne change pas (une relance en
+ * double reste sans conséquence sur une donnée métier), seule sa probabilité
+ * croît un peu, sur une course déjà qualifiée de rare.
  */
 async function relancesEnRetard(
   contexte: ContexteSession,
@@ -404,13 +388,35 @@ async function relancesEnRetard(
     return comparerJours(jourLimite, aujourdhui) < 0;
   });
 
-  for (const ligne of enRetard) {
-    await poserNotificationSiAbsente(
+  if (enRetard.length > 0) {
+    const idsEnRetard = enRetard.map((ligne) => ligne.id);
+    const dejaNotifiees = await avecContexteApplicatif(
       contexte,
-      ligne.id,
-      detection.evenement,
+      (tx) =>
+        tx.notification.findMany({
+          where: {
+            suite_a_donner_id: { in: idsEnRetard },
+            evenement: detection.evenement,
+          },
+          select: { suite_a_donner_id: true },
+        }),
       client,
     );
+    const idsDejaNotifies = new Set(
+      dejaNotifiees.map((notification) => notification.suite_a_donner_id),
+    );
+    for (const id of idsEnRetard) {
+      if (!idsDejaNotifies.has(id)) {
+        await poserNotification(
+          contexte,
+          detection.evenement,
+          { cible: "suite_a_donner", suite_a_donner_id: id },
+          CAPACITE_RELANCE,
+          undefined,
+          client,
+        );
+      }
+    }
   }
 
   return enRetard.map((ligne) => ligne.id);
