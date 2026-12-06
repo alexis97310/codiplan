@@ -504,38 +504,59 @@ export type PretDuClient = {
   readonly dateSortie: Date;
   readonly dateRetourPrevue: Date;
   readonly dateRetourReelle: Date | null;
+  readonly enRetard: boolean;
   readonly bonDocumentId: string | null;
 };
 
 /**
  * LES PRÊTS D'UN CLIENT (en cours ET passés, les vingt plus récents) — la
  * fiche client affiche les deux dans le même bloc, distingués par
- * `dateRetourReelle` (`null` = en cours).
+ * `dateRetourReelle` (`null` = en cours). `enRetard` au même jour civil que
+ * `listerPretsEnCours` (I7) — aucune seconde règle, aucune date en dur.
  */
 export async function listerPretsDuClient(
   contexte: ContexteSession,
   clientId: string,
   client?: PrismaClient,
 ): Promise<readonly PretDuClient[]> {
-  const lignes = await avecContexteApplicatif(
+  const societeId = exigerSocieteActive(contexte);
+
+  const { lignes, aujourdhuiLocal } = await avecContexteApplicatif(
     contexte,
-    (tx) =>
-      tx.pretEquipement.findMany({
+    async (tx) => {
+      const societe = await tx.societe.findUniqueOrThrow({
+        where: { id: societeId },
+        select: { fuseau_horaire: true },
+      });
+      const lignes = await tx.pretEquipement.findMany({
         where: { client_id: clientId },
         orderBy: { date_sortie: "desc" },
         take: 20,
-      }),
+      });
+      return {
+        lignes,
+        aujourdhuiLocal: maintenant(lireFuseau(societe.fuseau_horaire)).local,
+      };
+    },
     client,
   );
-  return lignes.map((ligne) => ({
-    id: ligne.id,
-    appareilId: ligne.appareil_id,
-    interventionId: ligne.intervention_id,
-    dateSortie: ligne.date_sortie,
-    dateRetourPrevue: ligne.date_retour_prevue,
-    dateRetourReelle: ligne.date_retour_reelle,
-    bonDocumentId: ligne.bon_document_id,
-  }));
+
+  return lignes.map((ligne) => {
+    const pourRetard: LignePretPourRetard = {
+      dateRetourPrevue: ligne.date_retour_prevue,
+      dateRetourReelle: ligne.date_retour_reelle,
+    };
+    return {
+      id: ligne.id,
+      appareilId: ligne.appareil_id,
+      interventionId: ligne.intervention_id,
+      dateSortie: ligne.date_sortie,
+      dateRetourPrevue: ligne.date_retour_prevue,
+      dateRetourReelle: ligne.date_retour_reelle,
+      enRetard: pretEnRetard(pourRetard, aujourdhuiLocal),
+      bonDocumentId: ligne.bon_document_id,
+    };
+  });
 }
 
 /**

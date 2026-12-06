@@ -2,12 +2,19 @@ import { afterAll, describe, expect, it } from "vitest";
 
 import { type ContexteSession } from "@/lib/auth/contexte";
 import { Role } from "@/lib/auth/roles";
+import {
+  instantDuJour,
+  jourDe,
+  jourSuivant,
+  maintenant,
+} from "@/lib/calendar/fuseau";
 import { uuidv7 } from "@/lib/db/uuid";
 import {
   CapaciteGererPretsRequise,
   creerAppareilPret,
   enregistrerRetourPret,
   listerAppareilsPret,
+  listerPretsDuClient,
   listerPretsEnCours,
   sortirPret,
 } from "@/lib/prets/depot";
@@ -21,6 +28,9 @@ import {
 } from "./setup/db";
 import {
   CLIENT_A1,
+  CLIENT_B1,
+  FUSEAU_SOCIETE_A,
+  FUSEAU_SOCIETE_B,
   INTERVENTION_A1,
   INTERVENTION_B1,
   SITE_A1_S1,
@@ -150,6 +160,49 @@ async function sortirUnPretPourA1(appareilId: string): Promise<string> {
   return id;
 }
 
+async function creerUnAppareilPourB(): Promise<string> {
+  const id = uuidv7();
+  await creerAppareilPret(
+    ADV_B,
+    id,
+    {
+      designation: "Groupe électrogène de prêt (B)",
+      marque: null,
+      modele: null,
+      numero_serie: null,
+    },
+    clientApp(),
+  );
+  APPAREILS_CREES.push(id);
+  return id;
+}
+
+async function sortirUnPretPourB1(
+  appareilId: string,
+  dateSortie: Date,
+  dateRetourPrevue: Date,
+): Promise<string> {
+  const id = uuidv7();
+  await sortirPret(
+    ADV_B,
+    id,
+    {
+      appareil_id: appareilId,
+      intervention_id: INTERVENTION_B1,
+      date_sortie: dateSortie,
+      date_retour_prevue: dateRetourPrevue,
+      etat_depart: "Bon état",
+      observations: null,
+      signataire_nom: null,
+      signataire_qualite: null,
+      signature_donnees: null,
+      motif_absence_signature: "Client absent au moment de la remise.",
+    },
+    clientApp(),
+  );
+  return id;
+}
+
 describe("le TÉMOIN PRÉALABLE — les politiques sont en vigueur et elles mordent", () => {
   it("un utilisateur interne lit SA société et pas celle de l'autre", async () => {
     const appareilId = await creerUnAppareilPourA();
@@ -232,6 +285,122 @@ describe("le TÉMOIN PRÉALABLE — les politiques sont en vigueur et elles mord
 
     const vusParLePortail = await listerPretsEnCours(PORTAIL_A1, clientApp());
     expect(vusParLePortail).toEqual([]);
+  });
+});
+
+/**
+ * `listerPretsDuClient` — `enRetard` (9LBM-PRET-RETARD-FICHE-CLIENT, décision
+ * 11-A du 06/12/2026) : MÊME jour civil que `listerPretsEnCours`
+ * (`pretEnRetard`, lib/prets/retard.ts), lu de la SOCIÉTÉ ACTIVE (I7) —
+ * jamais une seconde règle, jamais une date en dur comparée à l'horloge :
+ * « aujourd'hui » est lu ici au moment du test, via `maintenant`.
+ */
+describe("listerPretsDuClient — enRetard, au jour civil de la société (I7)", () => {
+  it("retour prévu hier, toujours en cours : en retard", async () => {
+    const appareilId = await creerUnAppareilPourA();
+    const aujourdhuiLocal = jourDe(maintenant(FUSEAU_SOCIETE_A).local);
+    const hier = instantDuJour(jourSuivant(aujourdhuiLocal, -1));
+    const avantHier = instantDuJour(jourSuivant(aujourdhuiLocal, -2));
+    const id = uuidv7();
+    await sortirPret(
+      ADV_A,
+      id,
+      {
+        appareil_id: appareilId,
+        intervention_id: INTERVENTION_A1,
+        date_sortie: avantHier,
+        date_retour_prevue: hier,
+        etat_depart: "Bon état",
+        observations: null,
+        signataire_nom: null,
+        signataire_qualite: null,
+        signature_donnees: null,
+        motif_absence_signature: "Client absent au moment de la remise.",
+      },
+      clientApp(),
+    );
+
+    const prets = await listerPretsDuClient(ADV_A, CLIENT_A1, clientApp());
+    expect(prets.find((p) => p.id === id)?.enRetard).toBe(true);
+  });
+
+  it("retour prévu aujourd'hui, toujours en cours : pas en retard le jour même", async () => {
+    const appareilId = await creerUnAppareilPourA();
+    const aujourdhuiLocal = jourDe(maintenant(FUSEAU_SOCIETE_A).local);
+    const aujourdhui = instantDuJour(aujourdhuiLocal);
+    const hier = instantDuJour(jourSuivant(aujourdhuiLocal, -1));
+    const id = uuidv7();
+    await sortirPret(
+      ADV_A,
+      id,
+      {
+        appareil_id: appareilId,
+        intervention_id: INTERVENTION_A1,
+        date_sortie: hier,
+        date_retour_prevue: aujourdhui,
+        etat_depart: "Bon état",
+        observations: null,
+        signataire_nom: null,
+        signataire_qualite: null,
+        signature_donnees: null,
+        motif_absence_signature: "Client absent au moment de la remise.",
+      },
+      clientApp(),
+    );
+
+    const prets = await listerPretsDuClient(ADV_A, CLIENT_A1, clientApp());
+    expect(prets.find((p) => p.id === id)?.enRetard).toBe(false);
+  });
+
+  it("retourné aujourd'hui après une échéance d'hier : jamais en retard, un retour l'efface", async () => {
+    const appareilId = await creerUnAppareilPourA();
+    const aujourdhuiLocal = jourDe(maintenant(FUSEAU_SOCIETE_A).local);
+    const aujourdhui = instantDuJour(aujourdhuiLocal);
+    const hier = instantDuJour(jourSuivant(aujourdhuiLocal, -1));
+    const avantHier = instantDuJour(jourSuivant(aujourdhuiLocal, -2));
+    const id = uuidv7();
+    await sortirPret(
+      ADV_A,
+      id,
+      {
+        appareil_id: appareilId,
+        intervention_id: INTERVENTION_A1,
+        date_sortie: avantHier,
+        date_retour_prevue: hier,
+        etat_depart: "Bon état",
+        observations: null,
+        signataire_nom: null,
+        signataire_qualite: null,
+        signature_donnees: null,
+        motif_absence_signature: "Client absent au moment de la remise.",
+      },
+      clientApp(),
+    );
+    await enregistrerRetourPret(
+      ADV_A,
+      id,
+      {
+        date_retour_reelle: aujourdhui,
+        etat_retour: "Rendu en bon état",
+        en_revision: false,
+        observations: null,
+      },
+      clientApp(),
+    );
+
+    const prets = await listerPretsDuClient(ADV_A, CLIENT_A1, clientApp());
+    expect(prets.find((p) => p.id === id)?.enRetard).toBe(false);
+  });
+
+  it("bascule de jour dans le fuseau de la société — société B (Europe/Paris) lit SON propre jour, pas celui de Nouméa", async () => {
+    const appareilId = await creerUnAppareilPourB();
+    const aujourdhuiLocalB = jourDe(maintenant(FUSEAU_SOCIETE_B).local);
+    const hierB = instantDuJour(jourSuivant(aujourdhuiLocalB, -1));
+    const avantHierB = instantDuJour(jourSuivant(aujourdhuiLocalB, -2));
+    const id = await sortirUnPretPourB1(appareilId, avantHierB, hierB);
+
+    const prets = await listerPretsDuClient(ADV_B, CLIENT_B1, clientApp());
+    expect(prets.find((p) => p.id === id)?.enRetard).toBe(true);
   });
 });
 

@@ -41,9 +41,8 @@ L'appareil repasse alors disponible — ou en révision si la case a été coch�
 Un prêt est en retard dès que sa date de retour prévue est dépassée et qu'il n'a pas encore été retourné. Cette situation apparaît :
 
 - sur le **tableau de bord**, dans un bloc dédié listant chaque prêt en retard avec un lien vers son intervention ;
-- directement sur la carte **Prêt** de l'intervention concernée.
-
-La fiche du client liste aussi ses prêts, mais seulement par leur état « en cours » ou « retourné », sans signaler spécifiquement un retard.
+- directement sur la carte **Prêt** de l'intervention concernée ;
+- sur la **fiche du client**, à côté de l'état « en cours » du prêt concerné.
 
 ![La carte « Prêt » d'un appareil en retard](../captures/intervention-pret-en-retard--clair--1280.png)
 

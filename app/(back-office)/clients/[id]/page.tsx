@@ -923,12 +923,19 @@ export default async function PageClient({
                         {designationAppareilPret.get(pret.appareilId) ??
                           ouTiret(null)}
                       </Link>
-                      <span className="text-app-encre-faible text-12 font-bold">
-                        {dateCivile(pret.dateSortie)}
-                        {t("ponctuation.separateur")}
-                        {pret.dateRetourReelle === null
-                          ? t("client.prets.en_cours")
-                          : t("client.prets.retourne")}
+                      <span className="flex min-w-0 flex-wrap items-center gap-1.5 text-app-encre-faible text-12 font-bold">
+                        <span className="wrap-anywhere">
+                          {dateCivile(pret.dateSortie)}
+                          {t("ponctuation.separateur")}
+                          {pret.dateRetourReelle === null
+                            ? t("client.prets.en_cours")
+                            : t("client.prets.retourne")}
+                        </span>
+                        {pret.enRetard ? (
+                          <Badge ton="rouge">
+                            {t("client.prets.en_retard")}
+                          </Badge>
+                        ) : null}
                       </span>
                       {pret.bonDocumentId === null ? null : (
                         <a

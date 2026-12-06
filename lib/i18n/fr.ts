@@ -5349,6 +5349,7 @@ export const fr = {
   "client.prets.aucun": "Aucun prêt pour ce client.",
   "client.prets.en_cours": "En cours",
   "client.prets.retourne": "Retourné",
+  "client.prets.en_retard": "En retard",
 
   // ── « PRÊTS EN RETARD » AU TABLEAU DE BORD ───────────────────────────────
   "tableau_de_bord.prets_en_retard.titre": "Prêts en retard",
