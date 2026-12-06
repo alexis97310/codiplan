@@ -9977,3 +9977,34 @@ Elle ne touche aucun autre gabarit ni aucune autre colonne : les cinq colonnes d
 > Si un gabarit futur doit explicitement DISTINGUER « vide = ne pas toucher » de « vide = effacer » pour une même colonne (deux lignes qui veulent dire deux choses différentes), cette décision ne répond pas d'avance : elle a tranché qu'une cellule vide, sur ces trois colonnes, veut TOUJOURS dire « ne pas toucher » à la MODIFICATION. Si une colonne EXPOSÉE sort un jour de `champsEquipementVidesEnModification` sans y entrer dans l'intention d'Alexis, le défaut d'avant 9LBN reviendrait pour elle.
 
 Portée : `lib/imports/modeles.ts` (`champsEquipementVidesEnModification`), `lib/imports/application.ts` (`ModificationPreparee.champsConservesSiVides`, `appliquerLeLotDeEquipements`), `lib/imports/annulation.ts` (`annulerLeLotDeEquipements`), `tests/isolation/application-import-materiel.test.ts`.
+
+## D297 — LES RELANCES « SUITES À DONNER » DEVIENDRONT UNE TÂCHE PLANIFIÉE QUOTIDIENNE, PAS UN CALCUL À LA VISITE (décision d'Alexis 12-A, 06/12/2026 ; 9LBO-ETUDE-RELANCES-TACHE-QUOTIDIENNE)
+
+### CE QUI CHANGE
+
+`devisEnRetard`/`accordAttenduEnRetard` (`lib/suite-a-donner/depot.ts`) calculent aujourd'hui les deux relances de
+l'écran « Suites à donner » À LA VISITE de l'écran, sous le contexte de la session qui l'a ouvert — le docblock du
+fichier le disait explicitement : « LES RELANCES SONT DES LECTURES, JAMAIS UNE TÂCHE PLANIFIÉE ». **Cette phrase est
+rouverte** : Alexis a décidé que le calcul doit tourner UNE FOIS PAR JOUR, tôt le matin, en tâche de fond, pour
+chaque société et à son heure locale (règle déjà normative, 3.18 du chapitre 10 — non inventée par cette décision).
+
+### CE QUI N'A PAS CHANGÉ ICI
+
+**Aucun code, aucune migration dans ce ticket** : 9LBO est une étude. Le plan complet — déclencheur comparé (cron
+Vercel contre flux GitHub Actions planifié), le chemin d'exécution par société (`avecSociete`, sans rôle neuf),
+le blocage identifié et résolu pour l'énumération des sociétés (`codiplan_app` ne peut lister aucune société ; la
+lecture se fait hors de l'application, patron `scripts/horizon-feries.mts`), ce que devient l'écran, la transition
+et le découpage en cinq lots — est écrit dans `docs/propositions/9LBO-ETUDE-RELANCES-TACHE-QUOTIDIENNE/plan.md`.
+Ni `codiplan_reporting` ni une nouvelle forme de politique RLS ne sont nécessaires (vérifié table par table).
+
+### CONDITION DE RÉOUVERTURE, vérifiable
+
+> Tant que la tâche planifiée n'est pas active EN PRODUCTION sur toutes les sociétés, l'écran garde son calcul
+> actuel à la visite — cette décision ne le retire pas d'elle-même, le dernier lot du plan (E) le fait, et seulement
+> après que les lots B à D ont été éprouvés. Si le déclencheur choisi à l'implémentation (point 1 du plan) n'est
+> ni un cron Vercel ni un flux GitHub Actions planifié, cette décision ne répond pas d'avance de ses limites — elle
+> n'a comparé que ces deux-là, les seuls compatibles avec l'hébergement déjà retenu (Vercel + Neon).
+
+Portée : `lib/suite-a-donner/depot.ts`, `lib/notifications/depot.ts`,
+`app/(back-office)/interventions/suites-a-donner/page.tsx` — aucun n'est modifié par CE ticket ; portée documentaire
+seulement, pour le futur lot qui implémentera le plan.
