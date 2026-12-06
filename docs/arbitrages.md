@@ -9935,3 +9935,23 @@ Elle ne corrige pas les points 2 à 5 de la recherche « autres lectures » de 9
 > Le jour où un NEUVIÈME geste de lien d'accès (bureau, technicien, ou un futur troisième type de compte interne) s'ajoute, cette décision s'applique : il passe par `habilitationDansLaSocieteActive` et refuse `acces_retire` dans le même ordre que les huit gestes ci-dessus, plutôt que d'inventer une quatrième lecture. Le jour où les points 2-5 de la recherche de 9LB9 sont rouverts (un rapport ou un export qui compterait par erreur un accès retiré comme actif), cette décision ne répond pas d'avance : elle n'a mesuré que les huit gestes de lien et l'« Accès à ouvrir ».
 
 Portée : `lib/auth/lien-d-acces.ts` (`MotifRefusAccesPartage`, `habilitationDansLaSocieteActive`, `HabilitationSociete`), `lib/auth/acces-bureau.ts` (`compteDeBureauMembre`, `roleDuCompteDeBureauMembre`, les quatre gestes bureau), `lib/auth/acces-technicien.ts` (`MotifRefusAcces`, `technicienMembreEtActif`), `app/api/equipe/envoyer-acces/tous/route.ts`, `app/(back-office)/parametres/equipe/page.tsx`, `app/(back-office)/parametres/equipe/presentation.ts`, `lib/i18n/fr.ts`, `tests/isolation/acces-bureau.test.ts`, `tests/isolation/acces-technicien.test.ts`, `tests/unit/equipe/envoyer-acces-tous.test.ts`.
+
+## D295 — LA FICHE CLIENT SIGNALE EN ROUGE UN PRÊT « EN RETARD » (décision d'Alexis du 06/12/2026, 11-A ; 9LBM-PRET-RETARD-FICHE-CLIENT)
+
+### CE QUI A ÉTÉ MESURÉ
+
+Le guide (`docs/guide/pret.md`) disait, depuis 9LBE, que la fiche client liste ses prêts « seulement par leur état "en cours" ou "retourné", sans signaler spécifiquement un retard » — alors même que la même notion (`pretEnRetard`, `lib/prets/retard.ts`) est déjà affichée ailleurs pour le MÊME prêt : la carte « Prêt » de la fiche intervention (badge rouge) et le bloc « Prêts en retard » du tableau de bord. Un gestionnaire ouvrant la fiche d'un client ne pouvait pas savoir, sans ouvrir chaque intervention, lequel de ses prêts en cours était en retard.
+
+### LA DÉCISION
+
+**`listerPretsDuClient` (`lib/prets/depot.ts`) rend désormais `enRetard`**, calculé par la MÊME fonction pure, `pretEnRetard`, et le MÊME jour civil — celui de la société active, lu en base à chaque appel (I7) — que `listerPretsEnCours` : aucune seconde règle, aucune date en dur. Un prêt déjà retourné n'est jamais en retard, quelle que soit la date de son retour réel (la fonction pure le garantit déjà). La fiche client affiche ce fait par le composant `Badge` existant (`ton="rouge"`, déjà utilisé sur la fiche intervention pour le même sens), à côté de « En cours » — jamais à la place, les deux cohabitent.
+
+### CE QUE CETTE DÉCISION N'EST PAS
+
+Elle n'invente aucune nouvelle notion de retard : `pretEnRetard` existait déjà, inchangée. Elle ne touche à aucun schéma, aucune politique RLS, aucune capacité — `listerPretsDuClient` n'exigeait déjà aucune capacité d'écriture, et continue de n'en exiger aucune pour LIRE. Elle ne change rien à la fiche intervention ni au tableau de bord, qui portaient déjà ce badge.
+
+### CONDITION DE RÉOUVERTURE, vérifiable
+
+> Si un jour la fiche client doit distinguer un retard « léger » d'un retard « ancien » (un second seuil), cette décision ne répond pas d'avance : elle n'a posé qu'un fait binaire, au même titre que la fiche intervention et le tableau de bord. Si `pretEnRetard` change de définition (lib/prets/retard.ts), les trois écrans qui la lisent — fiche intervention, tableau de bord, fiche client — changent ensemble, par construction : aucun des trois ne recopie la règle.
+
+Portée : `lib/prets/depot.ts` (`listerPretsDuClient`, `PretDuClient`), `app/(back-office)/clients/[id]/page.tsx`, `lib/i18n/fr.ts` (`client.prets.en_retard`), `docs/guide/pret.md`, `tests/isolation/prets.test.ts`, `tests/e2e/9l61-prets-ecrans-bureau.spec.ts`.
