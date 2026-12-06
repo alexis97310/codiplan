@@ -27,6 +27,11 @@ const DOSSIER_CAPTURES = join(
 /** `avant` depuis le worktree au commit pré-lot, `apres` depuis le code courant (par défaut). */
 const SUFFIXE = process.env.CAPTURE_SUFFIXE ?? "apres";
 
+// `beforeAll` écrit en base (client/site/intervention/appareil/prêt) : sous
+// `fullyParallel`, deux workers pourraient le rejouer en même temps sur la
+// même ligne (tests/unit/e2e-mise-en-scene.test.ts).
+test.describe.configure({ mode: "serial" });
+
 const CLIENT_9LBM = uuidv7();
 const SITE_9LBM = uuidv7();
 const INTERVENTION_9LBM = uuidv7();
