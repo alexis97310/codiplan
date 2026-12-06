@@ -9955,3 +9955,25 @@ Elle n'invente aucune nouvelle notion de retard : `pretEnRetard` existait déjà
 > Si un jour la fiche client doit distinguer un retard « léger » d'un retard « ancien » (un second seuil), cette décision ne répond pas d'avance : elle n'a posé qu'un fait binaire, au même titre que la fiche intervention et le tableau de bord. Si `pretEnRetard` change de définition (lib/prets/retard.ts), les trois écrans qui la lisent — fiche intervention, tableau de bord, fiche client — changent ensemble, par construction : aucun des trois ne recopie la règle.
 
 Portée : `lib/prets/depot.ts` (`listerPretsDuClient`, `PretDuClient`), `app/(back-office)/clients/[id]/page.tsx`, `lib/i18n/fr.ts` (`client.prets.en_retard`), `docs/guide/pret.md`, `tests/isolation/prets.test.ts`, `tests/e2e/9l61-prets-ecrans-bureau.spec.ts`.
+
+## D296 — IMPORT D'ÉQUIPEMENTS : UNE CELLULE VIDE SUR RÉFÉRENCE INTERNE, LOCALISATION OU CRITICITÉ NE REMET PLUS UNE MACHINE EXISTANTE À VIDE, À LA MODIFICATION (décision d'Alexis 2-1 du 06/12/2026 ; 9LBN-IMPORT-CELLULE-VIDE-GARDE-VALEUR)
+
+### CE QUI A ÉTÉ MESURÉ
+
+9L40 (25/11/2026) a fermé ce défaut pour cinq colonnes que le gabarit « équipements » n'EXPOSE JAMAIS (`annee_fabrication`, `facture_origine`, les trois dates) : une cellule qui n'existe dans AUCUNE ligne du gabarit ne pouvait, avant 9L40, qu'effacer une valeur saisie à la main dès qu'une AUTRE colonne motivait une modification. Il s'est arrêté sur trois colonnes que le gabarit EXPOSE réellement — « Référence interne », « Localisation », « Criticité » (`preparerUnEquipement`, `lib/imports/modeles.ts`) — où le même défaut se pose différemment : la cellule n'y est pas TOUJOURS vide, elle l'est parfois, LIGNE PAR LIGNE. Une ligne qui modifie la localisation et laisse la criticité vide remettait la fiche à `normale`, et une référence interne vide la remettait à `null` — silencieusement, pour toute ligne jugée « modifiée » pour une autre raison.
+
+### LA DÉCISION
+
+**À la MODIFICATION, une cellule vide sur ces trois colonnes laisse la fiche à la valeur qu'elle porte déjà** ; une cellule REMPLIE continue de s'écrire comme avant. La garde se calcule désormais LIGNE PAR LIGNE (`champsEquipementVidesEnModification`, `lib/imports/modeles.ts`), jamais pour tout le gabarit comme `CHAMPS_EQUIPEMENTS_JAMAIS_ECRASES` (9L40) : ces trois colonnes PEUVENT porter une cellule, et une ligne qui la remplit doit continuer à l'écrire. **À la CRÉATION, rien ne change** : une cellule vide prend le défaut du schéma (`normale` pour la criticité, `null` pour les deux autres) — il n'y a rien à conserver sur une fiche qui n'existe pas encore.
+
+L'ANNULATION porte la même garde, par ligne : `annulerLeLotDeEquipements` (`lib/imports/annulation.ts`) exclut ces mêmes champs de la comparaison « modifiee_depuis » quand leur cellule était vide — l'import ne les a pas écrits, les comparer rejetterait l'annulation sur la foi d'une colonne qu'il n'a jamais touchée (même raison, déjà posée, pour les trois parents à la MODIFICATION). La restauration elle-même ne change pas : elle rend `valeurs_avant`, la lecture complète d'AVANT l'écriture (`lireAvant`), déjà correcte avant ce ticket.
+
+### CE QUE CETTE DÉCISION N'EST PAS
+
+Elle ne touche aucun autre gabarit ni aucune autre colonne : les cinq colonnes de 9L40 gardent leur garde fixe, inchangée, parce qu'elles ne sont JAMAIS exposées — leur cas ne se pose pas ligne par ligne. Elle n'ajoute aucune aide ni aucune mention dans le gabarit (les libellés de colonnes, `COLONNES_EQUIPEMENTS`) ni dans `docs/guide/bureau.md` : ni l'un ni l'autre ne décrit aujourd'hui ces colonnes une par une — il n'y a rien à amender tant que cette description n'existe pas.
+
+### CONDITION DE RÉOUVERTURE, vérifiable
+
+> Si un gabarit futur doit explicitement DISTINGUER « vide = ne pas toucher » de « vide = effacer » pour une même colonne (deux lignes qui veulent dire deux choses différentes), cette décision ne répond pas d'avance : elle a tranché qu'une cellule vide, sur ces trois colonnes, veut TOUJOURS dire « ne pas toucher » à la MODIFICATION. Si une colonne EXPOSÉE sort un jour de `champsEquipementVidesEnModification` sans y entrer dans l'intention d'Alexis, le défaut d'avant 9LBN reviendrait pour elle.
+
+Portée : `lib/imports/modeles.ts` (`champsEquipementVidesEnModification`), `lib/imports/application.ts` (`ModificationPreparee.champsConservesSiVides`, `appliquerLeLotDeEquipements`), `lib/imports/annulation.ts` (`annulerLeLotDeEquipements`), `tests/isolation/application-import-materiel.test.ts`.
