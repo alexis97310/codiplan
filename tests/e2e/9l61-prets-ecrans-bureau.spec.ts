@@ -349,6 +349,24 @@ for (const largeur of [1280, 375] as const) {
     await expect(page).toHaveURL(new RegExp(INTERVENTION_RETARD));
   });
 
+  test(`à ${largeur} px — la fiche client signale le prêt en retard (9LBM-PRET-RETARD-FICHE-CLIENT)`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: largeur, height: 1000 });
+    await ouvrirUneSession(page);
+    await page.goto(`/clients/${CLIENT_9L61}`);
+    await expect(
+      page.getByRole("heading", { name: fr["client.prets.titre"] }),
+    ).toBeVisible();
+    const ligne = page.locator("li", {
+      hasText: "9L61 appareil en retard",
+    });
+    await expect(ligne.getByText(fr["client.prets.en_cours"])).toBeVisible();
+    await expect(
+      ligne.getByText(fr["client.prets.en_retard"], { exact: true }),
+    ).toBeVisible();
+  });
+
   test(`à ${largeur} px — un technicien ne voit aucun geste de prêt`, async ({
     page,
   }) => {
