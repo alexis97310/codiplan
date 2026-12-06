@@ -57,6 +57,15 @@ export type TypeDImport = {
   /** La notion imposée, quand le titre en est une. */
   readonly vocabulaire?: "site";
   readonly detail: CleTraduction;
+  /**
+   * UNE SECONDE LIGNE D'AIDE, QUAND `detail` NE SUFFIT PAS À PRÉVENIR UN
+   * CONTRESENS (9LBS, D296) : sur les équipements, une cellule vide à la
+   * MODIFICATION garde la valeur déjà enregistrée plutôt que de l'effacer —
+   * un fait qui ne se devine pas à la lecture de `detail` seul, et qu'une
+   * personne qui veut au contraire VIDER un champ doit savoir faire sur la
+   * fiche de la machine.
+   */
+  readonly detailCaseVide?: CleTraduction;
   /** Sait-on l'appliquer, et pas seulement le contrôler ? */
   readonly complet: boolean;
   /**
@@ -150,6 +159,7 @@ export const TYPES_DIMPORT: readonly TypeDImport[] = [
     cle: "equipements",
     titre: "imports.type.equipements",
     detail: "imports.type.equipements_detail",
+    detailCaseVide: "imports.type.equipements_detail_case_vide",
     complet: true,
     // Ses trois parents se nomment DÉJÀ séparément (client_introuvable,
     // site_introuvable, modele_introuvable) : ce type n'émet jamais le motif

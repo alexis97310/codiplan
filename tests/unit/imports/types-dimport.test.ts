@@ -116,7 +116,17 @@ describe("la liste des types dit la vérité sur ce qu'on sait appliquer", () =>
       } else {
         expect(estCleTraduction(type.titre)).toBe(true);
       }
+      if (type.detailCaseVide !== undefined) {
+        expect(estCleTraduction(type.detailCaseVide)).toBe(true);
+      }
     }
+  });
+
+  it("les équipements portent l'aide « case vide » (9LBS, D296)", () => {
+    const equipements = TYPES_DIMPORT.find((type) => type.cle === "equipements");
+    expect(equipements?.detailCaseVide).toBe(
+      "imports.type.equipements_detail_case_vide",
+    );
   });
 });
 

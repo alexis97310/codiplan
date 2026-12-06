@@ -1070,6 +1070,11 @@ export const fr = {
   // définition — « le lieu où elle est installée » —, jamais par le mot.
   "imports.type.equipements_detail":
     "Les machines elles-mêmes. Chacune désigne son modèle, son client et le lieu où elle est installée ; sans numéro de série lisible, la fiche entre à compléter.",
+  // 9LBS, D296 : à la modification, une case laissée vide sur la référence
+  // interne, la localisation ou la criticité ne doit pas être lue comme
+  // « effacer » — c'est le défaut mesuré que 9LBN a fermé.
+  "imports.type.equipements_detail_case_vide":
+    "À la modification d'une machine déjà connue, laisser une case vide sur la référence interne, la localisation ou la criticité ne change rien : la valeur déjà enregistrée est conservée. Pour effacer la référence interne ou la localisation, ou pour changer la criticité, faites-le directement sur la fiche de la machine.",
   // L'ARCHIVE SAV (REPRISE-HISTORIQUE, D127). Le détail dit les trois faits
   // de l'arbitrage — close, sans temps, sans machine créée — parce que c'est
   // ce qu'un lecteur doit savoir AVANT de déposer 1 996 lignes.

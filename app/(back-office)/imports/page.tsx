@@ -314,6 +314,14 @@ export default async function PageImports({
                       <span className="text-app-encre-faible text-12 font-bold">
                         {t(type.detail)}
                       </span>
+                      {type.detailCaseVide !== undefined && (
+                        <span
+                          data-detail-case-vide
+                          className="text-app-encre-faible text-12 font-bold"
+                        >
+                          {t(type.detailCaseVide)}
+                        </span>
+                      )}
                       {ligneImporterApres(type) !== null && (
                         <span
                           data-importer-apres

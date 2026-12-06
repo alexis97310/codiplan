@@ -94,6 +94,8 @@ L'écran **Absences** montre un calendrier par technicien. Déclarer une absence
 
 L'écran **Imports** permet de déposer un fichier `.xlsx` (clients, sites, parc, contacts...). Aucun import n'est jamais appliqué directement : un rapport de contrôle liste d'abord ce qui sera créé, modifié ou rejeté. Ce n'est qu'après avoir vérifié ce rapport que le bouton **Appliquer** devient disponible. Un import déjà appliqué peut être annulé.
 
+Pour mettre à jour le parc, une case laissée vide sur la référence interne, la localisation ou la criticité d'une machine déjà connue ne modifie pas la valeur déjà enregistrée. Pour effacer la référence interne ou la localisation, ou pour changer la criticité, il faut le faire directement sur la fiche de la machine.
+
 ![Imports](../captures/imports--clair--1280.png)
 
 ![Rapport d'un import](../captures/imports-rapport--clair--1280.png)
