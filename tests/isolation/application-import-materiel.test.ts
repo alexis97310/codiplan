@@ -885,8 +885,7 @@ describe("9LBN — une cellule vide, sur ces trois colonnes, ne remet jamais une
     ]);
     expect(creations).toBe(1);
     expect(
-      (await appliquerLeLotDeEquipements(SESSION, lotId, clientApp()))
-        .applique,
+      (await appliquerLeLotDeEquipements(SESSION, lotId, clientApp())).applique,
     ).toBe(true);
     const machine = await lireMachineEtendue("R6M-CREATION-CRITICITE-VIDE");
     expect(machine?.criticite).toBe("normale");
