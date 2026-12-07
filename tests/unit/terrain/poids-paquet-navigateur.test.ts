@@ -279,9 +279,7 @@ describe("le détecteur, mis à l'épreuve", () => {
         join(depot, "app", "mobile", "page.tsx"),
       ]);
 
-      expect(modulesLocaux.has(join(depot, "lib", "i18n", "fr.ts"))).toBe(
-        true,
-      );
+      expect(modulesLocaux.has(join(depot, "lib", "i18n", "fr.ts"))).toBe(true);
     } finally {
       rmSync(depot, { recursive: true, force: true });
     }

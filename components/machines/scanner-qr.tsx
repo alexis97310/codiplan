@@ -54,7 +54,10 @@ const CLE_PAR_ISSUE: Record<IssueAffichee["suite"], CleTraductionPartage> = {
   hors_ligne: "machine.scanner.hors_ligne",
 };
 
-const CLE_PAR_ETAT: Record<Exclude<EtatLecteur, "active">, CleTraductionPartage> = {
+const CLE_PAR_ETAT: Record<
+  Exclude<EtatLecteur, "active">,
+  CleTraductionPartage
+> = {
   demande: "machine.scanner.demande_autorisation",
   refusee: "machine.scanner.refusee",
   absente: "machine.scanner.absente",

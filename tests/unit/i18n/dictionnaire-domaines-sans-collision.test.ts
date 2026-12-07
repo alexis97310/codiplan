@@ -31,7 +31,9 @@ describe("dictionnaire par domaine, sans collision silencieuse (9LBU)", () => {
   });
 
   it("aucune clé n'est déclarée dans deux fichiers sources à la fois", () => {
-    const sources: ReadonlyArray<readonly [string, Readonly<Record<string, unknown>>]> = [
+    const sources: ReadonlyArray<
+      readonly [string, Readonly<Record<string, unknown>>]
+    > = [
       ["reste", reste],
       ["partage", partage],
       ["terrain", terrain],

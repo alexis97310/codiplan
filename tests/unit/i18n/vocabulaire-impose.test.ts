@@ -234,7 +234,22 @@ export function ecartsDeSynonyme(
     );
 }
 
-const SOURCE_REELLE = readFileSync(join(RACINE, CHEMIN_DICTIONNAIRE), "utf8");
+/**
+ * Les fichiers de domaine (D298, lot 9LBU) — depuis ce lot, une entrée
+ * partagée entre espaces (dont `vocabulaire.agence`/`vocabulaire.site`) peut
+ * vivre dans `partage.ts` plutôt que dans `fr.ts` : le mot imposé s'y écrit
+ * donc aussi, et ce gardien doit le lire là pour rester un témoin réel plutôt
+ * qu'une règle verte sans rien regarder. Liste fermée, à étendre par le lot
+ * qui ajoute `back-office.ts`/`portail.ts`/`sans-session.ts`/`e2e.ts`.
+ */
+const CHEMINS_DOMAINES = [
+  "lib/i18n/domaines/partage.ts",
+  "lib/i18n/domaines/terrain.ts",
+];
+
+const SOURCE_REELLE = [CHEMIN_DICTIONNAIRE, ...CHEMINS_DOMAINES]
+  .map((chemin) => readFileSync(join(RACINE, chemin), "utf8"))
+  .join("\n");
 
 const NOTIONS: NotionImposee[] = ["agence", "site"];
 
