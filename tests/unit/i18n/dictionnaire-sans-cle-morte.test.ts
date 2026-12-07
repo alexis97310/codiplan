@@ -103,14 +103,15 @@ const PREFIXES_DYNAMIQUES: readonly string[] = [
 const CHEMIN_DICTIONNAIRE = "lib/i18n/fr.ts";
 
 /**
- * Les fichiers de domaine (D298, lot 9LBU) — chacun contient trivialement
- * les clés qu'il déclare, exactement comme `lib/i18n/fr.ts` contenait
- * trivialement chaque clé avant ce découpage. Liste fermée, à étendre par le
- * lot qui ajoute `back-office.ts`/`portail.ts`/`sans-session.ts`/`e2e.ts`.
+ * Les fichiers de domaine (D298, lot 9LBU, étendu par 9LBY) — chacun contient
+ * trivialement les clés qu'il déclare, exactement comme `lib/i18n/fr.ts`
+ * contenait trivialement chaque clé avant ce découpage. Liste fermée, à
+ * étendre par le lot qui ajoute `back-office.ts`/`portail.ts`/`e2e.ts`.
  */
 const CHEMINS_DOMAINES = [
   "lib/i18n/domaines/partage.ts",
   "lib/i18n/domaines/terrain.ts",
+  "lib/i18n/domaines/sans-session.ts",
 ];
 
 /** Le dépôt entier, sources TypeScript, hors le dictionnaire et ses fichiers de domaine. */
