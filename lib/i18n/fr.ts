@@ -51,16 +51,21 @@
  * porte les clés appelées depuis au moins deux espaces ; `terrain.ts` porte
  * celles appelées UNIQUEMENT depuis l'espace terrain (mesure par recherche
  * littérale, plan 9LBP §1.3, étendue aux modules `lib/` que le terrain
- * importe). `reste` porte, pour l'instant, tout ce qui n'a pas encore été
- * trié par espace (bureau, portail, sans-session — lots B à D du plan). Un
+ * importe) ; `sans-session.ts` (lot 9LBY) porte celles appelées UNIQUEMENT
+ * depuis l'espace sans session et l'espace après-session sans chrome
+ * (connexion, enrôlement, premier accès, mot de passe oublié, santé,
+ * arrivée, installation). `reste` porte, pour l'instant, tout ce qui n'a pas
+ * encore été trié par espace (bureau, portail — lots B et D du plan). Un
  * composant client du terrain importe `t`/`estCleTraduction` depuis
- * `./domaines/terrain`, jamais d'ici : cela n'entraîne que `partage.ts` +
- * `terrain.ts`, pas les ~3400 clés de `reste`. `fr`, lui, continue de voir la
- * totalité — `{...reste, ...partage, ...terrain}` reste plat (D26 intact :
- * la forme ne change pas, seul le nombre de fichiers qui la composent
- * change).
+ * `./domaines/terrain` (sans session, `./domaines/sans-session`), jamais
+ * d'ici : cela n'entraîne que `partage.ts` + son propre domaine, pas les
+ * clés de `reste`. `fr`, lui, continue de voir la totalité —
+ * `{...reste, ...partage, ...terrain, ...sansSession}` reste plat (D26
+ * intact : la forme ne change pas, seul le nombre de fichiers qui la
+ * composent change).
  */
 import { partage } from "./domaines/partage";
+import { sansSession } from "./domaines/sans-session";
 import { terrain } from "./domaines/terrain";
 
 /**
@@ -81,19 +86,6 @@ export const reste = {
   "selecteur.choix_requis": "Choisissez une proposition dans la liste.",
   "theme.societe": "Charte de la société",
   "theme.neutre": "Thème neutre CODIPLAN",
-  "connexion.titre": "Connexion",
-  "connexion.accroche": "Identifiez-vous pour accéder à votre société.",
-  "connexion.email": "Adresse électronique",
-  "connexion.mot_de_passe": "Mot de passe",
-  "connexion.valider": "Se connecter",
-  "connexion.code": "Code à six chiffres",
-  "connexion.code.valider": "Valider le code",
-  "connexion.code.secours.champ": "Code de secours",
-  "connexion.apres_enrolement":
-    "Votre second facteur est actif. Reconnectez-vous en présentant votre code : la session qui porte vos droits est celle qui a présenté le facteur.",
-  "arrivee.entrer.portail": "Voir votre parc",
-  "arrivee.entrer.planning": "Ouvrir le planning",
-  "arrivee.entrer.terrain": "Ouvrir ma journée",
   "vgp.periodicite_requise":
     "Déclarer cette machine soumise exige une périodicité : sans elle, personne ne sait quand la prochaine visite est due.",
   "vgp.reference_requise":
@@ -188,89 +180,6 @@ export const reste = {
   "portail.tarifs.regle_titre": "Règle de comptage du temps facturé",
   "portail.tarifs.forfaits_titre": "Forfaits",
   "portail.tarifs.forfaits_vide": "Aucun forfait n'est actif pour l'instant.",
-  "premier_acces.titre": "Premier accès",
-  "premier_acces.bienvenue": "Bienvenue",
-  "premier_acces.accroche":
-    "Choisissez votre mot de passe. Ce lien ne sert qu'une fois et reste valable une heure.",
-  "premier_acces.compte": "Compte",
-  "premier_acces.mot_de_passe": "Nouveau mot de passe",
-  "premier_acces.confirmation": "Confirmez le mot de passe",
-  "premier_acces.regle_longueur": "8 caractères ou plus",
-  "premier_acces.regle_confirmation": "Identique à la confirmation",
-  "premier_acces.conseil_telephone":
-    "Sur le téléphone : ajoutez CODIPLAN à l'écran d'accueil (menu du navigateur › « Sur l'écran d'accueil »).",
-  "premier_acces.valider": "Enregistrer mon mot de passe",
-  "premier_acces.lien_invalide.titre": "Ce lien n'est plus valide",
-  "premier_acces.lien_invalide.texte":
-    "Un lien d'accès ne sert qu'une fois et reste valable une heure. Demandez-en un nouveau à la personne qui vous l'a transmis.",
-  "premier_acces.lien_invalide.action": "Aller à la connexion",
-  "premier_acces.sans_jeton":
-    "Ce lien de premier accès est incomplet. Demandez un nouveau lien à votre administrateur.",
-  "premier_acces.refuse":
-    "Ce lien n'est plus valide, ou le mot de passe n'a pas été accepté. Demandez un nouveau lien à votre administrateur.",
-  "premier_acces.discordance":
-    "Les deux mots de passe saisis ne sont pas identiques.",
-  "premier_acces.trop_court":
-    "Le mot de passe doit compter au moins huit caractères.",
-  "premier_acces.abouti":
-    "Votre mot de passe est enregistré. Connectez-vous avec.",
-  "enrolement.titre": "Activer votre second facteur",
-  "enrolement.accroche":
-    "Votre rôle exige un second facteur d'authentification. Cette étape est obligatoire et ne se fait qu'une fois.",
-  "enrolement.definitif":
-    "Une fois activé, ce code vous sera demandé à chaque connexion ; il ne se désactive pas. Téléphone perdu : prévenez l'administrateur de la plateforme.",
-  "enrolement.mot_de_passe":
-    "Confirmez votre mot de passe pour afficher la clé",
-  "enrolement.reveler": "Afficher la clé",
-  "enrolement.cle": "Clé à saisir dans votre application d'authentification",
-  "enrolement.cle.aide":
-    "Ajoutez cette clé à votre application d'authentification, puis saisissez le code qu'elle affiche.",
-  "enrolement.qr.titre":
-    "QR code à scanner avec votre application d'authentification",
-  "enrolement.codes_secours": "Codes de secours",
-  "enrolement.codes_secours.aide":
-    "Notez-les maintenant : ils restent affichés jusqu'à la confirmation de l'activation, plus jamais après. Chacun ne sert qu'une fois, si vous perdez votre application.",
-  "enrolement.code": "Code affiché par votre application",
-  "enrolement.confirmer": "Confirmer l'activation",
-  "enrolement.code_invalide":
-    "Ce code n'est pas valide. Vérifiez l'heure de votre appareil, puis réessayez avec le code affiché à l'instant.",
-  "arrivee.titre": "Vous êtes connecté",
-  "arrivee.accroche":
-    "Votre compte, la société sur laquelle vous travaillez, et par où entrer.",
-  "arrivee.compte": "Compte",
-  "arrivee.email": "Adresse électronique",
-  "arrivee.societe": "Société active",
-  "arrivee.role": "Rôle",
-  "arrivee.sans_societe":
-    "Aucune société active, et aucune habilitation sur ce compte. Contactez l'administrateur de votre société.",
-  "arrivee.choix.titre": "Choisir la société sur laquelle travailler",
-  "arrivee.choix.aide":
-    "Vous êtes habilité sur plusieurs sociétés. Une seule est active à la fois, et tout ce que vous verrez ensuite lui appartient.",
-  "arrivee.choix.aide_une":
-    "Cette société est associée à votre compte. Tout ce que vous verrez ensuite lui appartient.",
-  "arrivee.choix.activer": "Travailler sur cette société",
-  "arrivee.choix.active": "Société active",
-  "arrivee.choix.sans_nom": "Société sans nom lisible",
-  "arrivee.attente.titre": "Invitation en attente",
-  "arrivee.attente.aide":
-    "Une société souhaite vous donner accès au parc d'un de ses clients. Tant que vous n'avez pas répondu, rien n'est ouvert.",
-  "arrivee.attente.milieu": "vous donne accès au parc de",
-  "arrivee.attente.sans_nom": "une société",
-  "arrivee.attente.client_sans_nom": "un client",
-  "arrivee.attente.accepter": "Accepter",
-  "arrivee.attente.refuser": "Refuser",
-  "arrivee.attente.refus.introuvable":
-    "Cette invitation n'est plus valable — elle a peut-être déjà été traitée.",
-  "role.admin_plateforme": "Administrateur de plateforme",
-  "role.editeur_commercial": "Administration commerciale éditeur",
-  "role.editeur_support": "Support éditeur",
-  "role.admin_societe": "Administrateur de société",
-  "role.direction": "Direction",
-  "role.responsable_materiel": "Responsable matériel",
-  "role.responsable_sav": "Responsable SAV",
-  "role.adv": "ADV",
-  "role.technicien": "Technicien",
-  "role.client": "Client",
   "client.titre": "Clients",
   "client.raison_sociale": "Raison sociale",
   "client.code_externe": "Code externe",
@@ -3052,23 +2961,6 @@ export const reste = {
   "jour.court.5": "Ven",
   "jour.court.6": "Sam",
   "jour.court.7": "Dim",
-  "sante.titre": "État de l'installation",
-  "sante.sous_titre":
-    "Cette page ne demande aucun compte et ne montre jamais d'adresse, de nom de base ni d'identifiant.",
-  "sante.base": "La base de données répond",
-  "sante.role": "Le rôle de connexion est le bon",
-  "sante.role_explication":
-    "L'application doit se connecter avec un rôle non propriétaire, faute de quoi le cloisonnement entre sociétés ne s'applique pas.",
-  "sante.migrations": "Les migrations sont à jour",
-  "sante.migration_manquante": "Migration non appliquée",
-  "sante.societes": "Sociétés enregistrées",
-  "sante.comptes": "Comptes enregistrés",
-  "sante.oui": "oui",
-  "sante.non": "non",
-  "sante.non_lisible": "non lisible d’ici",
-  "sante.tout_va_bien": "L'installation répond et paraît complète.",
-  "sante.quelque_chose_cloche":
-    "Quelque chose ne va pas : les lignes marquées « non » ci-dessous disent quoi.",
   "pagination.page": "Page",
   "pagination.sur": "sur",
   "pagination.precedent": "← Page précédente",
@@ -3503,11 +3395,6 @@ export const reste = {
   "acces9dj.e2e.nom": "9DJ-ACC — Compte à activer",
   "acces9dj.e2e.client": "9DJ-ACC — Client de l'épreuve",
   "acces9dj.e2e.site": "9DJ-ACC — Lieu de l'épreuve",
-  "mot_de_passe_oublie.titre": "Mot de passe oublié",
-  "mot_de_passe_oublie.texte":
-    "Demandez un nouveau lien d'accès à votre administrateur.",
-  "mot_de_passe_oublie.retour": "Retour à la connexion",
-  "connexion.mot_de_passe_oublie": "Mot de passe oublié ?",
   "captures9dj.e2e.nom": "CAPTURES9DJ — Technicien de la capture",
   "terrain9di.e2e.client": "9DI — Client de l'épreuve",
   "terrain9di.e2e.site": "9DI — Lieu de l'épreuve",
@@ -3582,36 +3469,6 @@ export const reste = {
   "demandes.fiche.suite_donnee": "Suite donnée",
   "demandes.fiche.creer_intervention": "Créer l'intervention",
   "intervention.creation.choisir_nature_demande": "Sélectionner une nature",
-  "connexion.titre_page": "Se connecter",
-  "connexion.accroche_page":
-    "Avec l'adresse et le mot de passe choisis à votre premier accès.",
-  "connexion.cadre.titre": "Du coup de fil à la facture, sans rien recopier.",
-  "connexion.cadre.puce_planning":
-    "Planifier sans changer de page, les créneaux libres sous les yeux",
-  "connexion.cadre.puce_terrain":
-    "Le technicien a sa journée, le rapport et la signature sur son téléphone",
-  "connexion.cadre.puce_facturation":
-    "Rapport signé, montant figé, prêt à facturer",
-  "connexion.mot_de_passe.afficher": "Afficher",
-  "connexion.mot_de_passe.masquer": "Masquer",
-  "connexion.code.titre_page": "Code de vérification",
-  "connexion.code.aide":
-    "Le code à 6 chiffres affiché par votre application d'authentification.",
-  "connexion.code.champ_accessible": "Code à 6 chiffres",
-  "connexion.code.verifier": "Vérifier",
-  "connexion.code.retour": "Retour à la connexion",
-  "connexion.code.refus":
-    "Ce code n'est pas valide. Vérifiez l'heure de votre téléphone, puis saisissez le code affiché à l'instant.",
-  "connexion.code.secours.repli":
-    "Je n'ai pas mon téléphone : utiliser un code de secours",
-  "connexion.code.secours.placeholder": "xxxx-xxxx",
-  "connexion.code.secours.placeholder_cinq_cinq": "xxxxx-xxxxx",
-  "connexion.code.secours.aide":
-    "Un de vos codes de secours ; chacun ne sert qu'une fois.",
-  "connexion.code.secours.utiliser": "Utiliser ce code",
-  "mot_de_passe_oublie.retour_fleche": "Retour à la connexion",
-  "mot_de_passe_oublie.texte_envoi":
-    "Il vous l'envoie depuis CODIPLAN. Ce lien ne sert qu'une fois et reste valable une heure : vous y choisirez un nouveau mot de passe.",
   "9eq.e2e.client": "9EQ — client de l'épreuve",
   "9eq.e2e.lieu": "9EQ — lieu de l'épreuve",
   "9eq.e2e.contact_nom": "9EQ — Donneur d'ordre sans courriel",
@@ -3969,26 +3826,12 @@ export const reste = {
   "acces9i9.e2e.nom":
     "9I9 — Compte de bureau pour le changement de mot de passe",
   "captures9i9.e2e.nom": "9I9CAP — Compte de bureau pour les captures",
-  "pwa.page_installer.titre": "Installer CODIPLAN",
-  "pwa.page_installer.accroche":
-    "Ajoutez CODIPLAN à l'écran d'accueil de votre téléphone pour l'ouvrir en un geste, comme une application.",
-  "pwa.page_installer.android.titre": "Sur Android (Chrome)",
-  "pwa.page_installer.android.etape1":
-    "Touchez le menu ⋮ en haut à droite de Chrome.",
-  "pwa.page_installer.android.etape2":
-    "Choisissez « Installer l'application » (ou « Ajouter à l'écran d'accueil »).",
-  "pwa.page_installer.ios.titre": "Sur iPhone ou iPad (Safari)",
-  "pwa.page_installer.connexion": "Se connecter",
   "pwa.affiche.titre": "Installez CODIPLAN sur votre téléphone",
   "pwa.affiche.explication":
     "Scannez ce code avec l'appareil photo de votre téléphone, puis suivez les instructions à l'écran.",
   "pwa.affiche.qr.titre": "Code QR vers la page d'installation de CODIPLAN",
   "pwa.affiche.imprimer": "Imprimer l'affiche",
   "equipe.affiche.lien": "Affiche à imprimer",
-  "pwa.etape.titre": "Installez CODIPLAN",
-  "pwa.etape.accroche":
-    "Avant de commencer votre journée, ajoutez CODIPLAN à l'écran d'accueil de votre téléphone.",
-  "pwa.etape.plus_tard": "Plus tard",
   "nav.notifications": "Notifications",
   "notifications.titre": "Notifications",
   "notifications.sous_titre":
@@ -4062,7 +3905,12 @@ export const reste = {
   "9l64.e2e.contact_nom": "zz9L64 Jean Dupont",
 } as const;
 
-export const fr = { ...reste, ...partage, ...terrain } as const;
+export const fr = {
+  ...reste,
+  ...partage,
+  ...terrain,
+  ...sansSession,
+} as const;
 
 export type CleTraduction = keyof typeof fr;
 

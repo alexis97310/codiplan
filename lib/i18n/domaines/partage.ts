@@ -303,6 +303,21 @@ export const partage = {
   "pwa.installer.ios.fermer": "Fermer",
   "pwa.installer.autre":
     "Ouvrez CODIPLAN dans Safari (iPhone) ou Chrome (Android) pour l'installer.",
+  // `role.*` (lot 9LBY) — dynamique (`role.${role}`), affichée par
+  // `app/(back-office)/{mon-compte,tableau-de-bord,parametres/equipe}` ET
+  // par `app/(apres-session)/arrivee` (domaine sans-session) : partagée
+  // entre au moins deux espaces, donc ici plutôt que dans un domaine
+  // particulier (règle 1 du plan 9LBP §2.2).
+  "role.admin_plateforme": "Administrateur de plateforme",
+  "role.editeur_commercial": "Administration commerciale éditeur",
+  "role.editeur_support": "Support éditeur",
+  "role.admin_societe": "Administrateur de société",
+  "role.direction": "Direction",
+  "role.responsable_materiel": "Responsable matériel",
+  "role.responsable_sav": "Responsable SAV",
+  "role.adv": "ADV",
+  "role.technicien": "Technicien",
+  "role.client": "Client",
 } as const;
 
 export type CleTraductionPartage = keyof typeof partage;
