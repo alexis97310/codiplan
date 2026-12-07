@@ -398,7 +398,9 @@ describe("D-12 — chaque route mutante est GARDÉE ou EXEMPTÉE, jamais oublié
     // route.ts` et `app/api/prets/[id]/retour/route.ts`.
     // 126 depuis 9L62-PRET-3-BON-SIGNE — `app/api/prets/[id]/bon/route.ts`,
     // le PDF figé du bon de prêt.
-    expect(Object.keys(ROUTE_CAPACITE).length).toBe(126);
+    // 127 depuis 9L08C-TERRAIN-REPRENDRE-SUSPENSION (mesure 9LBZ, report) —
+    // `.../terrain/[id]/reprendre/route.ts`.
+    expect(Object.keys(ROUTE_CAPACITE).length).toBe(127);
   });
 
   it("aucune exemption ne survit à son objet — adossement dans les deux sens", () => {
