@@ -24,7 +24,7 @@ import {
   TERRITOIRE_A,
   UTILISATEUR_INTERNE_A,
   UTILISATEUR_PAR_ROLE,
-  feriesFixture,
+  ferieChomeFixture,
 } from "./setup/fixtures";
 
 /**
@@ -100,13 +100,16 @@ const DEBUT_MINUTES = 9 * 60;
 const DUREE_MIN = 60;
 
 /**
- * UN FÉRIÉ QUE L'AGENCE A CHÔME — le second de son territoire sur l'horizon
- * (`feriesFixture`), à la différence de `FERIE_TRAVAILLE_A` : lui seul porte
- * l'écart local qui le fait travailler (voir `tests/isolation/setup/global.ts`).
- * `premierLundi` garantit que c'est un lundi, donc un jour normalement ouvert
- * — ce qui isole la question posée : c'est le FÉRIÉ qui ferme, pas la semaine.
+ * UN FÉRIÉ QUE L'AGENCE A CHÔME — le premier de son territoire STRICTEMENT à
+ * venir sur l'horizon (`ferieChomeFixture`, 9LBYA), à la différence de
+ * `FERIE_TRAVAILLE_A` : lui seul porte l'écart local qui le fait travailler
+ * (voir `tests/isolation/setup/global.ts`). Calculé plutôt qu'un index figé —
+ * un index fixe redevient faux dès que l'horloge le dépasse (D123), ce que le
+ * 1er lundi de décembre 2026 a fait. `premierLundi` garantit que c'est un
+ * lundi, donc un jour normalement ouvert — ce qui isole la question posée :
+ * c'est le FÉRIÉ qui ferme, pas la semaine.
  */
-const FERIE_CHOME = feriesFixture(TERRITOIRE_A)[1]!.date;
+const FERIE_CHOME = ferieChomeFixture(TERRITOIRE_A).date;
 const DATE_FERIE_CHOME = new Date(`${FERIE_CHOME}T00:00:00.000Z`);
 
 const interventionsPosees: string[] = [];

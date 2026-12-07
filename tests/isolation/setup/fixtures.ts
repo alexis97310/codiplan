@@ -2,9 +2,12 @@ import type { Role } from "@/lib/auth/roles";
 import {
   anneeCourante,
   cleJour,
+  comparerJours,
+  jourDe,
   jourSemaineIso,
   jourSuivant,
   lireCleJour,
+  maintenant,
   LUNDI,
   type JourLocal,
 } from "@/lib/calendar";
@@ -441,3 +444,32 @@ export const FERIE_TRAVAILLE_A = feriesFixture(TERRITOIRE_A)[0] as FerieFixture;
 export const PONT_A = cleJour(
   jourSuivant(lireCleJour(FERIE_TRAVAILLE_A.date), 7),
 );
+
+/**
+ * LE FÉRIÉ CHÔMÉ D'UN TERRITOIRE, STRICTEMENT À VENIR — calculé, jamais un
+ * index figé dans `feriesFixture` (9LBYA, 08/12/2026) : `[1]` désignait le
+ * premier lundi de décembre de l'année en cours, et l'horloge l'a dépassé —
+ * rendant `DATE_FERIE_CHOME` *passée* au sens de D123, et faisant apparaître
+ * `intervention.avertissement.date_passee` là où un scénario n'attendait que
+ * `hors_ouverture`.
+ *
+ * Le premier férié de l'horizon (trois ans, `ANNEES_FIXTURE`) qui tombe
+ * APRÈS aujourd'hui, au fuseau de la société A — et qui n'est PAS la date de
+ * `FERIE_TRAVAILLE_A` : lui seul porte l'écart local qui le fait ouvrir,
+ * donc le seul férié de l'horizon qui ne soit pas chômé par l'agence A.
+ */
+export function ferieChomeFixture(territoire: string): FerieFixture {
+  const aujourdhui = jourDe(maintenant(FUSEAU_SOCIETE_A).local);
+  const ferie = feriesFixture(territoire).find(
+    (candidat) =>
+      candidat.date !== FERIE_TRAVAILLE_A.date &&
+      comparerJours(lireCleJour(candidat.date), aujourdhui) > 0,
+  );
+  if (ferie === undefined) {
+    throw new Error(
+      `aucun férié chômé strictement à venir pour le territoire ${territoire} ` +
+        "— étendre ANNEES_FIXTURE",
+    );
+  }
+  return ferie;
+}
