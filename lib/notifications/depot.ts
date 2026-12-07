@@ -15,6 +15,7 @@ import {
 import { maintenant } from "@/lib/calendar/fuseau";
 import { lireFuseau } from "@/lib/calendar/fuseau-saisie";
 import { avecContexteApplicatif } from "@/lib/db/client";
+import { avecSociete } from "@/lib/db/rls";
 
 /**
  * LA NOTIFICATION (9J09-NOTIFICATIONS-SCHEMA ; D229).
@@ -75,6 +76,46 @@ function colonnesDeCible(cible: CibleNotification): {
         suite_a_donner_id: cible.suite_a_donner_id,
       };
   }
+}
+
+/**
+ * LE CŒUR, PRIS PAR SOCIÉTÉ SEULE (9LBT-RELANCES-COEUR-PAR-SOCIETE, lot A du
+ * plan 9LBO, § « Poser le contexte par société ») — pose lui-même
+ * `app.societe_id` par `avecSociete` (`lib/db/rls.ts`), sans dépendre d'une
+ * session d'utilisateur. `poserNotification` ci-dessous en est la façade de
+ * session ; la future tâche planifiée (lots B-D du plan) appellera celle-ci
+ * directement, une fois la société connue.
+ *
+ * **Ce qui change par rapport à la façade de session** : aucun `app.role` ni
+ * `app.utilisateur_id` posé — ni l'un ni l'autre n'est requis par la
+ * politique de `notification` (forme « interne », vérifiée dans le plan).
+ * L'auteur journalisé par le déclencheur d'audit est donc `NULL` ici, comme
+ * pour toute tâche sans personne derrière (seed, correction manuelle, I8).
+ */
+export async function poserNotificationParSociete(
+  client: PrismaClient,
+  societeId: string,
+  evenement: EvenementNotification,
+  cible: CibleNotification,
+  capaciteRequise: Capacite,
+  destinataireId?: string,
+): Promise<string> {
+  const id = randomUUID();
+
+  await avecSociete(client, societeId, (tx) =>
+    tx.notification.create({
+      data: {
+        id,
+        societe_id: societeId,
+        ...colonnesDeCible(cible),
+        evenement,
+        capacite_requise: capaciteRequise,
+        destinataire_id: destinataireId ?? null,
+      },
+    }),
+  );
+
+  return id;
 }
 
 /**

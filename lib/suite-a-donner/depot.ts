@@ -12,8 +12,9 @@ import {
   versLocal,
 } from "@/lib/calendar/fuseau";
 import { lireFuseau } from "@/lib/calendar/fuseau-saisie";
-import { avecContexteApplicatif } from "@/lib/db/client";
-import { poserNotification } from "@/lib/notifications/depot";
+import { avecContexteApplicatif, garantirRoleApplicatif, prisma } from "@/lib/db/client";
+import { avecSociete } from "@/lib/db/rls";
+import { poserNotificationParSociete } from "@/lib/notifications/depot";
 
 /**
  * LA SUITE À DONNER (9J17-SUITE-A-DONNER-SCHEMA, D231 ;
@@ -314,7 +315,13 @@ type DetectionRetard = {
 };
 
 /**
- * LE MÉCANISME COMMUN À FLX-2 ET FLX-3 — voir le docblock de ce fichier.
+ * LE CŒUR, PRIS PAR SOCIÉTÉ SEULE (9LBT-RELANCES-COEUR-PAR-SOCIETE, lot A du
+ * plan 9LBO, § « Poser le contexte par société ») — mécanisme commun à FLX-2
+ * et FLX-3, qui pose lui-même `app.societe_id` par `avecSociete`
+ * (`lib/db/rls.ts`), SANS DÉPENDRE D'UNE SESSION D'UTILISATEUR.
+ * `devisEnRetardParSociete`/`accordAttenduEnRetardParSociete` ci-dessous en
+ * sont les deux entrées ; `devisEnRetard`/`accordAttenduEnRetard` plus bas en
+ * sont les façades de session, pour l'écran.
  *
  * Si `delai_relance_suite_jours` est NUL, rend une liste vide SANS RIEN
  * POSER : une absence de réglage n'est pas un réglage à zéro jour. Compare
@@ -339,36 +346,39 @@ type DetectionRetard = {
  * précèdent dans la boucle. La conclusion ne change pas (une relance en
  * double reste sans conséquence sur une donnée métier), seule sa probabilité
  * croît un peu, sur une course déjà qualifiée de rare.
+ *
+ * **Ce qui change par rapport à l'ancien mécanisme sous `ContexteSession`** :
+ * aucun `app.role` ni `app.utilisateur_id` posé — ni l'un ni l'autre n'est
+ * requis par les politiques de `societe`, `suite_a_donner` ou `notification`
+ * traversées ici (vérifié table par table dans le plan 9LBO, § 2). L'auteur
+ * journalisé par le déclencheur d'audit sur `notification` est donc `NULL`
+ * désormais pour cette relance, même posée depuis l'écran — comme pour toute
+ * tâche sans personne derrière (seed, correction manuelle, I8). Les requêtes
+ * émises, elles, ne changent pas (voir `suite-a-donner-relances-requetes.test.ts`).
  */
-async function relancesEnRetard(
-  contexte: ContexteSession,
+async function relancesEnRetardParSociete(
+  client: PrismaClient,
+  societeId: string,
   detection: DetectionRetard,
-  client?: PrismaClient,
 ): Promise<readonly string[]> {
-  const { societeId } = exigerContexteActif(contexte);
-
-  const lecture = await avecContexteApplicatif(
-    contexte,
-    async (tx) => {
-      const societe = await tx.societe.findUniqueOrThrow({
-        where: { id: societeId },
-        select: { fuseau_horaire: true, delai_relance_suite_jours: true },
-      });
-      if (societe.delai_relance_suite_jours === null) {
-        return null;
-      }
-      const lignes = await tx.suiteADonner.findMany({
-        where: { statut: detection.statut },
-        select: { id: true, qualifiee_le: true, modifie_le: true },
-      });
-      return {
-        delaiJours: societe.delai_relance_suite_jours,
-        fuseau: lireFuseau(societe.fuseau_horaire),
-        lignes,
-      };
-    },
-    client,
-  );
+  const lecture = await avecSociete(client, societeId, async (tx) => {
+    const societe = await tx.societe.findUniqueOrThrow({
+      where: { id: societeId },
+      select: { fuseau_horaire: true, delai_relance_suite_jours: true },
+    });
+    if (societe.delai_relance_suite_jours === null) {
+      return null;
+    }
+    const lignes = await tx.suiteADonner.findMany({
+      where: { statut: detection.statut },
+      select: { id: true, qualifiee_le: true, modifie_le: true },
+    });
+    return {
+      delaiJours: societe.delai_relance_suite_jours,
+      fuseau: lireFuseau(societe.fuseau_horaire),
+      lignes,
+    };
+  });
 
   if (lecture === null) {
     return [];
@@ -390,30 +400,26 @@ async function relancesEnRetard(
 
   if (enRetard.length > 0) {
     const idsEnRetard = enRetard.map((ligne) => ligne.id);
-    const dejaNotifiees = await avecContexteApplicatif(
-      contexte,
-      (tx) =>
-        tx.notification.findMany({
-          where: {
-            suite_a_donner_id: { in: idsEnRetard },
-            evenement: detection.evenement,
-          },
-          select: { suite_a_donner_id: true },
-        }),
-      client,
+    const dejaNotifiees = await avecSociete(client, societeId, (tx) =>
+      tx.notification.findMany({
+        where: {
+          suite_a_donner_id: { in: idsEnRetard },
+          evenement: detection.evenement,
+        },
+        select: { suite_a_donner_id: true },
+      }),
     );
     const idsDejaNotifies = new Set(
       dejaNotifiees.map((notification) => notification.suite_a_donner_id),
     );
     for (const id of idsEnRetard) {
       if (!idsDejaNotifies.has(id)) {
-        await poserNotification(
-          contexte,
+        await poserNotificationParSociete(
+          client,
+          societeId,
           detection.evenement,
           { cible: "suite_a_donner", suite_a_donner_id: id },
           CAPACITE_RELANCE,
-          undefined,
-          client,
         );
       }
     }
@@ -423,27 +429,57 @@ async function relancesEnRetard(
 }
 
 /**
- * FLX-2 : les dossiers `qualifiee` (devis en cours) sans réponse depuis plus
- * de `delai_relance_suite_jours` jours, comptés depuis `qualifiee_le`.
+ * FLX-2, PRIS PAR SOCIÉTÉ SEULE : les dossiers `qualifiee` (devis en cours)
+ * sans réponse depuis plus de `delai_relance_suite_jours` jours, comptés
+ * depuis `qualifiee_le`. Voir le docblock de
+ * {@link relancesEnRetardParSociete} ci-dessus.
+ */
+export async function devisEnRetardParSociete(
+  client: PrismaClient,
+  societeId: string,
+): Promise<readonly string[]> {
+  return relancesEnRetardParSociete(client, societeId, {
+    statut: "qualifiee",
+    evenement: "devis_en_retard",
+    dateReference: (ligne) => ligne.qualifiee_le,
+  });
+}
+
+/**
+ * FLX-3, PRIS PAR SOCIÉTÉ SEULE : les dossiers `accord_attendu` sans réponse
+ * depuis plus de `delai_relance_suite_jours` jours, comptés depuis
+ * `modifie_le` (voir le docblock de {@link accordAttenduEnRetard} plus bas
+ * pour la raison de cette colonne).
+ */
+export async function accordAttenduEnRetardParSociete(
+  client: PrismaClient,
+  societeId: string,
+): Promise<readonly string[]> {
+  return relancesEnRetardParSociete(client, societeId, {
+    statut: "accord_attendu",
+    evenement: "accord_attendu_en_retard",
+    dateReference: (ligne) => ligne.modifie_le,
+  });
+}
+
+/**
+ * FLX-2 : façade de session sur {@link devisEnRetardParSociete}, pour
+ * l'écran — ne tire de `contexte` que la société active.
  */
 export async function devisEnRetard(
   contexte: ContexteSession,
   client?: PrismaClient,
 ): Promise<readonly string[]> {
-  return relancesEnRetard(
-    contexte,
-    {
-      statut: "qualifiee",
-      evenement: "devis_en_retard",
-      dateReference: (ligne) => ligne.qualifiee_le,
-    },
-    client,
-  );
+  const { societeId } = exigerContexteActif(contexte);
+  if (client === undefined) {
+    await garantirRoleApplicatif();
+  }
+  return devisEnRetardParSociete(client ?? prisma, societeId);
 }
 
 /**
- * FLX-3 : les dossiers `accord_attendu` sans réponse depuis plus de
- * `delai_relance_suite_jours` jours.
+ * FLX-3 : façade de session sur {@link accordAttenduEnRetardParSociete}, pour
+ * l'écran — ne tire de `contexte` que la société active.
  *
  * **Compté depuis `modifie_le`, faute de colonne dédiée** : `suite_a_donner`
  * ne porte aucune date d'entrée dans `accord_attendu` — seule `qualifiee_le`
@@ -457,13 +493,9 @@ export async function accordAttenduEnRetard(
   contexte: ContexteSession,
   client?: PrismaClient,
 ): Promise<readonly string[]> {
-  return relancesEnRetard(
-    contexte,
-    {
-      statut: "accord_attendu",
-      evenement: "accord_attendu_en_retard",
-      dateReference: (ligne) => ligne.modifie_le,
-    },
-    client,
-  );
+  const { societeId } = exigerContexteActif(contexte);
+  if (client === undefined) {
+    await garantirRoleApplicatif();
+  }
+  return accordAttenduEnRetardParSociete(client ?? prisma, societeId);
 }
