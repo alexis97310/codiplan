@@ -434,15 +434,17 @@ const ECRANS: readonly Ecran[] = [
   },
   {
     // L'écran des CINQ ACTIONS du cycle de vie (D84). Son chemin porte un
-    // identifiant : il se découvre sur le planning, il ne s'écrit pas ici.
+    // identifiant : il se découvre sur le registre, il ne s'écrit pas ici —
+    // voir `premierLienDIntervention` : le planning n'ouvre plus la fiche par
+    // un lien ordinaire depuis sa refonte en tiroir (9LBR, 07/12/2026).
     nom: "intervention-detail",
-    chemin: "/planning",
+    chemin: "/interventions",
     decouvrir: premierLienDIntervention,
     quoi: "Le détail d'une intervention, et les actions que son statut autorise.",
     authentifie: true,
     temoin: "Intervention",
     refusConnu:
-      "Cet écran n'existe que si le planning porte au moins une intervention. " +
+      "Cet écran n'existe que si le registre porte au moins une intervention. " +
       "Sur une base sans semis de démonstration, le refus est LÉGITIME et dit " +
       "exactement cela — il ne se confond pas avec un écran cassé.",
   },
@@ -1055,18 +1057,32 @@ async function premierLienDuTerrain(page: Page): Promise<string> {
 }
 
 /**
- * **MESURÉ PÉRIMÉ le 18/09/2026 (audit) : le sélecteur visait
- * `a[href^="/planning/"]`.** `/interventions/{id}` a remplacé `/planning/{id}`
- * au ticket N-01 (16/09/2026) — « une intervention n'est pas davantage un
- * sous-écran du planning que du parc ou d'un client » — et chaque bloc du
- * planning renvoie désormais vers cette URL (`components/planning/pose.tsx`,
- * `BlocPosable`, chaque bloc reste un lien vers sa fiche). Un sélecteur mort
- * ne produit pas une erreur bruyante ici : il rend un tableau VIDE, et
- * l'écran se serait rabattu en silence sur la page d'erreur nommée
- * `intervention-detail` — exactement le défaut que les témoins existent pour
- * arrêter, sauf que celui-ci vise un lien plutôt qu'un texte.
+ * **MESURÉ PÉRIMÉ une seconde fois le 07/12/2026 (9LBR), et pour une autre
+ * raison que la première** (18/09/2026, ci-dessous à titre d'historique) :
+ * cette fonction cherchait `a[href^="/interventions/"]` sur `/planning`.
+ * Depuis la refonte du planning en tiroir (`components/planning/tiroir.tsx`,
+ * PG-C5-TIROIR), cliquer une carte ouvre un panneau latéral par
+ * `history.pushState` plutôt que de naviguer : le `href` de repli de chaque
+ * carte vise désormais `?intervention=<id>` SUR LE PLANNING LUI-MÊME
+ * (`hrefTiroir`, `app/(back-office)/planning/page.tsx`), jamais
+ * `/interventions/<id>`. Le sélecteur ne trouvait donc plus rien — même
+ * silence qu'en 2026-09, cause différente.
+ *
+ * **Le registre, lui, n'a pas de tiroir** : chaque ligne reste un lien
+ * ordinaire vers sa fiche (`LigneCliquable`, `app/(back-office)/
+ * interventions/page.tsx`) — la même source que `premierLienDeBon` et les
+ * découvertes de prêt plus bas. S'y rabattre évite de dépendre d'un détail
+ * d'implémentation du planning qui peut changer sans toucher au registre.
+ *
+ * *Historique (18/09/2026) :* le sélecteur visait auparavant
+ * `a[href^="/planning/"]` — `/interventions/{id}` a remplacé `/planning/{id}`
+ * au ticket N-01 (16/09/2026), « une intervention n'est pas davantage un
+ * sous-écran du planning que du parc ou d'un client ».
  */
 async function premierLienDIntervention(page: Page): Promise<string> {
+  await page.goto(`${BASE}/interventions?vue=toutes`, {
+    waitUntil: "networkidle",
+  });
   const chemins = await page
     .locator('a[href^="/interventions/"]')
     .evaluateAll((elements) =>
@@ -1079,7 +1095,7 @@ async function premierLienDIntervention(page: Page): Promise<string> {
     );
   if (chemins.length === 0) {
     throw new Error(
-      "le planning ne porte aucun lien d'intervention : il n'y a rien à " +
+      "le registre ne porte aucun lien d'intervention : il n'y a rien à " +
         "détailler, et la capture est refusée plutôt que prise sur une page " +
         "d'erreur.",
     );
