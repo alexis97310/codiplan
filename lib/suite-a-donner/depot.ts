@@ -12,7 +12,11 @@ import {
   versLocal,
 } from "@/lib/calendar/fuseau";
 import { lireFuseau } from "@/lib/calendar/fuseau-saisie";
-import { avecContexteApplicatif, garantirRoleApplicatif, prisma } from "@/lib/db/client";
+import {
+  avecContexteApplicatif,
+  garantirRoleApplicatif,
+  prisma,
+} from "@/lib/db/client";
 import { avecSociete } from "@/lib/db/rls";
 import { poserNotificationParSociete } from "@/lib/notifications/depot";
 
