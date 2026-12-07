@@ -1464,8 +1464,6 @@ export const reste = {
     "Compresseur arrêté sur alarme (épreuve DEMANDES-2)",
   "demande.refus.capacite_requise":
     "Votre rôle ne permet pas d'agir sur cette demande.",
-  "terrain.rapport.pieces_type_refuse":
-    "Les pièces remplacées ne se saisissent pas pour ce type d'intervention.",
   "terrain.photos.reduction_impossible":
     "La photo n'a pas pu être réduite sur ce téléphone. Réessayez.",
   "terrain.terminer.alerte_sujet": "CODIPLAN — Signature non recueillie",
@@ -1475,8 +1473,6 @@ export const reste = {
     "Le client a refusé de signer à la fin de l'intervention.",
   "terrain.terminer.alerte_client_libelle": "Client :",
   "terrain.terminer.alerte_motif_libelle": "Motif :",
-  "terrain.file.format_inconnu":
-    "Cette saisie, d'une forme que ce téléphone ne reconnaît plus, reste gardée sans pouvoir être envoyée.",
   "mode_valorisation.forfait": "Forfait",
   "mode_valorisation.temps_passe": "Temps passé",
   "mode_valorisation.forfait_plus_heures": "Forfait plus heures",
@@ -2558,19 +2554,6 @@ export const reste = {
   "checklist.parametrage.aucun_point":
     "Au moins un point est nécessaire pour publier une version.",
   "checklist.terrain.points": "points",
-  "checklist.refus.valeur_invalide": "Cette réponse n'est pas valide.",
-  "checklist.refus.choix_inconnu":
-    "Ce choix ne fait pas partie de la liste proposée.",
-  "checklist.refus.aucun_gabarit":
-    "Aucune checklist ne s'applique à cette intervention.",
-  "checklist.refus.point_hors_version":
-    "Ce point ne fait plus partie de la version en cours — rechargez la fiche.",
-  "checklist.refus.photo_hors_formulaire":
-    "Ce point se répond par une photo, pas par cette saisie.",
-  "checklist.refus.detail_hors_non_conforme":
-    "La suite à donner et le commentaire ne valent que pour un point non conforme.",
-  "checklist.refus.reponse_porte_photos":
-    "Cette réponse porte des photos ; elle ne peut pas être retirée.",
   "checklist.bon.titre": "Checklist",
   "checklist.fiche.lien_voir": "Voir la checklist",
   "parametres.index_prestations_titre": "Prestations",

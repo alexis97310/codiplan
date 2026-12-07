@@ -84,6 +84,8 @@ export const terrain = {
     "Reprendre la non-conformité de la checklist",
   "terrain.rapport.pieces_invalides":
     "Les pièces remplacées envoyées sont invalides. Le rapport n'a pas été enregistré.",
+  "terrain.rapport.pieces_type_refuse":
+    "Les pièces remplacées ne se saisissent pas pour ce type d'intervention.",
   "terrain.pieces.titre": "Pièces remplacées",
   "terrain.pieces.aucune": "Aucune pièce remplacée n'a été saisie.",
   "terrain.pieces.ajouter": "Ajouter une pièce",
@@ -214,6 +216,8 @@ export const terrain = {
   "terrain.file.tout_envoye": "Tout est envoyé.",
   "terrain.file.refus_generique":
     "Cette saisie a été refusée : elle reste gardée sur le téléphone.",
+  "terrain.file.format_inconnu":
+    "Cette saisie, d'une forme que ce téléphone ne reconnaît plus, reste gardée sans pouvoir être envoyée.",
   "terrain.file.autre_identite":
     "Des saisies d'un autre compte sont gardées sur ce téléphone : reconnectez-vous avec ce compte pour les envoyer.",
   "terrain.file.en_attente_envoi": "En attente d'envoi",
@@ -309,6 +313,19 @@ export const terrain = {
     "Cette saisie de checklist n'est pas valide.",
   "checklist.refus.refus":
     "Cette action n'est pas autorisée sur cette intervention.",
+  "checklist.refus.valeur_invalide": "Cette réponse n'est pas valide.",
+  "checklist.refus.choix_inconnu":
+    "Ce choix ne fait pas partie de la liste proposée.",
+  "checklist.refus.aucun_gabarit":
+    "Aucune checklist ne s'applique à cette intervention.",
+  "checklist.refus.point_hors_version":
+    "Ce point ne fait plus partie de la version en cours — rechargez la fiche.",
+  "checklist.refus.photo_hors_formulaire":
+    "Ce point se répond par une photo, pas par cette saisie.",
+  "checklist.refus.detail_hors_non_conforme":
+    "La suite à donner et le commentaire ne valent que pour un point non conforme.",
+  "checklist.refus.reponse_porte_photos":
+    "Cette réponse porte des photos ; elle ne peut pas être retirée.",
   "checklist.non_conformite.suite_titre": "Suite à donner",
   "checklist.non_conformite.suite_manquante": "Suite à donner manquante",
   "checklist.non_conformite.commentaire_titre": "Commentaire",
