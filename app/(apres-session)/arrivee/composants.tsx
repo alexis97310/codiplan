@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Carte } from "@/components/ui/carte";
 import { type SocieteDuCompte } from "@/lib/auth/societe-active";
-import { t } from "@/lib/i18n/fr";
+import { t } from "@/lib/i18n/domaines/sans-session";
 
 /**
  * LE CHOIX D'UNE SOCIÉTÉ — un formulaire HTML, sans JavaScript.

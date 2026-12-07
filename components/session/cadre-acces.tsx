@@ -1,6 +1,6 @@
 import { MarqueAcces } from "@/components/navigation/marque";
 import { Icone } from "@/components/ui/icone";
-import { t } from "@/lib/i18n/fr";
+import { t } from "@/lib/i18n/domaines/sans-session";
 
 const PUCES = [
   "connexion.cadre.puce_planning",

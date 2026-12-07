@@ -1,5 +1,5 @@
 import { Message } from "@/components/ui/message";
-import { estCleTraduction, t } from "@/lib/i18n/fr";
+import { estCleTraduction, t } from "@/lib/i18n/domaines/sans-session";
 import { type TonMessage } from "@/lib/theme/statuts";
 
 /**

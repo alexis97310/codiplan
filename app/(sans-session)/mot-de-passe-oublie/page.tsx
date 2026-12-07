@@ -4,7 +4,7 @@ import Link from "next/link";
 
 import { CadreAcces } from "@/components/session/cadre-acces";
 import { Icone } from "@/components/ui/icone";
-import { t } from "@/lib/i18n/fr";
+import { t } from "@/lib/i18n/domaines/sans-session";
 
 export const metadata: Metadata = { title: t("mot_de_passe_oublie.titre") };
 

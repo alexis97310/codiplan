@@ -10,7 +10,7 @@ import { MessageAcces } from "@/components/session/message-acces";
 import { EffacementCopieALouverture } from "@/components/terrain/effacement-copie-locale";
 import { Button } from "@/components/ui/button";
 import { etatArriveeOuAnonyme } from "@/lib/auth/arrivee";
-import { t } from "@/lib/i18n/fr";
+import { t } from "@/lib/i18n/domaines/sans-session";
 import { libelleChampObligatoire } from "@/lib/i18n/obligatoire";
 
 export const metadata: Metadata = { title: t("connexion.titre") };

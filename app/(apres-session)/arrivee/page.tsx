@@ -17,7 +17,7 @@ import {
 import { type Role } from "@/lib/auth/roles";
 import { obtenirSession } from "@/lib/auth/session";
 import { societesDuCompte } from "@/lib/auth/societe-active";
-import { estCleTraduction, t } from "@/lib/i18n/fr";
+import { estCleTraduction, t } from "@/lib/i18n/domaines/sans-session";
 import {
   perimetreDuPlanning,
   type PerimetrePlanning,

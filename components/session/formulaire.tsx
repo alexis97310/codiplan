@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { estCleTraduction, t } from "@/lib/i18n/fr";
+import { estCleTraduction, t } from "@/lib/i18n/domaines/sans-session";
 import { CLASSES_TON } from "@/lib/theme/statuts";
 
 /**

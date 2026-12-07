@@ -7,7 +7,7 @@ import { ChampsNouveauMotDePasse } from "@/components/session/champs-nouveau-mot
 import { Message } from "@/components/session/formulaire";
 import { Button } from "@/components/ui/button";
 import { LONGUEUR_MINIMALE } from "@/lib/auth/premier-acces";
-import { t } from "@/lib/i18n/fr";
+import { t } from "@/lib/i18n/domaines/sans-session";
 import { libelleChampObligatoire } from "@/lib/i18n/obligatoire";
 
 export const metadata: Metadata = { title: t("premier_acces.titre") };

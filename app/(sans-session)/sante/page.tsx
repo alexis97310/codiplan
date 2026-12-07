@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 import { lireSante, type Decompte, type Reponse } from "@/lib/db/sante";
-import { t } from "@/lib/i18n/fr";
+import { t } from "@/lib/i18n/domaines/sans-session";
 
 export const metadata: Metadata = { title: t("sante.titre") };
 

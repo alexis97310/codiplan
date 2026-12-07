@@ -7,7 +7,7 @@ import { LienPrimaire } from "@/components/ui/action-primaire";
 import { Page } from "@/components/mise-en-page/page";
 import { BoutonInstallerCodiplan } from "@/components/pwa/bouton-installer";
 import { obtenirSession } from "@/lib/auth/session";
-import { t } from "@/lib/i18n/fr";
+import { t } from "@/lib/i18n/domaines/sans-session";
 
 export const metadata: Metadata = { title: t("pwa.etape.titre") };
 

@@ -8,7 +8,7 @@ import { MessageAcces } from "@/components/session/message-acces";
 import { Button } from "@/components/ui/button";
 import { Icone } from "@/components/ui/icone";
 import { Message } from "@/components/ui/message";
-import { estCleTraduction, t } from "@/lib/i18n/fr";
+import { estCleTraduction, t } from "@/lib/i18n/domaines/sans-session";
 
 export const metadata: Metadata = { title: t("connexion.code") };
 

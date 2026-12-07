@@ -8,7 +8,7 @@ import { Champ, Formulaire, Message } from "@/components/session/formulaire";
 import { QrCode } from "@/components/ui/qr-code";
 import { etatArriveeOuAnonyme } from "@/lib/auth/arrivee";
 import { preparationEnAttenteOuAnonyme } from "@/lib/auth/enrolement";
-import { t } from "@/lib/i18n/fr";
+import { t } from "@/lib/i18n/domaines/sans-session";
 
 export const metadata: Metadata = { title: t("enrolement.titre") };
 

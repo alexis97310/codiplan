@@ -4,7 +4,7 @@ import { headers } from "next/headers";
 import Link from "next/link";
 
 import { detecterPlateforme } from "@/lib/pwa/installation";
-import { t } from "@/lib/i18n/fr";
+import { t } from "@/lib/i18n/domaines/sans-session";
 
 export const metadata: Metadata = { title: t("pwa.page_installer.titre") };
 

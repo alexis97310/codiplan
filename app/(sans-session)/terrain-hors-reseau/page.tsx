@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { ConsultationHorsReseau } from "@/components/terrain/consultation-hors-reseau";
-import { t } from "@/lib/i18n/fr";
+import { t } from "@/lib/i18n/domaines/terrain";
 
 export const metadata: Metadata = { title: t("terrain.hors_reseau.titre") };
 
