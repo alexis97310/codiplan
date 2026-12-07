@@ -1083,15 +1083,23 @@ async function premierLienDIntervention(page: Page): Promise<string> {
   await page.goto(`${BASE}/interventions?vue=toutes`, {
     waitUntil: "networkidle",
   });
+  // **UN IDENTIFIANT, JAMAIS UN PRÉFIXE SEUL** (mesuré en écrivant cette
+  // capture, 9LBX) : exclure `/interventions/nouvelle` ne suffit pas — le
+  // registre porte aussi ses propres onglets sous CE MÊME préfixe
+  // (`hrefAFacturer="/interventions/a-facturer"`, `hrefSuitesADonner=
+  // "/interventions/suites-a-donner"`, `app/(back-office)/interventions/
+  // page.tsx`), et ils apparaissent AVANT les lignes dans le DOM. Un simple
+  // `!==` sur les deux chemins connus a ainsi désigné l'onglet « À
+  // facturer » comme première « fiche » — une page qui existe réellement,
+  // porte le mot « Intervention » dans la barre, et a donc TROMPÉ le témoin
+  // sans rougir. Seul un identifiant de la forme d'un UUID distingue une
+  // vraie fiche d'un onglet nommé.
   const chemins = await page
     .locator('a[href^="/interventions/"]')
     .evaluateAll((elements) =>
       elements
         .map((element) => element.getAttribute("href") ?? "")
-        .filter(
-          (href) =>
-            href !== "/interventions/nouvelle" && href !== "/interventions",
-        ),
+        .filter((href) => /^\/interventions\/[0-9a-f-]{36}(\?.*)?$/.test(href)),
     );
   if (chemins.length === 0) {
     throw new Error(

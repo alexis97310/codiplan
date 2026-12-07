@@ -4,8 +4,8 @@
 
 | | |
 |---|---|
-| **Commit photographié** | `0967cd722f66fe58b9b98d3cecec63a1faf03e49` (`0967cd7`) — lu dans `git rev-parse HEAD` au moment de la prise, jamais de mémoire |
-| **Date de la prise** | 2026-12-06 21:07 UTC — lue à l'horloge, jamais déduite |
+| **Commit photographié** | `4f8e0f63c7558ba4dd16fcfe67c7c0c333d6d583` (`4f8e0f6`) — lu dans `git rev-parse HEAD` au moment de la prise, jamais de mémoire |
+| **Date de la prise** | 2026-12-07 13:45 UTC — lue à l'horloge, jamais déduite |
 | **Base** | un PostgreSQL 16 local et jetable, rempli par `pnpm db:seed` — aucune donnée réelle (I9) |
 | **Compte** | l'identité de démonstration du seed |
 
@@ -67,6 +67,8 @@ BASE=http://127.0.0.1:3100 COURRIEL=… MOT_DE_PASSE=… \
 
 **`COURRIEL_TERRAIN` désigne une QUATRIÈME identité — un compte TECHNICIEN** (R5-01, repéré en rejouant la prise le 07/12/2026 : absent du dépôt avant cette date). `/terrain` renvoie désormais au planning tout rôle dont l'accès au planning est COMPLET — `COURRIEL`, choisi pour le reste de la prise, en fait partie — si bien que les écrans `terrain` et `terrain-intervention` exigent un VRAI technicien, par exemple `garnier@codima.test` sur la base de démonstration. Son mot de passe se pose comme les autres (étape 3) ; elle ne passe par aucun second facteur, `technicien` n'étant pas de la matrice RG-DRO-05. Sans elle, ces deux écrans sont refusés et le refus le dit.
 
+**CE PARAGRAPHE ET LES DEUX LIGNES `COURRIEL_TERRAIN` CI-DESSUS SONT ÉCRITS À LA MAIN, PAS PAR LE SCRIPT** (déjà vrai au 07/12/2026, 9LBR) : `redigerReadme` réécrit CETTE SECTION au gabarit fixe à chaque prise, et ce gabarit ne connaît pas `COURRIEL_TERRAIN` — toute prise ultérieure qui régénère le README en entier les efface, et ils sont à reposer à la main, comme ici (9LBX, 07/12/2026).
+
 ## Comment savoir si un écran a changé depuis cette prise
 
 **Une commande, et elle rend un ÉTAT — jamais un silence :**
@@ -75,7 +77,7 @@ BASE=http://127.0.0.1:3100 COURRIEL=… MOT_DE_PASSE=… \
 pnpm captures:etat
 ```
 
-Elle compare `0967cd7` à `HEAD` sur les chemins ci-dessous et rend l'un de **trois** verdicts. Le troisième est celui qu'on oublie : dans un clone tronqué (`--depth`), l'empreinte photographiée n'existe pas, et *« je ne sais pas » se lirait « rien n'a changé »* — le silence qui a exactement la forme du succès. Elle sort en **1** dans ce cas, et en **0** dès que la question est répondue, quelle que soit la réponse : *un écran qui change entre deux prises est le cours ordinaire du travail, pas une faute, et rougir là-dessus ferait un contrôle qu'on apprend à ne plus lire.*
+Elle compare `4f8e0f6` à `HEAD` sur les chemins ci-dessous et rend l'un de **trois** verdicts. Le troisième est celui qu'on oublie : dans un clone tronqué (`--depth`), l'empreinte photographiée n'existe pas, et *« je ne sais pas » se lirait « rien n'a changé »* — le silence qui a exactement la forme du succès. Elle sort en **1** dans ce cas, et en **0** dès que la question est répondue, quelle que soit la réponse : *un écran qui change entre deux prises est le cours ordinaire du travail, pas une faute, et rougir là-dessus ferait un contrôle qu'on apprend à ne plus lire.*
 
 | Chemin | | Pourquoi un changement ici change l'image |
 |---|---|---|
@@ -98,14 +100,6 @@ Chaque écran porte un **témoin** : un texte qui doit s'y trouver. Si la page n
 
 - `portail-intervention-bon--clair--375.png : Error: aucune des interventions suivies par ce client n'a de bon RÉELLEMENT disponible (`portail.interventions.bon.refus_non_cloturee`, ou `cloturee_le` manquant en base malgré un statut clôturé) : la capture est refusée plutôt que prise sur l'écran de refus du bon.
   Cet écran n'existe que si AU MOINS UNE intervention suivie par le client est CLÔTURÉE ET porte `cloturee_le` (`lib/interventions/bon.ts`) — le statut seul ne suffit pas, mesuré en écrivant cette capture (9L86R) sur une ligne du semis qui a l'un sans l'autre. Sur une base sans intervention qui réunisse les deux, le refus est LÉGITIME — il ne se confond pas avec un écran cassé.`
-- `intervention-detail--clair--1280.png : Error: le planning ne porte aucun lien d'intervention : il n'y a rien à détailler, et la capture est refusée plutôt que prise sur une page d'erreur.
-  Cet écran n'existe que si le planning porte au moins une intervention. Sur une base sans semis de démonstration, le refus est LÉGITIME et dit exactement cela — il ne se confond pas avec un écran cassé.`
-- `intervention-detail--clair--1024.png : Error: le planning ne porte aucun lien d'intervention : il n'y a rien à détailler, et la capture est refusée plutôt que prise sur une page d'erreur.
-  Cet écran n'existe que si le planning porte au moins une intervention. Sur une base sans semis de démonstration, le refus est LÉGITIME et dit exactement cela — il ne se confond pas avec un écran cassé.`
-- `intervention-detail--clair--390.png : Error: le planning ne porte aucun lien d'intervention : il n'y a rien à détailler, et la capture est refusée plutôt que prise sur une page d'erreur.
-  Cet écran n'existe que si le planning porte au moins une intervention. Sur une base sans semis de démonstration, le refus est LÉGITIME et dit exactement cela — il ne se confond pas avec un écran cassé.`
-- `intervention-detail--clair--375.png : Error: le planning ne porte aucun lien d'intervention : il n'y a rien à détailler, et la capture est refusée plutôt que prise sur une page d'erreur.
-  Cet écran n'existe que si le planning porte au moins une intervention. Sur une base sans semis de démonstration, le refus est LÉGITIME et dit exactement cela — il ne se confond pas avec un écran cassé.`
 - `demande-detail--clair--1280.png : Error: le registre ne porte aucun lien de demande : il n'y a rien à détailler, et la capture est refusée plutôt que prise sur une page d'erreur.
   Cet écran n'existe que si le registre porte au moins une demande. Sur une base sans semis de démonstration, le refus est LÉGITIME et dit exactement cela — il ne se confond pas avec un écran cassé.`
 - `demande-detail--clair--1024.png : Error: le registre ne porte aucun lien de demande : il n'y a rien à détailler, et la capture est refusée plutôt que prise sur une page d'erreur.
@@ -201,6 +195,10 @@ Chaque écran est photographié à **1280 px** (poste de travail), **1024 px** (
 | `intervention-creation--clair--1024.png` | La création d'une intervention depuis le planning. — thème clair, poste de travail. |
 | `intervention-creation--clair--390.png` | La création d'une intervention depuis le planning. — thème clair, téléphone. |
 | `intervention-creation--clair--375.png` | La création d'une intervention depuis le planning. — thème clair, téléphone. |
+| `intervention-detail--clair--1280.png` | Le détail d'une intervention, et les actions que son statut autorise. — thème clair, poste de travail. |
+| `intervention-detail--clair--1024.png` | Le détail d'une intervention, et les actions que son statut autorise. — thème clair, poste de travail. |
+| `intervention-detail--clair--390.png` | Le détail d'une intervention, et les actions que son statut autorise. — thème clair, téléphone. |
+| `intervention-detail--clair--375.png` | Le détail d'une intervention, et les actions que son statut autorise. — thème clair, téléphone. |
 | `parc--clair--1280.png` | Le parc machines — le résumé compté SUR LES LIGNES RENDUES, jamais par une seconde requête. — thème clair, poste de travail. |
 | `parc--clair--1024.png` | Le parc machines — le résumé compté SUR LES LIGNES RENDUES, jamais par une seconde requête. — thème clair, poste de travail. |
 | `parc--clair--390.png` | Le parc machines — le résumé compté SUR LES LIGNES RENDUES, jamais par une seconde requête. — thème clair, téléphone. |
@@ -328,12 +326,12 @@ Chaque écran est photographié à **1280 px** (poste de travail), **1024 px** (
 | `portail-interventions` | 375 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `portail-intervention-detail` | 375 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `portail-mon-compte` | 375 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `terrain` | 1280 | 0 | 0 | 0 | 0 | 0 | 0 | 17 |
-| `terrain` | 1024 | 0 | 0 | 0 | 0 | 0 | 0 | 17 |
-| `terrain` | 390 | 0 | 1 | 0 | 0 | 0 | 0 | 17 |
-| `terrain` | 375 | 0 | 1 | 0 | 0 | 0 | 0 | 17 |
+| `terrain` | 1280 | 0 | 0 | 0 | 0 | 0 | 0 | 19 |
+| `terrain` | 1024 | 0 | 0 | 0 | 0 | 0 | 0 | 19 |
+| `terrain` | 390 | 0 | 1 | 0 | 0 | 0 | 0 | 19 |
+| `terrain` | 375 | 0 | 1 | 0 | 0 | 0 | 0 | 19 |
 | `terrain-intervention` | 1280 | 0 | 0 | 0 | 0 | 1 | 0 | 18 |
-| `terrain-intervention` | 1024 | 0 | 0 | 0 | 0 | 1 | 0 | 18 |
+| `terrain-intervention` | 1024 | 0 | 0 | 0 | 1 | 1 | 0 | 18 |
 | `terrain-intervention` | 390 | 0 | 4 | 0 | 0 | 1 | 0 | 18 |
 | `terrain-intervention` | 375 | 0 | 4 | 0 | 0 | 1 | 0 | 18 |
 | `connexion-code` | 1280 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -362,16 +360,16 @@ Chaque écran est photographié à **1280 px** (poste de travail), **1024 px** (
 | `arrivee` | 375 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `planning` | 1280 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `planning` | 1024 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `planning` | 390 | 0 | 8 | 0 | 0 | 0 | 0 | 0 |
-| `planning` | 375 | 0 | 8 | 0 | 0 | 0 | 0 | 0 |
+| `planning` | 390 | 0 | 9 | 0 | 0 | 0 | 0 | 0 |
+| `planning` | 375 | 0 | 9 | 0 | 0 | 0 | 0 | 0 |
 | `planning-jour` | 1280 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `planning-jour` | 1024 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `planning-jour` | 390 | 0 | 8 | 0 | 0 | 0 | 0 | 0 |
-| `planning-jour` | 375 | 0 | 8 | 0 | 0 | 0 | 0 | 0 |
+| `planning-jour` | 390 | 0 | 9 | 0 | 0 | 0 | 0 | 0 |
+| `planning-jour` | 375 | 0 | 9 | 0 | 0 | 0 | 0 | 0 |
 | `tableau-de-bord` | 1280 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `tableau-de-bord` | 1024 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `tableau-de-bord` | 390 | 0 | 8 | 0 | 0 | 0 | 0 | 0 |
-| `tableau-de-bord` | 375 | 0 | 8 | 0 | 0 | 0 | 0 | 0 |
+| `tableau-de-bord` | 390 | 0 | 10 | 0 | 0 | 0 | 0 | 0 |
+| `tableau-de-bord` | 375 | 0 | 10 | 0 | 0 | 0 | 0 | 0 |
 | `interventions` | 1280 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `interventions` | 1024 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `interventions` | 390 | 0 | 7 | 0 | 0 | 0 | 0 | 0 |
@@ -388,6 +386,10 @@ Chaque écran est photographié à **1280 px** (poste de travail), **1024 px** (
 | `intervention-creation` | 1024 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `intervention-creation` | 390 | 0 | 6 | 0 | 0 | 0 | 0 | 0 |
 | `intervention-creation` | 375 | 0 | 6 | 0 | 0 | 0 | 0 | 0 |
+| `intervention-detail` | 1280 | 0 | 0 | 0 | 0 | 0 | 28 | 0 |
+| `intervention-detail` | 1024 | 0 | 0 | 0 | 0 | 0 | 28 | 0 |
+| `intervention-detail` | 390 | 0 | 2 | 0 | 0 | 0 | 28 | 0 |
+| `intervention-detail` | 375 | 0 | 2 | 0 | 0 | 0 | 28 | 0 |
 | `parc` | 1280 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `parc` | 1024 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `parc` | 390 | 0 | 2 | 0 | 0 | 0 | 0 | 0 |
@@ -486,7 +488,7 @@ Chaque écran est photographié à **1280 px** (poste de travail), **1024 px** (
 | `agence-creation` | 375 | 0 | 2 | 0 | 0 | 0 | 0 | 0 |
 | `forfait-detail` | 1280 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `forfait-detail` | 1024 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `forfait-detail` | 390 | 0 | 3 | 0 | 1 | 0 | 0 | 0 |
+| `forfait-detail` | 390 | 0 | 3 | 0 | 0 | 0 | 0 | 0 |
 | `forfait-detail` | 375 | 0 | 3 | 0 | 0 | 0 | 0 | 0 |
 | `parametres-prets` | 1280 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `parametres-prets` | 375 | 0 | 1 | 0 | 0 | 0 | 0 | 0 |
@@ -556,6 +558,10 @@ Chaque écran est photographié à **1280 px** (poste de travail), **1024 px** (
   - button.text-app-encre-faible.hover:bg-app-fond — 13px — « Se déconnecter »
   - span.bg-app-marque.text-app-marque-encre — 12px — « DG »
   - span.inline-grid.h-[22px] — 12px — « P1 — critique »
+
+**`terrain-intervention` à 1024 px — erreurs de console (5 premières) :**
+
+  - Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.
 
 **`terrain-intervention` à 1024 px — textes hors échelle (5 premiers) :**
 
@@ -669,7 +675,7 @@ Chaque écran est photographié à **1280 px** (poste de travail), **1024 px** (
   - a.text-app-marque.text-12 — 126×17px — « Indicateurs du mois »
   - button — 37×20px — « Filtrer »
   - a — 18×18px — «  »
-  - a — 18×18px — «  »
+  - a.border-app-bord.shrink-0 — 96×31px — « Déplacer… »
 
 **`tableau-de-bord` à 375 px — cibles sous le seuil (5 premières) :**
 
@@ -677,7 +683,7 @@ Chaque écran est photographié à **1280 px** (poste de travail), **1024 px** (
   - a.text-app-marque.text-12 — 126×17px — « Indicateurs du mois »
   - button — 37×20px — « Filtrer »
   - a — 18×18px — «  »
-  - a — 18×18px — «  »
+  - a.border-app-bord.shrink-0 — 96×31px — « Déplacer… »
 
 **`interventions` à 390 px — cibles sous le seuil (5 premières) :**
 
@@ -728,6 +734,48 @@ Chaque écran est photographié à **1280 px** (poste de travail), **1024 px** (
   - input.peer.sr-only — 1×1px — «  »
   - input.peer.sr-only — 1×1px — «  »
   - input.peer.sr-only — 1×1px — «  »
+
+**`intervention-detail` à 1280 px — petits textes légers (5 premiers) :**
+
+  - span.font-normal — 13px/400 — « Priorité critique. »
+  - a.text-app-marque.underline — 13px/600 — « Atelier Ducos »
+  - a.text-app-marque.underline — 13px/600 — « Atelier principal »
+  - dd.font-semibold.break-words — 13px/600 — « Nouméa »
+  - dd.font-semibold.break-words — 13px/600 — « — »
+
+**`intervention-detail` à 1024 px — petits textes légers (5 premiers) :**
+
+  - span.font-normal — 13px/400 — « Priorité critique. »
+  - a.text-app-marque.underline — 13px/600 — « Atelier Ducos »
+  - a.text-app-marque.underline — 13px/600 — « Atelier principal »
+  - dd.font-semibold.break-words — 13px/600 — « Nouméa »
+  - dd.font-semibold.break-words — 13px/600 — « — »
+
+**`intervention-detail` à 390 px — cibles sous le seuil (5 premières) :**
+
+  - a.focus:bg-app-surface.focus:text-app-marque — 1×1px — « Aller au contenu »
+  - a.text-app-encre-faible.text-13 — 181×19px — « ← Retour aux interventions »
+
+**`intervention-detail` à 390 px — petits textes légers (5 premiers) :**
+
+  - span.font-normal — 13px/400 — « Priorité critique. »
+  - a.text-app-marque.underline — 13px/600 — « Atelier Ducos »
+  - a.text-app-marque.underline — 13px/600 — « Atelier principal »
+  - dd.font-semibold.break-words — 13px/600 — « Nouméa »
+  - dd.font-semibold.break-words — 13px/600 — « — »
+
+**`intervention-detail` à 375 px — cibles sous le seuil (5 premières) :**
+
+  - a.focus:bg-app-surface.focus:text-app-marque — 1×1px — « Aller au contenu »
+  - a.text-app-encre-faible.text-13 — 181×19px — « ← Retour aux interventions »
+
+**`intervention-detail` à 375 px — petits textes légers (5 premiers) :**
+
+  - span.font-normal — 13px/400 — « Priorité critique. »
+  - a.text-app-marque.underline — 13px/600 — « Atelier Ducos »
+  - a.text-app-marque.underline — 13px/600 — « Atelier principal »
+  - dd.font-semibold.break-words — 13px/600 — « Nouméa »
+  - dd.font-semibold.break-words — 13px/600 — « — »
 
 **`parc` à 390 px — cibles sous le seuil (5 premières) :**
 
@@ -860,17 +908,17 @@ Chaque écran est photographié à **1280 px** (poste de travail), **1024 px** (
 **`parametres-agences` à 390 px — cibles sous le seuil (5 premières) :**
 
   - a.focus:bg-app-surface.focus:text-app-marque — 1×1px — « Aller au contenu »
-  - input#pas-carte-01a24d2e-daf1-7276-b3a3-9144d8677dbd.border-app-bord.bg-app-surface — 80×29px — «  »
+  - input#pas-carte-01a250a9-2ebe-730b-a939-342bb62f264b.border-app-bord.bg-app-surface — 80×29px — «  »
   - a.text-app-marque.underline — 324×20px — « Modifier »
-  - input#pas-carte-01a24d2e-daf1-7276-b3a3-9144d8677dbd.border-app-bord.bg-app-surface — 80×29px — «  »
+  - input#pas-carte-01a250a9-2ebe-730b-a939-342bb62f264b.border-app-bord.bg-app-surface — 80×29px — «  »
   - a.text-app-marque.underline — 324×20px — « Modifier »
 
 **`parametres-agences` à 375 px — cibles sous le seuil (5 premières) :**
 
   - a.focus:bg-app-surface.focus:text-app-marque — 1×1px — « Aller au contenu »
-  - input#pas-carte-01a24d2e-daf1-7276-b3a3-9144d8677dbd.border-app-bord.bg-app-surface — 80×29px — «  »
+  - input#pas-carte-01a250a9-2ebe-730b-a939-342bb62f264b.border-app-bord.bg-app-surface — 80×29px — «  »
   - a.text-app-marque.underline — 309×20px — « Modifier »
-  - input#pas-carte-01a24d2e-daf1-7276-b3a3-9144d8677dbd.border-app-bord.bg-app-surface — 80×29px — «  »
+  - input#pas-carte-01a250a9-2ebe-730b-a939-342bb62f264b.border-app-bord.bg-app-surface — 80×29px — «  »
   - a.text-app-marque.underline — 309×20px — « Modifier »
 
 **`parametres-forfaits` à 390 px — cibles sous le seuil (5 premières) :**
@@ -1016,16 +1064,16 @@ Chaque écran est photographié à **1280 px** (poste de travail), **1024 px** (
   - a.focus:bg-app-surface.focus:text-app-marque — 1×1px — « Aller au contenu »
   - a.text-app-marque.text-13 — 121×19px — « Affiche à imprimer »
   - summary.cursor-pointer.text-[13px] — 316×19px — « Modifier — D. Garnier »
-  - select#01a24d2e-dd7d-7295-89af-51fdf8a57a03-agence.border-app-bord.bg-app-surface — 239×28px — «  »
-  - select#01a24d2e-dd7d-7295-89af-51fdf8a57a03-statut.border-app-bord.bg-app-surface — 176×28px — «  »
+  - select#01a250a9-3310-7884-bda8-d8817c49be6f-agence.border-app-bord.bg-app-surface — 239×28px — «  »
+  - select#01a250a9-3310-7884-bda8-d8817c49be6f-statut.border-app-bord.bg-app-surface — 176×28px — «  »
 
 **`parametres-equipe` à 375 px — cibles sous le seuil (5 premières) :**
 
   - a.focus:bg-app-surface.focus:text-app-marque — 1×1px — « Aller au contenu »
   - a.text-app-marque.text-13 — 121×19px — « Affiche à imprimer »
   - summary.cursor-pointer.text-[13px] — 301×19px — « Modifier — D. Garnier »
-  - select#01a24d2e-dd7d-7295-89af-51fdf8a57a03-agence.border-app-bord.bg-app-surface — 239×28px — «  »
-  - select#01a24d2e-dd7d-7295-89af-51fdf8a57a03-statut.border-app-bord.bg-app-surface — 176×28px — «  »
+  - select#01a250a9-3310-7884-bda8-d8817c49be6f-agence.border-app-bord.bg-app-surface — 239×28px — «  »
+  - select#01a250a9-3310-7884-bda8-d8817c49be6f-statut.border-app-bord.bg-app-surface — 176×28px — «  »
 
 **`parametres-materiel` à 390 px — cibles sous le seuil (5 premières) :**
 
@@ -1074,18 +1122,18 @@ Chaque écran est photographié à **1280 px** (poste de travail), **1024 px** (
 **`agence-detail` à 390 px — cibles sous le seuil (5 premières) :**
 
   - a.focus:bg-app-surface.focus:text-app-marque — 1×1px — « Aller au contenu »
-  - input#debut-01a24d2e-daf2-79db-95e9-ef3fbaf129ba.border-app-bord.bg-app-surface — 112×30px — «  »
-  - input#fin-01a24d2e-daf2-79db-95e9-ef3fbaf129ba.border-app-bord.bg-app-surface — 112×30px — «  »
-  - input#debut-01a24d2e-daf4-72da-b360-4457fa93ea2f.border-app-bord.bg-app-surface — 112×30px — «  »
-  - input#fin-01a24d2e-daf4-72da-b360-4457fa93ea2f.border-app-bord.bg-app-surface — 112×30px — «  »
+  - input#debut-01a250a9-2ec0-7047-88c2-459051cfb10b.border-app-bord.bg-app-surface — 112×30px — «  »
+  - input#fin-01a250a9-2ec0-7047-88c2-459051cfb10b.border-app-bord.bg-app-surface — 112×30px — «  »
+  - input#debut-01a250a9-2ec3-7633-b785-1f29b20d8184.border-app-bord.bg-app-surface — 112×30px — «  »
+  - input#fin-01a250a9-2ec3-7633-b785-1f29b20d8184.border-app-bord.bg-app-surface — 112×30px — «  »
 
 **`agence-detail` à 375 px — cibles sous le seuil (5 premières) :**
 
   - a.focus:bg-app-surface.focus:text-app-marque — 1×1px — « Aller au contenu »
-  - input#debut-01a24d2e-daf2-79db-95e9-ef3fbaf129ba.border-app-bord.bg-app-surface — 112×30px — «  »
-  - input#fin-01a24d2e-daf2-79db-95e9-ef3fbaf129ba.border-app-bord.bg-app-surface — 112×30px — «  »
-  - input#debut-01a24d2e-daf4-72da-b360-4457fa93ea2f.border-app-bord.bg-app-surface — 112×30px — «  »
-  - input#fin-01a24d2e-daf4-72da-b360-4457fa93ea2f.border-app-bord.bg-app-surface — 112×30px — «  »
+  - input#debut-01a250a9-2ec0-7047-88c2-459051cfb10b.border-app-bord.bg-app-surface — 112×30px — «  »
+  - input#fin-01a250a9-2ec0-7047-88c2-459051cfb10b.border-app-bord.bg-app-surface — 112×30px — «  »
+  - input#debut-01a250a9-2ec3-7633-b785-1f29b20d8184.border-app-bord.bg-app-surface — 112×30px — «  »
+  - input#fin-01a250a9-2ec3-7633-b785-1f29b20d8184.border-app-bord.bg-app-surface — 112×30px — «  »
 
 **`agence-creation` à 390 px — cibles sous le seuil (5 premières) :**
 
@@ -1102,10 +1150,6 @@ Chaque écran est photographié à **1280 px** (poste de travail), **1024 px** (
   - a.focus:bg-app-surface.focus:text-app-marque — 1×1px — « Aller au contenu »
   - input — 13×13px — «  »
   - button.bg-app-marque.text-app-marque-encre — 109×31px — « Enregistrer »
-
-**`forfait-detail` à 390 px — erreurs de console (5 premières) :**
-
-  - Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.
 
 **`forfait-detail` à 375 px — cibles sous le seuil (5 premières) :**
 
