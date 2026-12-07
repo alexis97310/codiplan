@@ -67,3 +67,20 @@ global, qui recapturera cet écran avec le message corrigé au passage.
 nécessaire, aucun autre travail n'occupait `main` dans ce worktree. Un seul commit applicatif
 (`9LBW-IMPORT-FICHIER-VIDE-MESSAGE — distinction fichier vide / toutes rejetées`), puis ce commit de
 documentation/captures. Aucune migration. `git status --porcelain` vide avant de rendre la main.
+
+## Reprise 9LBYB-REPRISE-9LBW-IMPORT-VIDE (08/12/2026)
+
+Ce lot a été recalé deux fois sur une épreuve ÉTRANGÈRE à son travail —
+`tests/isolation/verdict-pose-lecture.test.ts` (« FÉRIÉ CHÔMÉ CONFIRMÉ »), dont le férié de test (1er lundi de
+décembre de l'année en cours) était passé depuis le 08/12. Le correctif est 9LBYA
+(`docs/propositions/9LBYA-EPREUVE-FERIE-DATE-PASSEE/passation.md`), publié sur `origin/main` avant cette
+reprise. Le contenu de 9LBW lui-même n'a pas changé.
+
+1. La garde locale (`9LBW-IMPORT-FICHIER-VIDE-MESSAGE-garde`, deux commits : « distinction fichier vide /
+   toutes rejetées » et « D299, captures avant/après, passation ») a été rebasée sur `origin/main`
+   (`dcd0b67c4`, qui contient 9LBYA). `git rebase origin/main` — aucun conflit, aucun fichier retouché.
+2. Rejoué au premier plan : `pnpm test` (600 fichiers, 6589 épreuves, vert), `pnpm test:isolation` (279
+   fichiers, 2676 épreuves, vert — `verdict-pose-lecture.test.ts` passe, le férié de la fixture est de nouveau
+   dans le futur), `CI=1 pnpm verify` (format, typecheck, lint, test, test:isolation, build — vert, code de
+   sortie 0). `tests/isolation/bon-intervention.test.ts` (instabilité connue 9LBH) n'a pas rougi cette fois.
+3. Rien d'autre à committer : `git status --porcelain` vide avant ce commit de passation.
