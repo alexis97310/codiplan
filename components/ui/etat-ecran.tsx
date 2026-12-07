@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import { ActionPrimaire, LienPrimaire } from "@/components/ui/action-primaire";
 import { Carte } from "@/components/ui/carte";
-import { t } from "@/lib/i18n/fr";
+import { t } from "@/lib/i18n/domaines/partage";
 
 /**
  * LES DEUX CARTES D'ÉTAT PARTAGÉES PAR LES TROIS ESPACES

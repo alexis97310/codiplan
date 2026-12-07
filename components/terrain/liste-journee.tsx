@@ -9,7 +9,7 @@ import {
   type Fuseau,
   type JourLocal,
 } from "@/lib/calendar/fuseau";
-import { estCleTraduction, t } from "@/lib/i18n/fr";
+import { estCleTraduction, t } from "@/lib/i18n/domaines/terrain";
 import { mot } from "@/lib/i18n/vocabulaire";
 import type { LigneJourneeAffichee } from "@/lib/terrain/projection-journee";
 import {

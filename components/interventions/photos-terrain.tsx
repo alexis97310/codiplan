@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
 import { Dialogue } from "@/components/ui/dialogue";
-import { estCleTraduction, t } from "@/lib/i18n/fr";
+import { estCleTraduction, t } from "@/lib/i18n/domaines/terrain";
 import { estReferenceErreur } from "@/lib/reference-erreur";
 import {
   ajouterSaisie,

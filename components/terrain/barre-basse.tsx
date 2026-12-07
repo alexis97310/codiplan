@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { Icone } from "@/components/ui/icone";
-import { t } from "@/lib/i18n/fr";
+import { t } from "@/lib/i18n/domaines/terrain";
 import { entreeActive } from "@/lib/navigation/entrees";
 import { cn } from "@/lib/utils";
 

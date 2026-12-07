@@ -1,4 +1,4 @@
-import { t } from "@/lib/i18n/fr";
+import { t } from "@/lib/i18n/domaines/terrain";
 
 /**
  * LES QUATRE PHRASES TYPES (décision d'Alexis du 13/11/2026, 9L04F-TERRAIN-

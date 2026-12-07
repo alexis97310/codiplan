@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 
 import { EtatErreur } from "@/components/ui/etat-ecran";
-import { t } from "@/lib/i18n/fr";
+import { t } from "@/lib/i18n/domaines/terrain";
 import { genererReferenceErreur } from "@/lib/reference-erreur";
 
 /**

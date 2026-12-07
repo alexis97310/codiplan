@@ -24,7 +24,11 @@ import {
   detailNonConformeDe,
   valeurConformeDe,
 } from "@/lib/checklists/non-conformite";
-import { estCleTraduction, t, type CleTraduction } from "@/lib/i18n/fr";
+import {
+  estCleTraduction,
+  t,
+  type CleTraductionTerrain,
+} from "@/lib/i18n/domaines/terrain";
 import { minutesDepuisMillisecondes } from "@/lib/interventions/compteur";
 import {
   manquesPourTerminer,
@@ -724,7 +728,7 @@ function resumeEtNonConformitesChecklist(
  * ouvrir la saisie libre pour rester lisible, plutôt que de disparaître
  * derrière un segment qu'elle ne correspond à aucun.
  */
-const CLES_QUALITE_SEGMENTS: readonly CleTraduction[] = [
+const CLES_QUALITE_SEGMENTS: readonly CleTraductionTerrain[] = [
   "terrain.signature.qualite.gerant",
   "terrain.signature.qualite.resp_atelier",
   "terrain.signature.qualite.mecanicien",

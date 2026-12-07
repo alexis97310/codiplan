@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 
 import { Carte } from "@/components/ui/carte";
 import { Icone } from "@/components/ui/icone";
-import { t } from "@/lib/i18n/fr";
+import { t } from "@/lib/i18n/domaines/partage";
 
 import { useInstallationPwa } from "./magasin-installation";
 

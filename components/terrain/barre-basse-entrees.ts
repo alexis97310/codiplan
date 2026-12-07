@@ -1,5 +1,5 @@
 import type { NomIcone } from "@/components/ui/icone";
-import type { CleTraduction } from "@/lib/i18n/fr";
+import type { CleTraductionTerrain } from "@/lib/i18n/domaines/terrain";
 
 /**
  * LES ENTRÉES DE LA BARRE BASSE (QE-11, D161) — deux, et pas une de plus
@@ -17,7 +17,7 @@ import type { CleTraduction } from "@/lib/i18n/fr";
  * fichier à part pour la même raison.
  */
 export const ENTREES_BARRE_BASSE: readonly {
-  readonly cle: CleTraduction;
+  readonly cle: CleTraductionTerrain;
   readonly chemin: string;
   /**
    * LA SECTION QU'UNE ENTRÉE ALLUME (point 2, 9G5-TERRAIN-ERGONOMIE) — même

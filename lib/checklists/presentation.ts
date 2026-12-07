@@ -1,5 +1,5 @@
 import type { DetailNonConforme } from "./non-conformite";
-import { t } from "@/lib/i18n/fr";
+import { t } from "@/lib/i18n/domaines/partage";
 import type { ReponseDeChecklist } from "./depot";
 
 /**

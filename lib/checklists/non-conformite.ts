@@ -3,7 +3,7 @@ import type {
   ReponseConformite,
 } from "@prisma/client";
 
-import { t } from "@/lib/i18n/fr";
+import { t } from "@/lib/i18n/domaines/partage";
 
 /**
  * LE DÉTAIL D'UN POINT NON CONFORME (9L04I-CHECKLIST-NON-CONFORME-DETAIL) —

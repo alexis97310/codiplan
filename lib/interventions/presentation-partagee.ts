@@ -1,5 +1,5 @@
 import { enDuree } from "@/lib/calendar/duree";
-import { t, type CleTraduction } from "@/lib/i18n/fr";
+import { t, type CleTraductionPartage } from "@/lib/i18n/domaines/partage";
 import type { RegleArrondi } from "@/lib/tarification/valorisation";
 
 /**
@@ -21,7 +21,7 @@ import type { RegleArrondi } from "@/lib/tarification/valorisation";
  * colonne `@db.Date`, un jour civil stocké à minuit UTC ; le lire dans un
  * fuseau le déplacerait d'un cran sous UTC+11.
  */
-function jourAbregeDuJourCivil(date: Date): CleTraduction {
+function jourAbregeDuJourCivil(date: Date): CleTraductionPartage {
   switch (date.getUTCDay()) {
     case 0:
       return "intervention.resume.jour_abrege.dimanche";

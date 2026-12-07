@@ -19,7 +19,7 @@ import {
   type SuiteNonConformiteChecklist,
 } from "@/lib/checklists/non-conformite";
 import { ligneNonConforme } from "@/lib/checklists/suite-preremplie";
-import { t } from "@/lib/i18n/fr";
+import { t } from "@/lib/i18n/domaines/terrain";
 import { peutSaisirSurTerrain } from "@/lib/interventions/cycle-de-vie";
 import type { StatutIntervention } from "@/lib/interventions/saisie";
 import {

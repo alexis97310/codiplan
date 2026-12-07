@@ -7,7 +7,7 @@ import jsQR from "jsqr";
 
 import { ActionPrimaire } from "@/components/ui/action-primaire";
 import { Message } from "@/components/ui/message";
-import { type CleTraduction, t } from "@/lib/i18n/fr";
+import { type CleTraductionPartage, t } from "@/lib/i18n/domaines/partage";
 
 import type { ResultatScanQr } from "./scan-qr-resultat";
 
@@ -48,13 +48,13 @@ type IssueScan = ResultatScanQr | { readonly suite: "hors_ligne" };
 /** Ce qui s'AFFICHE n'est jamais `rediriger` — ce cas-là quitte l'écran avant `setIssue` (voir `traiterCode`). */
 type IssueAffichee = Exclude<IssueScan, { readonly suite: "rediriger" }>;
 
-const CLE_PAR_ISSUE: Record<IssueAffichee["suite"], CleTraduction> = {
+const CLE_PAR_ISSUE: Record<IssueAffichee["suite"], CleTraductionPartage> = {
   introuvable: "machine.scanner.non_reconnu",
   hors_perimetre: "machine.scanner.hors_perimetre",
   hors_ligne: "machine.scanner.hors_ligne",
 };
 
-const CLE_PAR_ETAT: Record<Exclude<EtatLecteur, "active">, CleTraduction> = {
+const CLE_PAR_ETAT: Record<Exclude<EtatLecteur, "active">, CleTraductionPartage> = {
   demande: "machine.scanner.demande_autorisation",
   refusee: "machine.scanner.refusee",
   absente: "machine.scanner.absente",

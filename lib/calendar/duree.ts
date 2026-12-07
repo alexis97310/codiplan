@@ -1,4 +1,4 @@
-import { t } from "@/lib/i18n/fr";
+import { t } from "@/lib/i18n/domaines/partage";
 
 /**
  * UNE DURÉE, JAMAIS UNE HEURE DU JOUR — « 45 min », « 1 h 30 », « 2 h 00 »

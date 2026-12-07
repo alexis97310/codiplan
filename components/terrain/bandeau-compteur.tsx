@@ -3,7 +3,7 @@
 import Link from "next/link";
 
 import { type Fuseau } from "@/lib/calendar/fuseau";
-import { t } from "@/lib/i18n/fr";
+import { t } from "@/lib/i18n/domaines/terrain";
 import { CLASSES_LIEN } from "@/lib/theme/apparence";
 
 import { CompteurVivant } from "./compteur-vivant";

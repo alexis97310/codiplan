@@ -1,4 +1,4 @@
-import { type CleTraduction, t } from "./fr";
+import { type CleTraductionPartage, t } from "./domaines/partage";
 
 /**
  * Le vocabulaire imposé, et sa distinction (ticket L0-11).
@@ -34,11 +34,11 @@ export type NotionImposee = "agence" | "site";
 /** Les clés du dictionnaire où une notion imposée s'écrit, et ce qu'elle n'est pas. */
 export type TermeImpose = {
   /** Le mot, au singulier. */
-  readonly libelle: CleTraduction;
+  readonly libelle: CleTraductionPartage;
   /** Le mot, au pluriel. */
-  readonly pluriel: CleTraduction;
+  readonly pluriel: CleTraductionPartage;
   /** Ce que la notion désigne, et ce qu'elle ne désigne jamais. */
-  readonly definition: CleTraduction;
+  readonly definition: CleTraductionPartage;
   /** L'autre notion — celle avec laquelle ce mot ne s'échange jamais (D5). */
   readonly jamais: NotionImposee;
 };

@@ -14,8 +14,10 @@ import { EXTENSIONS_TS, fichiersSource } from "../outils/fichiers-source";
  * empêche d'en laisser repousser.
  *
  * **Ce qu'« appelé » veut dire ici.** Le dépôt entier, hors `lib/i18n/fr.ts`
- * lui-même — qui contient trivialement chaque clé, comme sa propre
- * définition — est cherché pour une occurrence EXACTE de la clé entre
+ * et les fichiers de domaine qu'il agrège (`lib/i18n/domaines/*.ts`, D298,
+ * lot 9LBU) — qui contiennent chacun trivialement les clés qu'ils
+ * définissent, comme fr.ts avant eux — est cherché pour une occurrence EXACTE
+ * de la clé entre
  * guillemets simples, doubles, ou dans un gabarit sans substitution
  * (`"cle"`, `'cle'`, `` `cle` ``). Une clé appelée depuis un test (fixture
  * d'une épreuve de bout en bout, ou gardien qui vérifie l'ABSENCE d'un texte
@@ -100,9 +102,21 @@ const PREFIXES_DYNAMIQUES: readonly string[] = [
 
 const CHEMIN_DICTIONNAIRE = "lib/i18n/fr.ts";
 
-/** Le dépôt entier, sources TypeScript, hors le dictionnaire lui-même. */
+/**
+ * Les fichiers de domaine (D298, lot 9LBU) — chacun contient trivialement
+ * les clés qu'il déclare, exactement comme `lib/i18n/fr.ts` contenait
+ * trivialement chaque clé avant ce découpage. Liste fermée, à étendre par le
+ * lot qui ajoute `back-office.ts`/`portail.ts`/`sans-session.ts`/`e2e.ts`.
+ */
+const CHEMINS_DOMAINES = ["lib/i18n/domaines/partage.ts", "lib/i18n/domaines/terrain.ts"];
+
+/** Le dépôt entier, sources TypeScript, hors le dictionnaire et ses fichiers de domaine. */
 const CORPUS = fichiersSource(["."], EXTENSIONS_TS)
-  .filter((fichier) => fichier.chemin !== CHEMIN_DICTIONNAIRE)
+  .filter(
+    (fichier) =>
+      fichier.chemin !== CHEMIN_DICTIONNAIRE &&
+      !CHEMINS_DOMAINES.includes(fichier.chemin),
+  )
   .map((fichier) => fichier.contenu)
   .join("\n");
 

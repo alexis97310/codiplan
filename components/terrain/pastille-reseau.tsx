@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-import { t } from "@/lib/i18n/fr";
+import { t } from "@/lib/i18n/domaines/terrain";
 import {
   compterEnAttente,
   EVENEMENT_FILE_MODIFIEE,

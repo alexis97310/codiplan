@@ -4,7 +4,7 @@ import { createContext, useContext, useState } from "react";
 import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
 
-import { t } from "@/lib/i18n/fr";
+import { t } from "@/lib/i18n/domaines/terrain";
 
 import { HAUTEUR_BARRE_BASSE_PX } from "./barre-basse-hauteur";
 

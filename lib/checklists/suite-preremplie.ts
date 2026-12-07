@@ -1,4 +1,4 @@
-import { t } from "@/lib/i18n/fr";
+import { t } from "@/lib/i18n/domaines/partage";
 
 /**
  * LA LIGNE PRÉREMPLIE D'UN POINT NON CONFORME (9K21-CHECKLIST-TERRAIN-

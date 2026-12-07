@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { t } from "@/lib/i18n/fr";
+import { t } from "@/lib/i18n/domaines/partage";
 import { CLASSES_TON, type TonMessage } from "@/lib/theme/statuts";
 
 /**

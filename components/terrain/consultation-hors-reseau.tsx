@@ -14,7 +14,7 @@ import {
   ChecklistTerrain,
   type PointChecklistEcran,
 } from "@/components/terrain/checklist-terrain";
-import { estCleTraduction, t } from "@/lib/i18n/fr";
+import { estCleTraduction, t } from "@/lib/i18n/domaines/terrain";
 import { mot } from "@/lib/i18n/vocabulaire";
 // `./constantes`, PAS `@/lib/interventions/saisie` (9L77-TERRAIN-POIDS-
 // PREMIER-AFFICHAGE) — voir le docblock de `./constantes` : `saisie.ts`

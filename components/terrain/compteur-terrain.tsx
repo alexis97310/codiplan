@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
 import { type Fuseau } from "@/lib/calendar/fuseau";
-import { estCleTraduction, t } from "@/lib/i18n/fr";
+import { estCleTraduction, t } from "@/lib/i18n/domaines/terrain";
 import type { StatutIntervention } from "@/lib/interventions/saisie";
 import { estReferenceErreur } from "@/lib/reference-erreur";
 import {

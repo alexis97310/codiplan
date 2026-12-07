@@ -1,4 +1,4 @@
-import { t } from "@/lib/i18n/fr";
+import { t } from "@/lib/i18n/domaines/partage";
 
 /**
  * Un libellé de champ, marqué obligatoire — Site, Nature, la panne signalée,

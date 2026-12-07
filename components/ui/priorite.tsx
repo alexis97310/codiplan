@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 import { CLASSES_TON } from "@/components/ui/badge";
-import { t, type CleTraduction } from "@/lib/i18n/fr";
+import { t, type CleTraductionPartage } from "@/lib/i18n/domaines/partage";
 import { tonDePriorite } from "@/lib/theme/priorites";
 
 /**
@@ -55,7 +55,7 @@ export function Priorite({
   valeur: string;
   court?: boolean;
 }>) {
-  const texteComplet = t(`priorite.${valeur}` as CleTraduction);
+  const texteComplet = t(`priorite.${valeur}` as CleTraductionPartage);
   const classes = cn(
     "inline-grid h-[22px] min-w-[30px] place-items-center px-[6px] text-12 font-extrabold tracking-[0.02em]",
     CLASSES_TON[tonDePriorite(valeur)],
@@ -65,7 +65,7 @@ export function Priorite({
   }
   return (
     <span className={classes} aria-label={texteComplet} title={texteComplet}>
-      {t(`priorite.court.${valeur}` as CleTraduction)}
+      {t(`priorite.court.${valeur}` as CleTraductionPartage)}
     </span>
   );
 }

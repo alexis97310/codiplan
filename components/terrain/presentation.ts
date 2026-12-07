@@ -8,7 +8,11 @@ import {
   type JourLocal,
 } from "@/lib/calendar/fuseau";
 import { jourSemaineIso } from "@/lib/calendar/semaine";
-import { estCleTraduction, t, type CleTraduction } from "@/lib/i18n/fr";
+import {
+  estCleTraduction,
+  t,
+  type CleTraductionTerrain,
+} from "@/lib/i18n/domaines/terrain";
 import { jourEtDateAbregee } from "@/lib/interventions/presentation-partagee";
 
 /**
@@ -131,8 +135,8 @@ export function contactAffiche(
  * qui ouvre une phrase — deux emplois, deux casses, §9 01/09).
  */
 export function libelleJourLong(jour: JourLocal): string {
-  const cleJourSemaine = `jour.${jourSemaineIso(jour)}` as CleTraduction;
-  const cleMois = `mois.${jour.mois}` as CleTraduction;
+  const cleJourSemaine = `jour.${jourSemaineIso(jour)}` as CleTraductionTerrain;
+  const cleMois = `mois.${jour.mois}` as CleTraductionTerrain;
   return `${t(cleJourSemaine)} ${jour.jour} ${t(cleMois).toLowerCase()}`;
 }
 
