@@ -154,3 +154,72 @@ rejoué trois fois pour la table du §3. `verify:full` laissé à la file, comme
 - `components/navigation/barre.tsx` restera un pont vers `fr.ts` entier pour le bureau ET le portail tant qu'il
   n'est pas lui-même retravaillé (§2, dernier paragraphe) — les lots B/D n'en gagneront donc rien tant que ce
   composant n'a pas sa propre décision, hors de la portée mécanique d'un repointage.
+
+## 8. Reprise 9LBUA-REPRISE-DICTIONNAIRE-TERRAIN
+
+Le risque §4 n'était PAS seulement théorique : il s'est réalisé trois fois, pas une. La vérification avait rougi
+sur `terrain.file.format_inconnu` (9f4h6b), mais **deux autres scènes rougissaient aussi, pour la même cause**,
+visibles dans les deux traces de vérification (`checklist.refus.point_hors_version`, 9k22 ; `checklist.refus.
+reponse_porte_photos`, 9l04m) — le ticket de reprise n'en citait qu'une, celle que la première ligne de la trace
+donnait.
+
+### Ce qui a été trouvé et corrigé
+
+En remontant à la main, pour chaque route d'écriture du terrain (`prestations`, `checklist`, `rapport`,
+`terminer`, `suspendre`, `compteur`, `signature`, `photos`, `photos/supprimer`) et leur filet partagé, chaque
+fonction `lib/` qui calcule le `cle`/`motif` qu'elles renvoient en JSON — **neuf clés** manquaient à
+`lib/i18n/domaines/terrain.ts`, présentes seulement dans `reste` (`lib/i18n/fr.ts`) :
+
+- `terrain.file.format_inconnu` (le défaut cité par le ticket, `lib/terrain/file-saisies.ts`) ;
+- les sept `checklist.refus.*` que `lib/checklists/depot.ts`/`validation-reponse.ts` peuvent renvoyer
+  (`valeur_invalide`, `choix_inconnu`, `aucun_gabarit`, `point_hors_version`, `photo_hors_formulaire`,
+  `detail_hors_non_conforme`, `reponse_porte_photos`) — la correction 5acc05ad3 n'en avait classé que deux
+  (`differences_invalides`, `refus`, les seules nommées directement dans la route `checklist`) sans remonter
+  jusqu'aux fonctions qu'elle appelle ;
+- `terrain.rapport.pieces_type_refuse` (`lib/interventions/depot-rapport-terrain.ts`, route `rapport`).
+
+Toutes les neuf sont maintenant dans `lib/i18n/domaines/terrain.ts`. Vérifié, pour chacune, qu'aucun autre espace
+ne l'affiche (recherche littérale sur tout le dépôt) avant de la déplacer — jamais une supposition.
+
+**Ce qui n'était PAS un défaut, vérifié avant d'y toucher** : `terrain.terminer.alerte_entete_refus` (et les
+quatre autres clés `terrain.terminer.alerte_*`) restent sur `fr.ts` seul — `lib/avertissements/
+signature-terrain.ts`, qui les affiche, construit un texte d'alerte envoyé au SAV côté SERVEUR, jamais rendu au
+technicien ; même exception, déjà nommée au §4, que `terrain/[id]/page.tsx`. `demande.refus.capacite_requise`
+(`lib/interventions/depot.ts`, qualification d'une demande) n'est pas non plus reliée à une route d'écriture du
+terrain — une fonction différente, un espace différent.
+
+### Le gardien du risque §4.3 point 2, posé pour la file hors réseau
+
+`tests/unit/i18n/motifs-file-hors-reseau-dans-domaine.test.ts` — **aurait arrêté les trois défauts** avant la
+vérification. Portée délibérément restreinte à la file hors réseau (`components/terrain/bouton-envoyer.tsx`,
+`texteDuMotif`), comme demandé, pas à tout le terrain :
+
+- quatre familles **fermées, par préfixe** (`intervention.refus.`, `compteur.refus.`, `checklist.refus.`,
+  `auth.`) — vérifié à la main qu'aucune des quatre n'a d'exception serveur-seul (contrairement à `terrain.
+  terminer.*`), un gardien par préfixe y est donc sûr, sans liste de fichiers à tenir à jour si une dixième route
+  d'écriture terrain apparaît ;
+- une liste FERMÉE de clés unitaires hors de ces familles (`terrain.file.format_inconnu`, `terrain.rapport.
+  pieces_type_refuse`), à étendre à la main — même discipline que `PREFIXES_DYNAMIQUES`.
+
+Le risque général (une clé classée « terrain seul » aujourd'hui qui gagnerait demain un appelant bureau) reste,
+lui, sans gardien mécanique possible — inchangé depuis le §4, raison déjà écrite là.
+
+### Épreuves rejouées
+
+`pnpm typecheck`, `pnpm lint`, `pnpm test` (6586 tests, +3 du nouveau gardien), `pnpm test:isolation` (2676
+tests), `CI=1 pnpm verify` — tous verts. `CI=1 pnpm test:e2e tests/e2e/offline/` (32 tests, un seul worker — en
+parallèle local par défaut, plusieurs scènes se gênent sur une case à cocher partagée, « Filtre à air », sans
+rapport avec ce lot) et les deux scènes de checklist (`9k22-checklist-hors-reseau.spec.ts`,
+`9l04m-checklist-retrait-reponse.spec.ts`) rejouées isolément : les trois défauts constatés en vérification ne
+reproduisent plus. `pnpm build` rejoué : les quatre routes terrain gardent leur gain (`/terrain` 137 kB,
+`/terrain/[id]` 154 kB, `/terrain-hors-reseau` 154 kB, `/terrain/profil` 131 kB) — inchangé par ce lot, qui ne
+déplace que des chaînes déjà comptées dans `terrain.ts`.
+
+### Captures
+
+Aucune nouvelle capture dans `docs/propositions/9LBUA-REPRISE-DICTIONNAIRE-TERRAIN/captures/` : ce lot ne change
+l'apparence d'AUCUN écran — il restaure, pour les trois scènes concernées, exactement le texte français que la
+maquette d'origine affichait déjà (les captures existantes de `9F4H6B-FILE-ANCIEN-FORMAT`, `9K22-CHECKLIST-
+HORS-RESEAU`, `9L04M-CHECKLIST-RETRAIT-REPONSE` montraient déjà ce texte, pris avant l'introduction du défaut par
+9LBU) ; le rejeu de leurs scènes (ci-dessus) le prouve en faisant repasser leurs assertions de texte EXACT.
+`scripts/captures.mts` n'a pas été rejoué en entier, pour la même raison que §5 du lot d'origine.
