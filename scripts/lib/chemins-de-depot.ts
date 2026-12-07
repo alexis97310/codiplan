@@ -725,4 +725,24 @@ export const FONCTIONS_SANS_CHEMIN: readonly SansChemin[] = [
     motif:
       "Appelée INTRA-module seulement, par `enregistrerRetourPret`, qu'`app/api/prets/[id]/retour/route.ts` atteint.",
   },
+  // ── 9LBT-RELANCES-COEUR-PAR-SOCIETE (lot A du plan 9LBO, D297) — LE CŒUR
+  // SANS SESSION N'A PAS ENCORE D'APPELANT HORS TEST ──────────────────────
+  //
+  // `devisEnRetard`/`accordAttenduEnRetard` (appelées par l'écran « Suites à
+  // donner ») appellent déjà ces deux fonctions — mais depuis le MÊME
+  // fichier, invisible à ce gardien (`chemin !== depot`, même raison que les
+  // trois variantes « Dans » ci-dessus. La route protégée du lot C et le flux
+  // planifié du lot D leur donneront un appelant depuis `app/`.
+  {
+    module: "lib/suite-a-donner/depot.ts",
+    fonction: "devisEnRetardParSociete",
+    motif:
+      "Cœur par société du plan 9LBO (lot A) : appelée INTRA-module par `devisEnRetard`, et par la future route planifiée du lot C, pas encore écrite.",
+  },
+  {
+    module: "lib/suite-a-donner/depot.ts",
+    fonction: "accordAttenduEnRetardParSociete",
+    motif:
+      "Cœur par société du plan 9LBO (lot A) : appelée INTRA-module par `accordAttenduEnRetard`, et par la future route planifiée du lot C, pas encore écrite.",
+  },
 ];
