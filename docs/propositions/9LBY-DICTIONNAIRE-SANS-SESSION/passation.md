@@ -166,3 +166,27 @@ mérite son propre découpage en plusieurs lots. Deux points vérifiés ici qui 
 - `components/navigation/barre.tsx` reste le pont non résolu signalé par 9LBU §2 (dernier paragraphe) :
   ce lot ne l'a pas retravaillé (le segment sans session ne le rend jamais, R2-16), mais le bureau et le
   portail n'en gagneront rien tant qu'il ne l'est pas.
+
+## Reprise 9LBYD-REPRISE-9LBY-SANS-SESSION
+
+`origin/main` contenait déjà `9LBYA-EPREUVE-FERIE-DATE-PASSEE` (le correctif de la fixture « FÉRIÉ CHÔMÉ
+CONFIRMÉ » du §5 ci-dessus, publié après ce lot) : le double rouge qui avait fait reculer 9LBY était donc
+étranger à ce lot et déjà réparé avant cette reprise.
+
+Branche `9LBYD-REPRISE-9LBY-SANS-SESSION` recréée à jour d'`origin/main` (765f84ccc, qui porte 9LBYA,
+9LBW, 9LBYB, 9LBX, 9LBYC). Les quatre commits de la garde locale `9LBY-DICTIONNAIRE-SANS-SESSION-garde`
+ont été rejoués par `git cherry-pick`, SANS modification, dans leur ordre d'origine
+(`7080740b5`, `8d6dfb2af`, `35eb21a84`, `74418ad55`) — aucun conflit avec ce qui a été publié depuis :
+les lots intercalés (imports, captures du tiroir de découverte) ne touchent aucun des fichiers de ce
+découpage de dictionnaire.
+
+Épreuves rejouées au premier plan sur l'arbre rebasé :
+- `pnpm test` : 601 fichiers, 6592 tests, tous verts.
+- `pnpm test:isolation` : 279 fichiers, 2676 tests, tous verts — la scène « FÉRIÉ CHÔMÉ CONFIRMÉ » du §5
+  ci-dessus est maintenant verte, grâce au correctif 9LBYA déjà sur `origin/main`, sans qu'aucun fichier
+  de ce lot y participe.
+- `CI=1 pnpm verify` : vert de bout en bout (`format:check`, `typecheck`, `lint`, `test`, `test:isolation`,
+  `build`) — le seul rouge connu de ce lot a disparu.
+
+Rien d'autre à signaler : le travail de 9LBY lui-même n'a pas changé, seule la base sur laquelle il est
+rejoué l'a. `verify:full` est laissé à la file, comme demandé.
