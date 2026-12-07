@@ -4,8 +4,8 @@
 
 | | |
 |---|---|
-| **Commit photographié** | `4f8e0f63c7558ba4dd16fcfe67c7c0c333d6d583` (`4f8e0f6`) — lu dans `git rev-parse HEAD` au moment de la prise, jamais de mémoire |
-| **Date de la prise** | 2026-12-07 13:45 UTC — lue à l'horloge, jamais déduite |
+| **Commit photographié** | `3809304ff69931f2b49fd96e4e2e470bb3c6b24f` (`3809304`) — lu dans `git rev-parse HEAD` au moment de la prise, jamais de mémoire |
+| **Date de la prise** | 2026-12-07 19:15 UTC — lue à l'horloge, jamais déduite |
 | **Base** | un PostgreSQL 16 local et jetable, rempli par `pnpm db:seed` — aucune donnée réelle (I9) |
 | **Compte** | l'identité de démonstration du seed |
 
@@ -38,9 +38,7 @@ DATABASE_URL="$APPLICATIF" pnpm start -p 3100 &
 
 # 3. LE MOT DE PASSE N'EXISTE PAS ENCORE. Le semis pose une ligne de
 #    `compte` à `mot_de_passe NULL` — l'état exact que l'amorçage laisse —,
-#    et la seule porte est le lien de premier accès. À répéter pour CHAQUE
-#    identité de l'étape 4 (COURRIEL, COURRIEL_MULTI, COURRIEL_TERRAIN) —
-#    le geste est le même, seuls l'e-mail et la société changent.
+#    et la seule porte est le lien de premier accès.
 AMORCAGE_PREMIER_COMPTE_CONFIRME=oui pnpm exec tsx \
   scripts/amorcage-premier-compte.mts --reemettre \
   --societe <uuid> --email <courriel> --base http://127.0.0.1:3100
@@ -67,7 +65,7 @@ BASE=http://127.0.0.1:3100 COURRIEL=… MOT_DE_PASSE=… \
 
 **`COURRIEL_TERRAIN` désigne une QUATRIÈME identité — un compte TECHNICIEN** (R5-01, repéré en rejouant la prise le 07/12/2026 : absent du dépôt avant cette date). `/terrain` renvoie désormais au planning tout rôle dont l'accès au planning est COMPLET — `COURRIEL`, choisi pour le reste de la prise, en fait partie — si bien que les écrans `terrain` et `terrain-intervention` exigent un VRAI technicien, par exemple `garnier@codima.test` sur la base de démonstration. Son mot de passe se pose comme les autres (étape 3) ; elle ne passe par aucun second facteur, `technicien` n'étant pas de la matrice RG-DRO-05. Sans elle, ces deux écrans sont refusés et le refus le dit.
 
-**CE PARAGRAPHE ET LES DEUX LIGNES `COURRIEL_TERRAIN` CI-DESSUS SONT ÉCRITS À LA MAIN, PAS PAR LE SCRIPT** (déjà vrai au 07/12/2026, 9LBR) : `redigerReadme` réécrit CETTE SECTION au gabarit fixe à chaque prise, et ce gabarit ne connaît pas `COURRIEL_TERRAIN` — toute prise ultérieure qui régénère le README en entier les efface, et ils sont à reposer à la main, comme ici (9LBX, 07/12/2026).
+**CE PARAGRAPHE ET LES DEUX LIGNES `COURRIEL_TERRAIN` CI-DESSUS SONT ÉCRITS À LA MAIN, PAS PAR LE SCRIPT** (déjà vrai au 07/12/2026, 9LBR) : `redigerReadme` réécrit CETTE SECTION au gabarit fixe à chaque prise, et ce gabarit ne connaît pas `COURRIEL_TERRAIN` — toute prise ultérieure qui régénère le README en entier les efface, et ils sont à reposer à la main, comme ici (9LBX puis 9LBYC, 07/12/2026).
 
 ## Comment savoir si un écran a changé depuis cette prise
 
@@ -77,7 +75,7 @@ BASE=http://127.0.0.1:3100 COURRIEL=… MOT_DE_PASSE=… \
 pnpm captures:etat
 ```
 
-Elle compare `4f8e0f6` à `HEAD` sur les chemins ci-dessous et rend l'un de **trois** verdicts. Le troisième est celui qu'on oublie : dans un clone tronqué (`--depth`), l'empreinte photographiée n'existe pas, et *« je ne sais pas » se lirait « rien n'a changé »* — le silence qui a exactement la forme du succès. Elle sort en **1** dans ce cas, et en **0** dès que la question est répondue, quelle que soit la réponse : *un écran qui change entre deux prises est le cours ordinaire du travail, pas une faute, et rougir là-dessus ferait un contrôle qu'on apprend à ne plus lire.*
+Elle compare `3809304` à `HEAD` sur les chemins ci-dessous et rend l'un de **trois** verdicts. Le troisième est celui qu'on oublie : dans un clone tronqué (`--depth`), l'empreinte photographiée n'existe pas, et *« je ne sais pas » se lirait « rien n'a changé »* — le silence qui a exactement la forme du succès. Elle sort en **1** dans ce cas, et en **0** dès que la question est répondue, quelle que soit la réponse : *un écran qui change entre deux prises est le cours ordinaire du travail, pas une faute, et rougir là-dessus ferait un contrôle qu'on apprend à ne plus lire.*
 
 | Chemin | | Pourquoi un changement ici change l'image |
 |---|---|---|
@@ -326,12 +324,12 @@ Chaque écran est photographié à **1280 px** (poste de travail), **1024 px** (
 | `portail-interventions` | 375 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `portail-intervention-detail` | 375 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `portail-mon-compte` | 375 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `terrain` | 1280 | 0 | 0 | 0 | 0 | 0 | 0 | 19 |
-| `terrain` | 1024 | 0 | 0 | 0 | 0 | 0 | 0 | 19 |
-| `terrain` | 390 | 0 | 1 | 0 | 0 | 0 | 0 | 19 |
-| `terrain` | 375 | 0 | 1 | 0 | 0 | 0 | 0 | 19 |
+| `terrain` | 1280 | 0 | 0 | 0 | 0 | 0 | 0 | 20 |
+| `terrain` | 1024 | 0 | 0 | 0 | 0 | 0 | 0 | 20 |
+| `terrain` | 390 | 0 | 1 | 0 | 0 | 0 | 0 | 20 |
+| `terrain` | 375 | 0 | 1 | 0 | 0 | 0 | 0 | 20 |
 | `terrain-intervention` | 1280 | 0 | 0 | 0 | 0 | 1 | 0 | 18 |
-| `terrain-intervention` | 1024 | 0 | 0 | 0 | 1 | 1 | 0 | 18 |
+| `terrain-intervention` | 1024 | 0 | 0 | 0 | 0 | 1 | 0 | 18 |
 | `terrain-intervention` | 390 | 0 | 4 | 0 | 0 | 1 | 0 | 18 |
 | `terrain-intervention` | 375 | 0 | 4 | 0 | 0 | 1 | 0 | 18 |
 | `connexion-code` | 1280 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -558,10 +556,6 @@ Chaque écran est photographié à **1280 px** (poste de travail), **1024 px** (
   - button.text-app-encre-faible.hover:bg-app-fond — 13px — « Se déconnecter »
   - span.bg-app-marque.text-app-marque-encre — 12px — « DG »
   - span.inline-grid.h-[22px] — 12px — « P1 — critique »
-
-**`terrain-intervention` à 1024 px — erreurs de console (5 premières) :**
-
-  - Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.
 
 **`terrain-intervention` à 1024 px — textes hors échelle (5 premiers) :**
 
@@ -908,17 +902,17 @@ Chaque écran est photographié à **1280 px** (poste de travail), **1024 px** (
 **`parametres-agences` à 390 px — cibles sous le seuil (5 premières) :**
 
   - a.focus:bg-app-surface.focus:text-app-marque — 1×1px — « Aller au contenu »
-  - input#pas-carte-01a250a9-2ebe-730b-a939-342bb62f264b.border-app-bord.bg-app-surface — 80×29px — «  »
+  - input#pas-carte-01a251ec-8988-78d7-8316-4c40ff122b15.border-app-bord.bg-app-surface — 80×29px — «  »
   - a.text-app-marque.underline — 324×20px — « Modifier »
-  - input#pas-carte-01a250a9-2ebe-730b-a939-342bb62f264b.border-app-bord.bg-app-surface — 80×29px — «  »
+  - input#pas-carte-01a251ec-8988-78d7-8316-4c40ff122b15.border-app-bord.bg-app-surface — 80×29px — «  »
   - a.text-app-marque.underline — 324×20px — « Modifier »
 
 **`parametres-agences` à 375 px — cibles sous le seuil (5 premières) :**
 
   - a.focus:bg-app-surface.focus:text-app-marque — 1×1px — « Aller au contenu »
-  - input#pas-carte-01a250a9-2ebe-730b-a939-342bb62f264b.border-app-bord.bg-app-surface — 80×29px — «  »
+  - input#pas-carte-01a251ec-8988-78d7-8316-4c40ff122b15.border-app-bord.bg-app-surface — 80×29px — «  »
   - a.text-app-marque.underline — 309×20px — « Modifier »
-  - input#pas-carte-01a250a9-2ebe-730b-a939-342bb62f264b.border-app-bord.bg-app-surface — 80×29px — «  »
+  - input#pas-carte-01a251ec-8988-78d7-8316-4c40ff122b15.border-app-bord.bg-app-surface — 80×29px — «  »
   - a.text-app-marque.underline — 309×20px — « Modifier »
 
 **`parametres-forfaits` à 390 px — cibles sous le seuil (5 premières) :**
@@ -1064,16 +1058,16 @@ Chaque écran est photographié à **1280 px** (poste de travail), **1024 px** (
   - a.focus:bg-app-surface.focus:text-app-marque — 1×1px — « Aller au contenu »
   - a.text-app-marque.text-13 — 121×19px — « Affiche à imprimer »
   - summary.cursor-pointer.text-[13px] — 316×19px — « Modifier — D. Garnier »
-  - select#01a250a9-3310-7884-bda8-d8817c49be6f-agence.border-app-bord.bg-app-surface — 239×28px — «  »
-  - select#01a250a9-3310-7884-bda8-d8817c49be6f-statut.border-app-bord.bg-app-surface — 176×28px — «  »
+  - select#01a251ec-8bdd-7621-a206-d2516d91a820-agence.border-app-bord.bg-app-surface — 239×28px — «  »
+  - select#01a251ec-8bdd-7621-a206-d2516d91a820-statut.border-app-bord.bg-app-surface — 176×28px — «  »
 
 **`parametres-equipe` à 375 px — cibles sous le seuil (5 premières) :**
 
   - a.focus:bg-app-surface.focus:text-app-marque — 1×1px — « Aller au contenu »
   - a.text-app-marque.text-13 — 121×19px — « Affiche à imprimer »
   - summary.cursor-pointer.text-[13px] — 301×19px — « Modifier — D. Garnier »
-  - select#01a250a9-3310-7884-bda8-d8817c49be6f-agence.border-app-bord.bg-app-surface — 239×28px — «  »
-  - select#01a250a9-3310-7884-bda8-d8817c49be6f-statut.border-app-bord.bg-app-surface — 176×28px — «  »
+  - select#01a251ec-8bdd-7621-a206-d2516d91a820-agence.border-app-bord.bg-app-surface — 239×28px — «  »
+  - select#01a251ec-8bdd-7621-a206-d2516d91a820-statut.border-app-bord.bg-app-surface — 176×28px — «  »
 
 **`parametres-materiel` à 390 px — cibles sous le seuil (5 premières) :**
 
@@ -1122,18 +1116,18 @@ Chaque écran est photographié à **1280 px** (poste de travail), **1024 px** (
 **`agence-detail` à 390 px — cibles sous le seuil (5 premières) :**
 
   - a.focus:bg-app-surface.focus:text-app-marque — 1×1px — « Aller au contenu »
-  - input#debut-01a250a9-2ec0-7047-88c2-459051cfb10b.border-app-bord.bg-app-surface — 112×30px — «  »
-  - input#fin-01a250a9-2ec0-7047-88c2-459051cfb10b.border-app-bord.bg-app-surface — 112×30px — «  »
-  - input#debut-01a250a9-2ec3-7633-b785-1f29b20d8184.border-app-bord.bg-app-surface — 112×30px — «  »
-  - input#fin-01a250a9-2ec3-7633-b785-1f29b20d8184.border-app-bord.bg-app-surface — 112×30px — «  »
+  - input#debut-01a251ec-8989-73ae-ab48-eb3d69e90535.border-app-bord.bg-app-surface — 112×30px — «  »
+  - input#fin-01a251ec-8989-73ae-ab48-eb3d69e90535.border-app-bord.bg-app-surface — 112×30px — «  »
+  - input#debut-01a251ec-898a-7f76-957f-6efc3e1f29c5.border-app-bord.bg-app-surface — 112×30px — «  »
+  - input#fin-01a251ec-898a-7f76-957f-6efc3e1f29c5.border-app-bord.bg-app-surface — 112×30px — «  »
 
 **`agence-detail` à 375 px — cibles sous le seuil (5 premières) :**
 
   - a.focus:bg-app-surface.focus:text-app-marque — 1×1px — « Aller au contenu »
-  - input#debut-01a250a9-2ec0-7047-88c2-459051cfb10b.border-app-bord.bg-app-surface — 112×30px — «  »
-  - input#fin-01a250a9-2ec0-7047-88c2-459051cfb10b.border-app-bord.bg-app-surface — 112×30px — «  »
-  - input#debut-01a250a9-2ec3-7633-b785-1f29b20d8184.border-app-bord.bg-app-surface — 112×30px — «  »
-  - input#fin-01a250a9-2ec3-7633-b785-1f29b20d8184.border-app-bord.bg-app-surface — 112×30px — «  »
+  - input#debut-01a251ec-8989-73ae-ab48-eb3d69e90535.border-app-bord.bg-app-surface — 112×30px — «  »
+  - input#fin-01a251ec-8989-73ae-ab48-eb3d69e90535.border-app-bord.bg-app-surface — 112×30px — «  »
+  - input#debut-01a251ec-898a-7f76-957f-6efc3e1f29c5.border-app-bord.bg-app-surface — 112×30px — «  »
+  - input#fin-01a251ec-898a-7f76-957f-6efc3e1f29c5.border-app-bord.bg-app-surface — 112×30px — «  »
 
 **`agence-creation` à 390 px — cibles sous le seuil (5 premières) :**
 
