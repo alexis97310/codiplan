@@ -128,3 +128,43 @@ Aucune : ce lot ne touche aucun écran de l'application (`scripts/captures.mts` 
 rendu) — la consigne « captures AVANT/APRÈS par écran touché ou créé » ne s'applique à rien ici. Les 184 images de
 `docs/captures/` (dont les 4 nouvelles `intervention-detail--*`) EN TIENNENT LIEU : c'est la prise de référence de
 l'application telle qu'elle est aujourd'hui, mise à jour par ce lot.
+
+## Reprise 9LBYC-REPRISE-9LBX-CAPTURES
+
+**Aucun fichier `tickets/recales/9LBX-CAPTURES-DECOUVERTE-TIROIR.md` n'existe nulle part dans le dépôt, sur
+aucune branche, ni ailleurs sur la machine** (recherche faite avant d'agir : `git grep`, parcours du système de
+fichiers). Le contrat annoncé par le lot de reprise n'a donc pas pu être lu — signalé plutôt que supposé. Le
+contexte a été reconstitué à partir de cette passation elle-même (déjà complète) et de
+`docs/propositions/9LBYA-EPREUVE-FERIE-DATE-PASSEE/passation.md`, qui confirme que 9LBX a été recalé « rouge deux
+fois » pour la MÊME raison que 9LBW — `tests/isolation/verdict-pose-lecture.test.ts:416`, étrangère à ce lot —,
+corrigée par 9LBYA, publiée sur `origin/main` avant cette reprise.
+
+1. Nouvelle branche `9LBYC-REPRISE-9LBX-CAPTURES` depuis `origin/main` (qui porte `96c3c00ad`, dont `9LBYA` et
+   `9LBYB`). Les trois commits de la garde locale (`4f8e0f63c`, `243009dae`, `b193cfac7`) rapportés par
+   `git cherry-pick`, SANS modification — aucun conflit, aucun fichier en commun avec ce qui a été publié depuis
+   (`git diff --stat` confirmé avant le rapport : seuls `app/(back-office)/imports/[id]/page.tsx`,
+   `presentation.ts` et `lib/i18n/fr.ts` avaient bougé côté `origin/main`, aucun recoupement avec
+   `scripts/captures.mts` ni `docs/captures/`).
+2. `pnpm test` (6589 tests), `pnpm test:isolation` (2676 tests, dont le scénario « FÉRIÉ CHÔMÉ CONFIRMÉ » —
+   VERT, preuve que le correctif 9LBYA tient) et `CI=1 pnpm verify` (format, typecheck, lint, test, isolation,
+   build) : tous verts, au premier plan, rien lié à ce lot n'a rougi.
+3. `pnpm captures:etat` a signalé 3 fichiers de surface changés depuis `4f8e0f6` (le commit photographié
+   d'origine, antérieur à `9LBW`) : `app/(back-office)/imports/[id]/page.tsx`, `presentation.ts`, `lib/i18n/fr.ts`
+   — la distinction fichier-vide/toutes-rejetées de 9LBW. Prise rejouée ENTIÈREMENT, même procédure que le lot
+   d'origine : conteneur Docker dédié `codiplan-pg-voie1` (port 5441), base `codiplan_captures` créée, migrée
+   (`pnpm db:deploy`), semée (`pnpm db:seed`), habilitation SQL ajoutée à la main pour `admin.societe@codima.test`
+   sur CODIMA-EU (`COURRIEL_MULTI`), build propre (`rm -rf .next && pnpm build`), serveur sous le rôle applicatif
+   (`pnpm start -p 3100`), trois comptes amorcés (`direction@codima.test`, `admin.societe@codima.test`,
+   `garnier@codima.test`) par `scripts/amorcage-premier-compte.mts --reemettre`, mot de passe posé par appel
+   direct à `/api/session/premier-acces` (non interactif). `pnpm exec tsx scripts/captures.mts` :
+   **184 captures prises, 5 refusées (les mêmes refus légitimes que 9LBX : `portail-intervention-bon`,
+   `demande-detail` ×4), 0 retirée.** Serveur arrêté, base `codiplan_captures` détruite (I9).
+4. `pnpm captures:etat` confirme ensuite : « AUCUN FICHIER DE RESTITUTION N'A CHANGÉ depuis 3809304 » (le commit
+   de la passation d'origine, rapporté sur cette branche).
+5. README complété à la main sur le paragraphe `COURRIEL_TERRAIN` et les deux lignes qui le portent — effacés par
+   `redigerReadme` comme attendu (même geste que 9LBX et 9LBR).
+6. 42 fichiers de `docs/captures/` ont changé (contre 65 pour la prise d'origine) : le contenu bouge d'une prise à
+   l'autre parce que la base jetée est reseméee à chaque fois (dates relatives, UUID neufs) — comportement NORMAL
+   de l'outil, pas une régression. `intervention-detail--clair--375.png` relu à l'œil : montre bien une fiche
+   d'intervention réelle (LOCAL-000001), pas l'onglet « À facturer » du défaut d'origine.
+7. Aucun code applicatif modifié dans cette reprise — uniquement les captures et leur README.
