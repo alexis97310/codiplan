@@ -9,6 +9,7 @@ import {
   PREFIXE_TPA3,
   fabriquerLeClasseurTpa3LigneValide,
   fabriquerLeClasseurTpa3RejetsGroupes,
+  fabriquerLeClasseurTpa3Vide,
 } from "./setup/classeur-tpa3";
 import { connexionPrisma, urlAdministration } from "./setup/base";
 import { ouvrirUneSession } from "./setup/session";
@@ -97,6 +98,35 @@ test("vingt rejets du même motif font UN groupe replié, avec le lien de télé
   await expect(
     page.getByRole("link", { name: fr["imports.telecharger_rejets"] }),
   ).toBeVisible();
+});
+
+test("un classeur SANS AUCUNE LIGNE dit qu'il est vide, jamais que tout a été rejeté (9LBW)", async ({
+  page,
+}) => {
+  await ouvrirUneSession(page);
+  await page.goto("/imports");
+  await page.locator('input[name="classeur"]').setInputFiles({
+    name: "tpa3-vide.xlsx",
+    mimeType:
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    buffer: await fabriquerLeClasseurTpa3Vide(),
+  });
+  await page.getByRole("button", { name: fr["imports.controler"] }).click();
+
+  await expect(page).toHaveURL(/\/imports\/[0-9a-f-]{36}$/);
+  idsDesLots.push(/\/imports\/([0-9a-f-]{36})$/.exec(page.url())![1]);
+
+  await expect(
+    page.getByText(fr["imports.aucune_ligne_dans_le_fichier"], {
+      exact: true,
+    }),
+  ).toBeVisible();
+  await expect(
+    page.getByText(fr["imports.aucune_ligne_a_appliquer"], { exact: true }),
+  ).not.toBeVisible();
+  await expect(
+    page.getByRole("button", { name: fr["imports.appliquer"] }),
+  ).toHaveCount(0);
 });
 
 test("« Annuler ce lot » ouvre un dialogue ; « Revenir » ne change rien, confirmer annule", async ({

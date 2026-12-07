@@ -377,6 +377,24 @@ export function aucuneLigneAAppliquer(
 }
 
 /**
+ * LE MESSAGE, QUAND `aucuneLigneAAppliquer` REND VRAI (9LBW, trouvé par
+ * 9LBR) — **`every` sur une liste vide rend vrai**, et un classeur SANS
+ * AUCUNE LIGNE (déposé sous le seul en-tête, ou vide sous lui) prenait donc
+ * le message des rejets : « toutes ont été rejetées » dit un fait qui n'a
+ * pas eu lieu, puisqu'il n'y a rien à avoir rejeté. *Même liste, mais une
+ * liste vide et une liste pleine de rejets ne sont pas la même situation
+ * pour qui lit l'écran* — l'une pointe vers le fichier (rien dessous
+ * l'en-tête), l'autre vers les lignes rejetées affichées au-dessus.
+ */
+export function cleAucuneLigneAAppliquer(
+  lignes: readonly { readonly action: string }[],
+): CleTraduction {
+  return lignes.length === 0
+    ? "imports.aucune_ligne_dans_le_fichier"
+    : "imports.aucune_ligne_a_appliquer";
+}
+
+/**
  * « VOIR LES N LIGNES » — le résumé d'un groupe de rejets replié (PA-55).
  *
  * Composé ici, hors JSX, pour la même raison que `detailDuRejet` compose sa

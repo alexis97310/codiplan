@@ -26,6 +26,7 @@ import { CLASSES_TON } from "@/lib/theme/statuts";
 
 import {
   aucuneLigneAAppliquer,
+  cleAucuneLigneAAppliquer,
   cleDuMotifDAttente,
   cleDuMotifDeRattachement,
   coordonneesDuLot,
@@ -516,7 +517,7 @@ export default async function PageLotDImport({
           data-aucune-ligne-a-appliquer={lot.typeImport}
           className="border-app-bord bg-app-surface text-app-encre-faible rounded-md border px-3.5 py-2.5 text-13 font-bold"
         >
-          {t("imports.aucune_ligne_a_appliquer")}
+          {t(cleAucuneLigneAAppliquer(lot.lignes))}
         </p>
       ) : null}
       {lot.statut === "controle" && sansApplication ? (

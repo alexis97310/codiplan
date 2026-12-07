@@ -31,6 +31,20 @@ export async function fabriquerLeClasseurTpa3RejetsGroupes(): Promise<Buffer> {
   return writeXlsxFile(donnees).toBuffer();
 }
 
+/**
+ * LE MARQUEUR ET LES EN-TÊTES, SANS AUCUNE LIGNE DESSOUS (9LBW, trouvé par
+ * 9LBR) — un classeur lisible, dont le modèle a été rempli sous l'en-tête
+ * par personne. Distinct d'un classeur dont les lignes seraient TOUTES
+ * rejetées : ici il n'y a aucune ligne à rejeter.
+ */
+export async function fabriquerLeClasseurTpa3Vide(): Promise<Buffer> {
+  const donnees: SheetData = [
+    [{ value: marqueurDu({ type: "clients", version: 1 }) }],
+    Object.values(COLONNES_CLIENTS).map((nom) => ({ value: nom })),
+  ];
+  return writeXlsxFile(donnees).toBuffer();
+}
+
 /** Une seule ligne VALIDE, prête à être appliquée puis annulée (PA-56). */
 export async function fabriquerLeClasseurTpa3LigneValide(
   codeExterne: string,

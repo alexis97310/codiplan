@@ -6,6 +6,7 @@ import type { LigneDeLot } from "@/lib/imports/depot";
 
 import {
   aucuneLigneAAppliquer,
+  cleAucuneLigneAAppliquer,
   lignesDeResultat,
   lignesDeRattachementVgp,
   rejetsParMotif,
@@ -109,6 +110,26 @@ describe("aucuneLigneAAppliquer (9G1-CORRECTIFS-AUDIT-URGENTS, point 4)", () => 
       aucuneLigneAAppliquer([{ action: "rejet" }, { action: "creation" }]),
     ).toBe(false);
     expect(aucuneLigneAAppliquer([{ action: "modification" }])).toBe(false);
+  });
+});
+
+describe("cleAucuneLigneAAppliquer distingue le fichier vide des rejets (9LBW)", () => {
+  it("un fichier SANS AUCUNE LIGNE dit qu'il est vide, jamais qu'il a été rejeté", () => {
+    expect(cleAucuneLigneAAppliquer([])).toBe(
+      "imports.aucune_ligne_dans_le_fichier",
+    );
+  });
+
+  it("un fichier dont toutes les lignes ont été rejetées garde le message des rejets", () => {
+    expect(
+      cleAucuneLigneAAppliquer([{ action: "rejet" }, { action: "rejet" }]),
+    ).toBe("imports.aucune_ligne_a_appliquer");
+  });
+
+  it("les deux clés rendent un texte distinct au dictionnaire", () => {
+    expect(t("imports.aucune_ligne_dans_le_fichier")).not.toBe(
+      t("imports.aucune_ligne_a_appliquer"),
+    );
   });
 });
 

@@ -633,6 +633,8 @@ export const reste = {
     "Ce type de fichier se contrôle mais ne s'écrit pas encore : le rapport ci-dessus dit ce qui serait fait, et aucune fiche ne sera créée. Il n'y a rien à corriger dans le fichier.",
   "imports.aucune_ligne_a_appliquer":
     "Aucune ligne de ce fichier n'est à appliquer : toutes ont été rejetées (voir le détail ci-dessus). Rien ne sera créé ni modifié.",
+  "imports.aucune_ligne_dans_le_fichier":
+    "Le fichier ne contient aucune ligne à importer. Vérifiez que vous avez rempli le modèle sous la ligne d'en-tête.",
   "imports.type_reserve":
     "Votre rôle ne permet pas d'importer ce type de données. Le rapport reste consultable ci-dessus.",
   "imports.applique": "Le lot a été appliqué.",
