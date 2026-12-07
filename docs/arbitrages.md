@@ -10046,3 +10046,40 @@ dans `docs/propositions/9LBP-ETUDE-DECOUPAGE-DICTIONNAIRE/plan.md`.
 Portée : `lib/i18n/fr.ts`, `lib/i18n/index.ts`, `lib/i18n/obligatoire.ts`, et tout fichier qui importe `t`/
 `estCleTraduction` (254 aujourd'hui) — aucun n'est modifié par CE ticket ; portée documentaire seulement, pour le
 lot pilote qui implémentera le plan.
+
+## D299 — IMPORT : UN FICHIER SANS AUCUNE LIGNE DIT QU'IL EST VIDE, JAMAIS QUE TOUT A ÉTÉ REJETÉ (défaut trouvé par 9LBR le 07/12/2026 ; 9LBW-IMPORT-FICHIER-VIDE-MESSAGE)
+
+### CE QUI A ÉTÉ MESURÉ
+
+`aucuneLigneAAppliquer` (`app/(back-office)/imports/presentation.ts`) vaut `lignes.every((ligne) => ligne.action
+=== "rejet")`, vrai PAR VACUITÉ sur un tableau vide (9LBR, `docs/propositions/9LBR-CAPTURES-REJEU-GLOBAL/
+passation.md`) : un classeur lisible, dont le modèle a été rempli par personne sous l'en-tête, prenait donc le
+message câblé en dur pour « toutes les lignes ont été rejetées » (`imports.aucune_ligne_a_appliquer`) —
+directement au-dessus de « Aucune ligne rejetée : tout ce que le fichier porte peut être écrit »
+(`imports.lignes_aucun_rejet`), rendue par la même visite. Les deux phrases se contredisaient à l'écran
+(capture `docs/propositions/9LBW-IMPORT-FICHIER-VIDE-MESSAGE/captures/rapport-fichier-vide-avant-375.png`).
+
+### LA DÉCISION
+
+**Couverte par la doctrine déjà tranchée** (`docs/doctrine-arbitrage.md` §3 : « distinguer toujours "je n'en ai
+pas trouvé" de "il n'y en a pas" », « une absence d'information ne s'affiche jamais comme une réponse
+négative ») — aucune règle métier nouvelle, pas de point d'arrêt. `cleAucuneLigneAAppliquer` (même fichier)
+choisit la clé selon `lignes.length` : zéro ligne rend `imports.aucune_ligne_dans_le_fichier` (« Le fichier ne
+contient aucune ligne à importer. Vérifiez que vous avez rempli le modèle sous la ligne d'en-tête. ») ; au moins
+une ligne, toutes rejetées, garde `imports.aucune_ligne_a_appliquer` inchangée. **Le critère du bouton ne
+change pas** : `aucuneLigneAAppliquer` reste `lignes.every(...)`, et R6-01 (9G1-CORRECTIFS-AUDIT-URGENTS, point
+4 — aucun bouton « Appliquer » quand rien n'est applicable) continue de valoir pour les deux cas ; seul le texte
+affiché à côté se distingue désormais.
+
+### CONDITION DE RÉOUVERTURE, vérifiable
+
+> Si un type d'import futur peut recevoir un fichier à zéro ligne qui N'EST PAS une absence de remplissage —
+> par exemple un modèle dont la ligne d'en-tête suffit à elle seule à produire un rapport valide — cette
+> décision ne répond pas d'avance : `cleAucuneLigneAAppliquer` suppose que zéro ligne veut toujours dire
+> « rien n'a été rempli sous l'en-tête », ce qui est vrai pour les huit types actuels (`lib/imports/modeles.ts`)
+> et n'a pas été vérifié au-delà.
+
+Portée : `app/(back-office)/imports/presentation.ts` (`cleAucuneLigneAAppliquer`), `app/(back-office)/imports/
+[id]/page.tsx`, `lib/i18n/fr.ts` (`imports.aucune_ligne_dans_le_fichier`), `tests/unit/imports/
+presentation.test.ts`, `tests/e2e/rapport-import-tpa3.spec.ts`, `tests/e2e/setup/classeur-tpa3.ts`
+(`fabriquerLeClasseurTpa3Vide`).
