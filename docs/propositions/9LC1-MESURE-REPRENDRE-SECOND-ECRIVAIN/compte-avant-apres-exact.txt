@@ -1,0 +1,27 @@
+Contre-épreuve A/B — même scénario (tests/e2e/9l08c-terrain-reprendre-suspension.spec.ts,
+test "en ligne"), même machine, --workers=1 --retries=0, foreground, base jetable
+recréée à chaque lancement (préparation Playwright standard).
+
+=== SANS exact:true (locator boutonReprendre ambigu, état origin/main / 9LBZ) ===
+essai 1 : P2025
+essai 2 : P2025
+essai 3 : P2025
+essai 4 : P2025
+essai 5 : P2025
+-> 5/5
+
+=== AVEC exact:true (correction de ce lot) ===
+Première boucle (boucle.sh, jusqu'à 3 P2025 ou 10 essais) :
+essai 1..10 : 0 P2025 (échec systématique sur une assertion DISTINCTE, bureau,
+  "intervention.pauses.en_cours" — voir passation.md, "Défaut DISTINCT")
+-> 0/10
+
+Confirmation finale (3 essais supplémentaires, après remise en place du correctif
+après la contre-épreuve A/B) :
+essai 1 : 0 P2025
+essai 2 : 0 P2025
+essai 3 : 0 P2025
+-> 0/3
+
+Total AVEC exact:true : 0/13 P2025 (plus 2 essais isolés lors de la reproduction
+instrumentée au point 2, également 0/2) -> 0/15 au total.

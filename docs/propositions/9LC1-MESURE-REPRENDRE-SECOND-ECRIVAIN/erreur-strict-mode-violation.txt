@@ -1,0 +1,26 @@
+  ✘  1 [chromium] › tests/e2e/9l08c-terrain-reprendre-suspension.spec.ts:160:5 › 375 px, en ligne — suspendre puis reprendre ; le bureau voit la reprise, l'historique la trace (2.8s)
+
+
+  1) [chromium] › tests/e2e/9l08c-terrain-reprendre-suspension.spec.ts:160:5 › 375 px, en ligne — suspendre puis reprendre ; le bureau voit la reprise, l'historique la trace 
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).not.[22mtoBeVisible[2m([22m[2m)[22m failed
+
+    Locator: getByRole('button', { name: 'Reprendre' })
+    Expected: not visible
+    Error: strict mode violation: getByRole('button', { name: 'Reprendre' }) resolved to 2 elements:
+        1) <button disabled type="button" data-slot="button" class="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium transition-all disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 aria-invalid:border-destructive bg-primary text-primary-foreground shadow-xs hover:bg-primar…>Oui, reprendre</button> aka getByRole('button', { name: 'Oui, reprendre' })
+        2) <button type="button" data-slot="button" class="inline-flex items-center justify-center gap-2 whitespace-nowrap font-medium transition-all disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 aria-invalid:border-destructive bg-primary text-primary-foreground shadow-xs hover:bg-primary/90 rounde…>Reprendre</button> aka getByRole('button', { name: 'Reprendre', exact: true })
+
+    Call log:
+    [2m  - Expect "not toBeVisible" with timeout 5000ms[22m
+    [2m  - waiting for getByRole('button', { name: 'Reprendre' })[22m
+
+
+      196 |       .click();
+      197 |
+    > 198 |     await expect(boutonReprendre).not.toBeVisible();
+          |                                       ^
+      199 |     await capturer(page, "terrain-fiche-reprise-apres");
+      200 |
+      201 |     const ligne = await client.intervention.findUniqueOrThrow({
+        at /home/aplou/codiplan-voie1/tests/e2e/9l08c-terrain-reprendre-suspension.spec.ts:198:39
