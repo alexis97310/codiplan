@@ -657,29 +657,6 @@ export const reste = {
     "Une erreur est survenue pendant l'enregistrement. Rien n'a été modifié : réessayez.",
   "planning.titre": "Planning des techniciens",
   "interventions.resume.tri": "tri",
-  "suites_a_donner.refus.inconnue": "Cette suite à donner n'existe pas.",
-  "suites_a_donner.refus.deja_qualifiee":
-    "Cette intervention porte déjà une suite à donner.",
-  "suites_a_donner.refus.statut_invalide":
-    "Cette suite à donner n'est pas au statut « À planifier ».",
-  "suites_a_donner.refus.deja_replanifiee":
-    "Cette suite à donner a déjà été planifiée.",
-  "suites_a_donner.refus.pas_qualifiee":
-    "Cette suite à donner n'est pas au statut « Qualifiée ».",
-  "suites_a_donner.refus.pas_accord_attendu":
-    "Cette suite à donner n'est pas au statut « Accord attendu ».",
-  "suites_a_donner.refus.pas_accord_recu":
-    "Cette suite à donner n'est pas au statut « Accord reçu ».",
-  "suites_a_donner.refus.motif_requis":
-    "Le motif « sans suite » est obligatoire.",
-  "suites_a_donner.refus.piece_sans_horizon":
-    "Une référence de pièce exige sa date de disponibilité, et réciproquement.",
-  "suites_a_donner.qualifiee": "Suite à donner qualifiée.",
-  "suites_a_donner.devis_envoye": "Devis envoyé — accord en attente.",
-  "suites_a_donner.accord_recu": "Accord reçu.",
-  "suites_a_donner.sans_suite": "Classée sans suite.",
-  "suites_a_donner.piece_recue": "Pièce reçue — prête à planifier.",
-  "suites_a_donner.reprise_creee": "Intervention de reprise créée.",
   "9k10.e2e.numero_serie": "SN-9K10-MACHINE",
   "9k10.e2e.contact_nom": "9K10 contact origine",
   "9k10.e2e.reference_client": "BON-9K10",
@@ -729,36 +706,6 @@ export const reste = {
   "statistiques.charge_incomplete_lien": "Voir celles à venir, sans durée →",
   "absence.refus.inconnue":
     "Cette absence n'existe pas, ou elle n'est pas dans votre périmètre.",
-  "intervention.avertissement.habilitation":
-    "Ce technicien ne détient pas toutes les exigences NON bloquantes de ce lieu. L'affectation est acceptée ; le détail est sur la fiche.",
-  "intervention.avertissement.hors_ouverture":
-    "Hors des horaires d'ouverture du calendrier qui décide pour cette intervention : une majoration de 50 % sur la main-d'œuvre peut s'appliquer.",
-  "intervention.avertissement.date_passee":
-    "Cette date est déjà passée : l'intervention est enregistrée comme faite après coup.",
-  "intervention.avertissement.courriel_client_parti":
-    "Le client a été prévenu par courriel.",
-  "intervention.avertissement.courriel_client_non_parti":
-    "Le courriel au client n'a pas pu être envoyé. La planification est faite quand même.",
-  "intervention.avertissement.courriel_client_sans_destinataire":
-    "Aucun donneur d'ordre avec une adresse électronique n'a été trouvé pour ce client : aucun courriel ne lui a été envoyé. La planification est faite quand même.",
-  "intervention.avertissement.courriel_technicien_parti":
-    "Le technicien a été prévenu par courriel.",
-  "intervention.avertissement.courriel_technicien_non_parti":
-    "Le courriel au technicien n'a pas pu être envoyé. La planification est faite quand même.",
-  "intervention.avertissement.courriel_ancien_technicien_parti":
-    "L'ancien technicien a été prévenu par courriel que cette intervention ne lui est plus affectée.",
-  "intervention.avertissement.courriel_ancien_technicien_non_parti":
-    "Le courriel à l'ancien technicien n'a pas pu être envoyé. Le changement de technicien est fait quand même.",
-  "intervention.avertissement.courriel_client_annulation_parti":
-    "Le client a été prévenu de l'annulation par courriel.",
-  "intervention.avertissement.courriel_client_annulation_non_parti":
-    "Le courriel au client n'a pas pu être envoyé. L'annulation est faite quand même.",
-  "intervention.avertissement.courriel_client_annulation_sans_destinataire":
-    "Aucun donneur d'ordre avec une adresse électronique n'a été trouvé pour ce client : aucun courriel ne lui a été envoyé. L'annulation est faite quand même.",
-  "intervention.avertissement.courriel_technicien_annulation_parti":
-    "Le technicien a été prévenu de l'annulation par courriel.",
-  "intervention.avertissement.courriel_technicien_annulation_non_parti":
-    "Le courriel au technicien n'a pas pu être envoyé. L'annulation est faite quand même.",
   "intervention.creneau": "Créneau",
   "intervention.actions.titre": "Actions",
   "ui.aide_champ.symbole": "?",
@@ -813,8 +760,6 @@ export const reste = {
     "Intervention non facturée (recensement).",
   "intervention.suspension.titre": "Suspendre l'intervention",
   "intervention.export_colonne_temps_valide_minutes": "Temps validé (minutes)",
-  "intervention.bon.refus.non_terminee":
-    "Le bon sera disponible une fois l'intervention terminée.",
   "intervention.bon.prestations_titre": "Prestations réalisées",
   "intervention.bon.aucune_prestation":
     "Aucune prestation n'a été déclarée réalisée.",
@@ -1853,15 +1798,6 @@ export const reste = {
     "Cet appareil est prêté : seul son retour change son état.",
   "prets.refus.erreur_serveur":
     "Une erreur est survenue pendant l'enregistrement. Rien n'a été modifié : réessayez.",
-  "intervention.pret.refus.saisie": "La saisie du prêt est refusée.",
-  "intervention.pret.refus.appareil_indisponible":
-    "Cet appareil n’est plus disponible.",
-  "intervention.pret.refus.intervention_introuvable":
-    "Cette intervention est introuvable.",
-  "intervention.pret.refus.retour_avant_sortie":
-    "La date de retour ne peut pas précéder la date de sortie.",
-  "intervention.pret.refus.pret_introuvable": "Ce prêt est introuvable.",
-  "intervention.pret.refus.pret_deja_retourne": "Ce prêt a déjà été retourné.",
   "intervention.pret.bon.titre": "Bon de prêt",
   "intervention.pret.bon.numero": "N°",
   "intervention.pret.bon.section_client": "Client",

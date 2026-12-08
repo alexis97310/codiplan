@@ -383,6 +383,8 @@ export const backOffice = {
   "intervention.note_interne.aucune": "Aucune note interne.",
   "intervention.note_interne.enregistrer": "Enregistrer la note",
   "intervention.bon.titre": "Bon d'intervention",
+  "intervention.bon.refus.non_terminee":
+    "Le bon sera disponible une fois l'intervention terminée.",
   "intervention.bon.date_bon": "Date",
   "intervention.bon.retour_fiche": "← Fiche",
   "intervention.bon.imprimer": "Imprimer le bon",
@@ -446,6 +448,15 @@ export const backOffice = {
   "intervention.pret.champ_signataire_qualite": "Qualité du signataire",
   "intervention.pret.zone_signature": "Signature du client",
   "intervention.pret.bon_telecharger_action": "Télécharger le bon de prêt",
+  "intervention.pret.refus.saisie": "La saisie du prêt est refusée.",
+  "intervention.pret.refus.appareil_indisponible":
+    "Cet appareil n’est plus disponible.",
+  "intervention.pret.refus.intervention_introuvable":
+    "Cette intervention est introuvable.",
+  "intervention.pret.refus.retour_avant_sortie":
+    "La date de retour ne peut pas précéder la date de sortie.",
+  "intervention.pret.refus.pret_introuvable": "Ce prêt est introuvable.",
+  "intervention.pret.refus.pret_deja_retourne": "Ce prêt a déjà été retourné.",
   "checklist.terrain.points": "points",
   "checklist.bon.titre": "Checklist",
   "checklist.fiche.lien_voir": "Voir la checklist",
@@ -478,6 +489,29 @@ export const backOffice = {
   "suites_a_donner.statut.sans_suite": "Sans suite",
   "suites_a_donner.statut.a_replanifier": "À planifier",
   "suites_a_donner.statut.cloturee": "Clôturée",
+  "suites_a_donner.refus.inconnue": "Cette suite à donner n'existe pas.",
+  "suites_a_donner.refus.deja_qualifiee":
+    "Cette intervention porte déjà une suite à donner.",
+  "suites_a_donner.refus.statut_invalide":
+    "Cette suite à donner n'est pas au statut « À planifier ».",
+  "suites_a_donner.refus.deja_replanifiee":
+    "Cette suite à donner a déjà été planifiée.",
+  "suites_a_donner.refus.pas_qualifiee":
+    "Cette suite à donner n'est pas au statut « Qualifiée ».",
+  "suites_a_donner.refus.pas_accord_attendu":
+    "Cette suite à donner n'est pas au statut « Accord attendu ».",
+  "suites_a_donner.refus.pas_accord_recu":
+    "Cette suite à donner n'est pas au statut « Accord reçu ».",
+  "suites_a_donner.refus.motif_requis":
+    "Le motif « sans suite » est obligatoire.",
+  "suites_a_donner.refus.piece_sans_horizon":
+    "Une référence de pièce exige sa date de disponibilité, et réciproquement.",
+  "suites_a_donner.qualifiee": "Suite à donner qualifiée.",
+  "suites_a_donner.devis_envoye": "Devis envoyé — accord en attente.",
+  "suites_a_donner.accord_recu": "Accord reçu.",
+  "suites_a_donner.sans_suite": "Classée sans suite.",
+  "suites_a_donner.piece_recue": "Pièce reçue — prête à planifier.",
+  "suites_a_donner.reprise_creee": "Intervention de reprise créée.",
   "interventions.selection.plusieurs_planifiees": "sont planifiées",
   "intervention.habilitations.bloquante": "bloquante",
   "intervention.bandeau.habilitation_suffixe": "exigée sur le",
@@ -513,6 +547,36 @@ export const backOffice = {
   "intervention.pret.non_signe": "Remis sans signature",
   "habilitations.site.bloquant": "Bloquante",
   "habilitations.site.avertissement": "Avertissement seulement",
+  "intervention.avertissement.habilitation":
+    "Ce technicien ne détient pas toutes les exigences NON bloquantes de ce lieu. L'affectation est acceptée ; le détail est sur la fiche.",
+  "intervention.avertissement.hors_ouverture":
+    "Hors des horaires d'ouverture du calendrier qui décide pour cette intervention : une majoration de 50 % sur la main-d'œuvre peut s'appliquer.",
+  "intervention.avertissement.date_passee":
+    "Cette date est déjà passée : l'intervention est enregistrée comme faite après coup.",
+  "intervention.avertissement.courriel_client_parti":
+    "Le client a été prévenu par courriel.",
+  "intervention.avertissement.courriel_client_non_parti":
+    "Le courriel au client n'a pas pu être envoyé. La planification est faite quand même.",
+  "intervention.avertissement.courriel_client_sans_destinataire":
+    "Aucun donneur d'ordre avec une adresse électronique n'a été trouvé pour ce client : aucun courriel ne lui a été envoyé. La planification est faite quand même.",
+  "intervention.avertissement.courriel_technicien_parti":
+    "Le technicien a été prévenu par courriel.",
+  "intervention.avertissement.courriel_technicien_non_parti":
+    "Le courriel au technicien n'a pas pu être envoyé. La planification est faite quand même.",
+  "intervention.avertissement.courriel_ancien_technicien_parti":
+    "L'ancien technicien a été prévenu par courriel que cette intervention ne lui est plus affectée.",
+  "intervention.avertissement.courriel_ancien_technicien_non_parti":
+    "Le courriel à l'ancien technicien n'a pas pu être envoyé. Le changement de technicien est fait quand même.",
+  "intervention.avertissement.courriel_client_annulation_parti":
+    "Le client a été prévenu de l'annulation par courriel.",
+  "intervention.avertissement.courriel_client_annulation_non_parti":
+    "Le courriel au client n'a pas pu être envoyé. L'annulation est faite quand même.",
+  "intervention.avertissement.courriel_client_annulation_sans_destinataire":
+    "Aucun donneur d'ordre avec une adresse électronique n'a été trouvé pour ce client : aucun courriel ne lui a été envoyé. L'annulation est faite quand même.",
+  "intervention.avertissement.courriel_technicien_annulation_parti":
+    "Le technicien a été prévenu de l'annulation par courriel.",
+  "intervention.avertissement.courriel_technicien_annulation_non_parti":
+    "Le courriel au technicien n'a pas pu être envoyé. L'annulation est faite quand même.",
   "interventions.ordre.toutes": "sans date en tête, puis la plus récente",
   "interventions.ordre.a_planifier": "priorité, puis la plus ancienne",
   "interventions.ordre.aujourdhui": "par heure",
