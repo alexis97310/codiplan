@@ -172,8 +172,14 @@ test("375 px, en ligne — suspendre puis reprendre ; le bureau voit la reprise,
 
     await suspendre(page, REFERENCE_EN_LIGNE);
 
+    // `exact: true` (9LBZ point 1, 9LC1 point 3) : sans lui, le nom matche par
+    // sous-chaîne « Reprendre » À LA FOIS ce bouton ET « Oui, reprendre » (le
+    // bouton de confirmation du dialogue) dès que celui-ci entre dans l'arbre
+    // d'accessibilité — `not.toBeVisible()` lève alors une violation de mode
+    // strict même quand la reprise a RÉUSSI côté serveur.
     const boutonReprendre = page.getByRole("button", {
       name: fr["terrain.reprendre.bouton"],
+      exact: true,
     });
     await expect(boutonReprendre).toBeVisible();
     await capturer(page, "terrain-fiche-suspendue-avant");
