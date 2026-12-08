@@ -178,7 +178,9 @@ toujours sur `fr.ts` entier, D2 non fait) ne rougissait pas : ses valeurs possib
 `pnpm test` (6595, +2 pour le nouveau gardien), `pnpm test:isolation` (2676), `CI=1 pnpm verify` (format,
 typecheck, lint, test, test:isolation, build) — tous verts. Poids des trois routes nommées au ticket après
 `pnpm build` : `/interventions` 191 kB, `/interventions/[id]` 198 kB, `/interventions/nouvelle` 188 kB —
-identiques à la mesure du §2 ci-dessus, aucune route n'a grossi. `verify:full` laissé à la file.
+identiques à la mesure du §2 ci-dessus, aucune route n'a grossi. `tests/e2e/tous-les-ecrans-rendent.spec.ts`
+rejoué isolément : 62 passés, 4 ignorés — identique à l'état d'avant cette reprise. `verify:full` laissé à la
+file.
 
 Aucune capture : aucun libellé visible ni aucune disposition d'écran n'a changé — seul le fichier qui porte
 une clé du dictionnaire a changé, et les textes qui n'apparaissaient plus réapparaissent identiques à ce
