@@ -198,14 +198,6 @@ export const terrain = {
   "terrain.suspendre.aide":
     "La référence et la date de disponibilité vont ensemble : l'intervention passe en attente, le bureau la voit et replanifie.",
   "terrain.suspendre.enregistrer": "Enregistrer",
-  // ── « REPRENDRE » DEPUIS LE TERRAIN (9L08C-TERRAIN-REPRENDRE-SUSPENSION,
-  // décision d'Alexis du 16/11/2026) — même geste que la reprise du bureau,
-  // vu du terrain.
-  "terrain.reprendre.bouton": "Reprendre",
-  "terrain.reprendre.titre": "Reprendre l'intervention ?",
-  "terrain.reprendre.aide":
-    "L'intervention retrouve l'état que son créneau dicte désormais.",
-  "terrain.reprendre.confirmer": "Oui, reprendre",
   "terrain.hors_reseau.titre": "Journée hors connexion",
   "terrain.hors_reseau.aucune_copie":
     "Pas de réseau et aucune copie de votre journée sur ce téléphone.",
