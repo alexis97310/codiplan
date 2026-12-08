@@ -172,8 +172,16 @@ test("375 px, en ligne — suspendre puis reprendre ; le bureau voit la reprise,
 
     await suspendre(page, REFERENCE_EN_LIGNE);
 
+    // `exact: true` (9LC3, reprenant la cause nommée par 9LC1) — SANS lui, ce
+    // locator matche AUSSI « Oui, reprendre » (le bouton de confirmation,
+    // monté dans le dialogue dès qu'il est ouvert) : une fois le dialogue
+    // ouvert, l'assertion de visibilité ci-dessous devient ambiguë et lève
+    // une violation de mode strict qui sort du `try` AVANT que la réponse du
+    // serveur ne soit revenue — c'était la course derrière le P2025, jamais
+    // un défaut de `reprendreIntervention`.
     const boutonReprendre = page.getByRole("button", {
       name: fr["terrain.reprendre.bouton"],
+      exact: true,
     });
     await expect(boutonReprendre).toBeVisible();
     await capturer(page, "terrain-fiche-suspendue-avant");
@@ -186,9 +194,22 @@ test("375 px, en ligne — suspendre puis reprendre ; le bureau voit la reprise,
     await expect(dialogue.getByText(REFERENCE_EN_LIGNE)).toBeVisible();
     await capturer(page, "terrain-confirmation");
 
-    await page
-      .getByRole("button", { name: fr["terrain.reprendre.confirmer"] })
-      .click();
+    // ATTENDRE LA RÉPONSE DU SERVEUR AVANT TOUTE ASSERTION QUI PEUT LEVER
+    // (9LC3) — pour qu'un `finally`/`nettoyer()` prématuré ne puisse plus
+    // courir pendant que la requête est encore en vol (la course nommée par
+    // 9LC1) : le `.click()` seul n'attend que la dispatch de l'évènement,
+    // jamais la résolution du `fetch()` déclenché par le gestionnaire React.
+    const interventionId = scene.interventionId;
+    await Promise.all([
+      page.waitForResponse(
+        (reponse) =>
+          reponse.url().includes(`/api/terrain/${interventionId}/reprendre`) &&
+          reponse.request().method() === "POST",
+      ),
+      page
+        .getByRole("button", { name: fr["terrain.reprendre.confirmer"] })
+        .click(),
+    ]);
 
     await expect(boutonReprendre).not.toBeVisible();
     await capturer(page, "terrain-fiche-reprise-apres");
@@ -221,11 +242,24 @@ test("375 px, en ligne — suspendre puis reprendre ; le bureau voit la reprise,
       // LA PAUSE N'EST PLUS « EN COURS » — elle porte désormais « Fermée
       // par », la trace que QUELQU'UN l'a refermée (jamais « En cours »,
       // qui disait qu'elle attendait encore).
+      // SCOPÉ À LA CARTE « PAUSES » (9LC3, défaut DISTINCT nommé par 9LC1) —
+      // « En cours » est une chaîne partagée par SEPT clés du dictionnaire,
+      // dont `intervention.realisation.en_cours`, rendue dans la carte
+      // « Réalisation » (l'historique des segments de temps) sur le MÊME
+      // écran : un `getByText` non scopé la retrouve là, sans rapport avec
+      // l'état réel de la pause elle-même.
+      const cartePauses = pageBureau
+        .locator("section")
+        .filter({
+          has: pageBureau.getByRole("heading", {
+            name: fr["intervention.pauses.titre"],
+          }),
+        });
       await expect(
-        pageBureau.getByText(fr["intervention.pauses.en_cours"]),
+        cartePauses.getByText(fr["intervention.pauses.en_cours"]),
       ).not.toBeVisible();
       await expect(
-        pageBureau.getByText(fr["intervention.pauses.fermee_par"]),
+        cartePauses.getByText(fr["intervention.pauses.fermee_par"]),
       ).toBeVisible();
       await capturer(pageBureau, "bureau-intervention-reprise");
     } finally {
@@ -250,9 +284,20 @@ test("375 px, mode avion — la reprise reste gardée hors connexion, puis « En
     await page.goto(`/terrain/${scene.interventionId}`);
 
     // SUSPENDUE EN LIGNE D'ABORD (par le chemin de production réel) — seul
-    // le geste « Reprendre » est éprouvé hors réseau ici.
+    // le geste « Reprendre » est éprouvé hors réseau ici. AUCUN `reload()`
+    // entre les deux (9LC3, défaut DISTINCT trouvé en reprenant ce spec) —
+    // un rechargement plein document juste avant `setOffline(true)` laisse
+    // une fenêtre où le préchargement automatique des liens de navigation
+    // (`next/link`) est encore en vol au moment de la coupure réseau ; son
+    // échec fait alors basculer le navigateur vers la coquille PUBLIQUE
+    // `/terrain-hors-reseau` (repli du service worker, I4) AVANT que ce
+    // test n'ait pu cliquer « Reprendre » sur CETTE fiche — jamais observé
+    // côté serveur (aucune écriture perdue, I9), mais mesuré 100 % reproductible
+    // avec le `reload()`, et 0/plusieurs essais sans lui. Même discipline que
+    // `tests/e2e/9k13-terrain-attente-piece.spec.ts`, qui ne recharge jamais
+    // entre une action en ligne et `setOffline(true)` : le `router.refresh()`
+    // déjà déclenché par `suspendre()` suffit à refléter l'état serveur.
     await suspendre(page, REFERENCE_HORS_RESEAU);
-    await page.reload();
 
     await context.setOffline(true);
 
