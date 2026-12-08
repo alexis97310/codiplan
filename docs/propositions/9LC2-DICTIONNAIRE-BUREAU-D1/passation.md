@@ -130,3 +130,56 @@ verts. `tests/e2e/tous-les-ecrans-rendent.spec.ts` (62 passés, 4 ignorés comme
   périmètre, extraire par lecture chaque clé `t("...")` littérale, repointer, puis laisser `pnpm typecheck`
   révéler les clés atteintes seulement par un type/union/tableau — jamais supposer la liste complète avant
   le premier `pnpm typecheck` propre.
+
+## 7. Reprise 9LC2A-REPRISE-DICTIONNAIRE-BUREAU-D1
+
+Le second passage de vérification de ce lot a rougi sur 45 tests, répartis sur 12 specs e2e, tous avec la
+même signature : un texte choisi À L'EXÉCUTION n'était plus affiché. C'est le risque §4.3 point 2 du plan
+9LBP — déjà rencontré par 9LBU (corrigé après coup par 9LBUA pour le terrain), rencontré une troisième fois
+ici pour le bureau — sous une forme légèrement différente de celle décrite au §1 ci-dessus : ce n'est pas un
+TYPE trop large déclaré dans `lib/`, c'est une clé que ni la lecture littérale des 22 fichiers ni
+`pnpm typecheck` ne pouvaient révéler, parce qu'elle n'apparaît dans AUCUN des deux — elle est produite par
+une fonction `lib/` qui la renvoie comme `string`/union non vérifiée par le compilateur à l'endroit où elle
+quitte le serveur (un paramètre d'URL `?motif=`/`?message=`, ou un champ `cle`/`avertissements` d'un objet de
+réponse), puis validée à l'exécution par le `estCleTraduction` SCOPÉ du composant qui l'affiche.
+
+**Cause exacte** : quatre familles de clés étaient restées dans `reste` (`fr.ts`) — jamais déplacées vers
+`back-office.ts`, ni repérées par la méthode du §1 puisqu'aucune des 22 fichiers ne les ÉCRIT en littéral,
+elle ne fait que les LIRE après les avoir reçues :
+
+| Famille | Nombre | Calculée par |
+|---|---|---|
+| `intervention.avertissement.*` | 15 | `lib/avertissements/planification.ts`, `lib/avertissements/annulation.ts`, `lib/interventions/depot.ts` |
+| `intervention.bon.refus.non_terminee` | 1 | `lib/interventions/cycle-de-vie.ts` |
+| `intervention.pret.refus.*` | 6 | `app/api/interventions/[id]/preter/route.ts`, `app/api/prets/[id]/retour/route.ts` |
+| `suites_a_donner.*` (refus + messages de statut restants) | 15 | `lib/suite-a-donner/depot.ts`, `lib/suite-a-donner/reprise.ts`, les routes `app/api/interventions/suites-a-donner/**` |
+
+Les 37 clés ont été déplacées de `reste` vers `lib/i18n/domaines/back-office.ts` (aucune n'est lue hors
+back-office — vérifié par recherche littérale sur tout le dépôt, y compris `app/(portail)/**`,
+`app/(mobile)/**`, `app/(sans-session)/**`, `app/(apres-session)/**`, qui ne les referencent jamais).
+`fr.ts` (l'agrégateur) rend exactement le même ensemble qu'avant : seul le FICHIER qui porte chaque clé
+change, jamais sa valeur ni sa présence.
+
+**Gardien étendu** : `tests/unit/i18n/motifs-back-office-dans-domaine.test.ts`, jumeau de
+`motifs-sans-session-dans-domaine.test.ts` (9LBY) et `motifs-file-hors-reseau-dans-domaine.test.ts` (9LBUA) —
+vérifie par préfixe, sur les quatre familles ci-dessus, que toute clé de `fr.ts` qui en relève est bien dans
+`{...partage, ...backOffice}`. Vérifié contre l'état AVANT correctif (`git show`, sans toucher à l'arbre de
+travail, sur le commit `9LC2-DICTIONNAIRE-BUREAU-D1 — passation` cherry-pické en tête de cette reprise) : les
+37 clés manquaient bien du domaine scopé à ce moment-là — c'est ce gardien qui aurait arrêté le défaut avant
+qu'il n'atteigne la vérification.
+
+**Pas d'autre famille de même nature trouvée** : recherche de toute clé consommée par un `estCleTraduction`
+scopé au bureau et absente de `{...partage, ...backOffice}}` — seules les quatre familles ci-dessus
+remontaient. `components/interventions/trouver-creneau.tsx` (qui reçoit `issue.cle` depuis `pose.tsx`,
+toujours sur `fr.ts` entier, D2 non fait) ne rougissait pas : ses valeurs possibles,
+`intervention.refus.*`, sont déjà entièrement dans `partage.ts` depuis avant ce lot.
+
+**Épreuves** : les 45 tests des 12 specs listées au ticket rejoués un par un (`CI=1 --workers=1`) — verts ;
+`pnpm test` (6595, +2 pour le nouveau gardien), `pnpm test:isolation` (2676), `CI=1 pnpm verify` (format,
+typecheck, lint, test, test:isolation, build) — tous verts. Poids des trois routes nommées au ticket après
+`pnpm build` : `/interventions` 191 kB, `/interventions/[id]` 198 kB, `/interventions/nouvelle` 188 kB —
+identiques à la mesure du §2 ci-dessus, aucune route n'a grossi. `verify:full` laissé à la file.
+
+Aucune capture : aucun libellé visible ni aucune disposition d'écran n'a changé — seul le fichier qui porte
+une clé du dictionnaire a changé, et les textes qui n'apparaissaient plus réapparaissent identiques à ce
+qu'ils étaient avant 9LC2-DICTIONNAIRE-BUREAU-D1.
