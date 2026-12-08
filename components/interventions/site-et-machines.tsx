@@ -8,7 +8,7 @@ import {
   SelecteurRecherche,
   type OptionRecherche,
 } from "@/components/ui/selecteur-recherche";
-import { estCleTraduction, t } from "@/lib/i18n/fr";
+import { estCleTraduction, t } from "@/lib/i18n/domaines/back-office";
 import { etatMachineEstProposable } from "@/lib/machines/constantes";
 
 /**

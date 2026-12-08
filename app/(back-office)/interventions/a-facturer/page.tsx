@@ -9,7 +9,7 @@ import { RefusAcces } from "@/components/ui/refus-acces";
 import { OngletsRegistre } from "@/components/interventions/onglets-registre";
 import { peut, peutPleinement } from "@/lib/auth/habilitations";
 import { obtenirSession } from "@/lib/auth/session";
-import { t } from "@/lib/i18n/fr";
+import { t } from "@/lib/i18n/domaines/back-office";
 import { compterParVue } from "@/lib/interventions/depot";
 import { schemaRechercheInterventions } from "@/lib/interventions/saisie";
 

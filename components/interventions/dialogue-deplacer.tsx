@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { CaseACocher } from "@/components/ui/case-a-cocher";
 import { Dialogue } from "@/components/ui/dialogue";
-import { t } from "@/lib/i18n/fr";
+import { t } from "@/lib/i18n/domaines/back-office";
 
 const CLASSES_CHAMP =
   "border-input bg-background w-full min-w-0 rounded-md border px-3 py-2 font-normal";

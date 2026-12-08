@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 
 import { absenceCouvrant, type AbsenceDeclaree } from "@/lib/absences/periode";
 import { dateCivile } from "@/lib/calendar/fuseau";
-import { t } from "@/lib/i18n/fr";
+import { t } from "@/lib/i18n/domaines/back-office";
 
 /**
  * « PLANIFIER » ET « DÉPLACER » DISENT LE BLOCAGE AVANT L'ENVOI

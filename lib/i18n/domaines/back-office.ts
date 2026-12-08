@@ -465,6 +465,62 @@ export const backOffice = {
   "interventions.resultat": "interventions",
   "habilitations.site.titre": "Habilitations exigées",
   "habilitations.site.aucune": "Aucune habilitation exigée.",
+  "interventions.vide": "Aucune intervention enregistrée.",
+  "interventions.vide_filtre":
+    "Aucune intervention ne correspond à ces critères.",
+  "interventions.refus.periode_inversee":
+    "La fin de la période doit suivre son début.",
+  "interventions.refus.recherche_invalide":
+    "Ces critères de recherche ne se lisent pas. Effacez-les pour revoir tout le registre.",
+  "suites_a_donner.statut.qualifiee": "Qualifiée",
+  "suites_a_donner.statut.accord_attendu": "Accord attendu",
+  "suites_a_donner.statut.accord_recu": "Accord reçu",
+  "suites_a_donner.statut.sans_suite": "Sans suite",
+  "suites_a_donner.statut.a_replanifier": "À planifier",
+  "suites_a_donner.statut.cloturee": "Clôturée",
+  "interventions.selection.plusieurs_planifiees": "sont planifiées",
+  "intervention.habilitations.bloquante": "bloquante",
+  "intervention.bandeau.habilitation_suffixe": "exigée sur le",
+  "intervention.frise.etape_arretee": "suspendue",
+  "intervention.avant_cloture.rapport_valide": "Rapport validé",
+  "intervention.avant_cloture.signature":
+    "Signature du client, ou motif de son absence",
+  "intervention.avant_cloture.temps_mesure": "Temps mesuré",
+  "intervention.action.trouver_creneau": "Trouver un créneau",
+  "intervention.creation.planifier_maintenant": "Planifier maintenant",
+  "intervention.creation.prevenu_nomme_suffixe":
+    ", donneur d'ordre, reçoit un courriel quand l'intervention est planifiée.",
+  "intervention.valorisation.pas_encore":
+    "Pas encore valorisée : le montant sera calculé à la clôture.",
+  "intervention.valorisation.total_inconnu":
+    "Total inconnu : aucun taux horaire n'est plus lisible à la date de cette intervention.",
+  "intervention.realisation.aucun_segment":
+    "Aucun segment de travail enregistré : le compteur n'a pas encore tourné.",
+  "intervention.realisation.aucun_segment_termine":
+    "Aucun segment de travail enregistré.",
+  "intervention.chronologie.creation": "Créée",
+  "intervention.chronologie.enregistrement": "Enregistrée dans CODIPLAN",
+  "intervention.chronologie.suspension": "Suspendue",
+  "intervention.chronologie.reprise": "Reprise",
+  "intervention.chronologie.cloture": "Clôturée",
+  "intervention.chronologie.annulation": "Annulée",
+  "intervention.chronologie.temps_par_etat.en_cours_suffixe": "en cours",
+  "machine.changer_etat.confirmer": "Changer l'état",
+  "intervention.pret.signature_effacer_action": "Effacer la signature",
+  "intervention.pret.champ_motif_absence_signature":
+    "Motif, si le prêt est remis sans signature",
+  "intervention.pret.signe": "Signé",
+  "intervention.pret.non_signe": "Remis sans signature",
+  "habilitations.site.bloquant": "Bloquante",
+  "habilitations.site.avertissement": "Avertissement seulement",
+  "interventions.ordre.toutes": "sans date en tête, puis la plus récente",
+  "interventions.ordre.a_planifier": "priorité, puis la plus ancienne",
+  "interventions.ordre.aujourdhui": "par heure",
+  "interventions.ordre.en_retard": "la plus ancienne d'abord",
+  "interventions.ordre.en_cours": "par heure prévue",
+  "interventions.ordre.bloquees": "suspendue depuis le plus longtemps d'abord",
+  "interventions.ordre.a_controler": "date prévue, la plus ancienne d'abord",
+  "interventions.ordre.recente_en_tete": "la plus récente en tête",
 } as const;
 
 const backOfficeEtPartage = { ...partage, ...backOffice } as const;

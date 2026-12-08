@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { t } from "@/lib/i18n/fr";
+import { t } from "@/lib/i18n/domaines/back-office";
 import { libelleChampFacultatif } from "@/lib/i18n/obligatoire";
 
 /**

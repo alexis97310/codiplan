@@ -656,28 +656,7 @@ export const reste = {
   "imports.refus.erreur_serveur":
     "Une erreur est survenue pendant l'enregistrement. Rien n'a été modifié : réessayez.",
   "planning.titre": "Planning des techniciens",
-  "interventions.vide": "Aucune intervention enregistrée.",
-  "interventions.vide_filtre":
-    "Aucune intervention ne correspond à ces critères.",
-  "interventions.refus.periode_inversee":
-    "La fin de la période doit suivre son début.",
-  "interventions.refus.recherche_invalide":
-    "Ces critères de recherche ne se lisent pas. Effacez-les pour revoir tout le registre.",
-  "interventions.ordre.toutes": "sans date en tête, puis la plus récente",
-  "interventions.ordre.a_planifier": "priorité, puis la plus ancienne",
-  "interventions.ordre.aujourdhui": "par heure",
-  "interventions.ordre.en_retard": "la plus ancienne d'abord",
-  "interventions.ordre.en_cours": "par heure prévue",
-  "interventions.ordre.bloquees": "suspendue depuis le plus longtemps d'abord",
-  "interventions.ordre.a_controler": "date prévue, la plus ancienne d'abord",
-  "interventions.ordre.recente_en_tete": "la plus récente en tête",
   "interventions.resume.tri": "tri",
-  "suites_a_donner.statut.qualifiee": "Qualifiée",
-  "suites_a_donner.statut.accord_attendu": "Accord attendu",
-  "suites_a_donner.statut.accord_recu": "Accord reçu",
-  "suites_a_donner.statut.sans_suite": "Sans suite",
-  "suites_a_donner.statut.a_replanifier": "À planifier",
-  "suites_a_donner.statut.cloturee": "Clôturée",
   "suites_a_donner.refus.inconnue": "Cette suite à donner n'existe pas.",
   "suites_a_donner.refus.deja_qualifiee":
     "Cette intervention porte déjà une suite à donner.",
@@ -704,7 +683,6 @@ export const reste = {
   "9k10.e2e.numero_serie": "SN-9K10-MACHINE",
   "9k10.e2e.contact_nom": "9K10 contact origine",
   "9k10.e2e.reference_client": "BON-9K10",
-  "interventions.selection.plusieurs_planifiees": "sont planifiées",
   "statistiques.titre": "Charge par technicien",
   "statistiques.sous_titre":
     "Sur la période affichée, et par établissement : c'est le calendrier de l'établissement qui donne les heures ouvrables.",
@@ -751,7 +729,6 @@ export const reste = {
   "statistiques.charge_incomplete_lien": "Voir celles à venir, sans durée →",
   "absence.refus.inconnue":
     "Cette absence n'existe pas, ou elle n'est pas dans votre périmètre.",
-  "intervention.habilitations.bloquante": "bloquante",
   "intervention.avertissement.habilitation":
     "Ce technicien ne détient pas toutes les exigences NON bloquantes de ce lieu. L'affectation est acceptée ; le détail est sur la fiche.",
   "intervention.avertissement.hors_ouverture":
@@ -782,30 +759,12 @@ export const reste = {
     "Le technicien a été prévenu de l'annulation par courriel.",
   "intervention.avertissement.courriel_technicien_annulation_non_parti":
     "Le courriel au technicien n'a pas pu être envoyé. L'annulation est faite quand même.",
-  "intervention.bandeau.habilitation_suffixe": "exigée sur le",
-  "intervention.frise.etape_arretee": "suspendue",
   "intervention.creneau": "Créneau",
   "intervention.actions.titre": "Actions",
-  "intervention.avant_cloture.rapport_valide": "Rapport validé",
-  "intervention.avant_cloture.signature":
-    "Signature du client, ou motif de son absence",
-  "intervention.avant_cloture.temps_mesure": "Temps mesuré",
-  "intervention.action.trouver_creneau": "Trouver un créneau",
   "ui.aide_champ.symbole": "?",
   "ui.menu_plus.titre": "Plus d'actions",
   "ui.champ_fichier.choisir": "Choisir un fichier",
   "ui.champ_fichier.aucun": "Aucun fichier choisi",
-  "intervention.creation.planifier_maintenant": "Planifier maintenant",
-  "intervention.creation.prevenu_nomme_suffixe":
-    ", donneur d'ordre, reçoit un courriel quand l'intervention est planifiée.",
-  "intervention.valorisation.sans_droit":
-    "Votre rôle ne donne pas accès aux montants de vente.",
-  "intervention.valorisation.pas_encore":
-    "Pas encore valorisée : le montant sera calculé à la clôture.",
-  "intervention.valorisation.total_inconnu":
-    "Total inconnu : aucun taux horaire n'est plus lisible à la date de cette intervention.",
-  "intervention.valorisation.desactive_par_societe":
-    "Affichage des montants désactivé par votre société.",
   "intervention.majoration.creneau_absent":
     "Aucun créneau n'est posé : la majoration hors ouverture se lit sur le créneau, et non sur le temps passé.",
   "intervention.majoration.main_doeuvre_absente":
@@ -853,18 +812,7 @@ export const reste = {
   "tarification.conditions.non_facturable.recensement":
     "Intervention non facturée (recensement).",
   "intervention.suspension.titre": "Suspendre l'intervention",
-  "intervention.realisation.aucun_segment":
-    "Aucun segment de travail enregistré : le compteur n'a pas encore tourné.",
-  "intervention.realisation.aucun_segment_termine":
-    "Aucun segment de travail enregistré.",
   "intervention.export_colonne_temps_valide_minutes": "Temps validé (minutes)",
-  "intervention.chronologie.creation": "Créée",
-  "intervention.chronologie.enregistrement": "Enregistrée dans CODIPLAN",
-  "intervention.chronologie.suspension": "Suspendue",
-  "intervention.chronologie.reprise": "Reprise",
-  "intervention.chronologie.cloture": "Clôturée",
-  "intervention.chronologie.annulation": "Annulée",
-  "intervention.chronologie.temps_par_etat.en_cours_suffixe": "en cours",
   "intervention.bon.refus.non_terminee":
     "Le bon sera disponible une fois l'intervention terminée.",
   "intervention.bon.prestations_titre": "Prestations réalisées",
@@ -1452,7 +1400,6 @@ export const reste = {
     "La réponse n'est pas arrivée : vérifiez la fiche (ou cherchez le n° de série) avant de réessayer.",
   "machine.creee": "La fiche machine est créée.",
   "machine.modifiee": "La fiche machine est enregistrée.",
-  "machine.changer_etat.confirmer": "Changer l'état",
   "machine.changer_etat.confirmation_avant":
     "La machine sortira du parc actif, à l'état",
   "machine.changer_etat.confirmation_apres": ".",
@@ -1915,11 +1862,6 @@ export const reste = {
     "La date de retour ne peut pas précéder la date de sortie.",
   "intervention.pret.refus.pret_introuvable": "Ce prêt est introuvable.",
   "intervention.pret.refus.pret_deja_retourne": "Ce prêt a déjà été retourné.",
-  "intervention.pret.signature_effacer_action": "Effacer la signature",
-  "intervention.pret.champ_motif_absence_signature":
-    "Motif, si le prêt est remis sans signature",
-  "intervention.pret.signe": "Signé",
-  "intervention.pret.non_signe": "Remis sans signature",
   "intervention.pret.bon.titre": "Bon de prêt",
   "intervention.pret.bon.numero": "N°",
   "intervention.pret.bon.section_client": "Client",
@@ -2654,8 +2596,6 @@ export const reste = {
     "Aucune habilitation active à exiger — le référentiel n'en porte aucune.",
   "habilitations.site.exiger": "Habilitation",
   "habilitations.site.choisir": "Sélectionner une habilitation",
-  "habilitations.site.bloquant": "Bloquante",
-  "habilitations.site.avertissement": "Avertissement seulement",
   "habilitations.site.bloquant_case": "Bloquante",
   "habilitations.site.exiger_action": "Exiger",
   "habilitations.e2e.code": "EPR-01",

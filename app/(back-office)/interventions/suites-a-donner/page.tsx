@@ -11,7 +11,7 @@ import { Cellule, LignePleine, Tableau } from "@/components/ui/tableau";
 import { OngletsRegistre } from "@/components/interventions/onglets-registre";
 import { peutPleinement } from "@/lib/auth/habilitations";
 import { obtenirSession } from "@/lib/auth/session";
-import { estCleTraduction, t } from "@/lib/i18n/fr";
+import { estCleTraduction, t } from "@/lib/i18n/domaines/back-office";
 import { compterParVue } from "@/lib/interventions/depot";
 import { schemaRechercheInterventions } from "@/lib/interventions/saisie";
 import {

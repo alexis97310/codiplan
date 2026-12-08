@@ -4,7 +4,7 @@ import { useId } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Dialogue } from "@/components/ui/dialogue";
-import { t } from "@/lib/i18n/fr";
+import { t } from "@/lib/i18n/domaines/back-office";
 
 const CLASSES_CHAMP =
   "border-input bg-background w-full min-w-0 rounded-md border px-3 py-2 font-normal";

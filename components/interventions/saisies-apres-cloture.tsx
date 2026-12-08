@@ -1,6 +1,6 @@
 import { Carte } from "@/components/ui/carte";
 import { type Annuaire } from "@/lib/auth/annuaire";
-import { t } from "@/lib/i18n/fr";
+import { t } from "@/lib/i18n/domaines/back-office";
 import { type SaisieApresClotureAffichee } from "@/lib/interventions/saisie-tardive";
 
 /** Le tiret qu'une identité introuvable affiche — même choix que le reste de la fiche. */

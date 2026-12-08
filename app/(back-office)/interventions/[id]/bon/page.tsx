@@ -28,7 +28,7 @@ import {
 } from "@/lib/calendar/fuseau";
 import { enDuree } from "@/lib/calendar/duree";
 import { estUuid } from "@/lib/identifiant";
-import { t } from "@/lib/i18n/fr";
+import { t } from "@/lib/i18n/domaines/back-office";
 import { mot } from "@/lib/i18n/vocabulaire";
 import { lireBonIntervention } from "@/lib/interventions/bon";
 import { peutGenererLeBon } from "@/lib/interventions/cycle-de-vie";

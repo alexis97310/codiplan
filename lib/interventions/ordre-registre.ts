@@ -1,6 +1,6 @@
 import type { Prisma } from "@prisma/client";
 
-import type { CleTraduction } from "@/lib/i18n/fr";
+import type { CleTraductionBackOffice } from "@/lib/i18n/domaines/back-office";
 
 import type { VueRegistre } from "./saisie";
 
@@ -38,7 +38,7 @@ import type { VueRegistre } from "./saisie";
  */
 export type OrdreRegistre = {
   readonly orderBy: readonly Prisma.InterventionOrderByWithRelationInput[];
-  readonly cleTri: CleTraduction;
+  readonly cleTri: CleTraductionBackOffice;
 };
 
 const DEPARTAGE: Prisma.InterventionOrderByWithRelationInput = { id: "desc" };

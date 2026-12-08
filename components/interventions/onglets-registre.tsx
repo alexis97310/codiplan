@@ -1,5 +1,5 @@
 import { Onglets, type EtatOnglet } from "@/components/ui/onglets";
-import { t } from "@/lib/i18n/fr";
+import { t } from "@/lib/i18n/domaines/back-office";
 import type { ComptesRegistre } from "@/lib/interventions/depot";
 import type { VueRegistre } from "@/lib/interventions/saisie";
 

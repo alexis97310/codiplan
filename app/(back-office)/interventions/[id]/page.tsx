@@ -103,7 +103,7 @@ import {
   estSansMontantClient,
   mentionNonFacturee,
 } from "@/lib/tarification/conditions";
-import { estCleTraduction, t } from "@/lib/i18n/fr";
+import { estCleTraduction, t } from "@/lib/i18n/domaines/back-office";
 import { estReferenceErreur } from "@/lib/reference-erreur";
 import { mot } from "@/lib/i18n/vocabulaire";
 import {

@@ -3,7 +3,7 @@
 import { Button } from "@/components/ui/button";
 import { CaseACocher } from "@/components/ui/case-a-cocher";
 import { Dialogue } from "@/components/ui/dialogue";
-import { t } from "@/lib/i18n/fr";
+import { t } from "@/lib/i18n/domaines/back-office";
 
 /**
  * LE DIALOGUE « TRANSMETTRE À <TECHNICIEN> ? » (9ES-TP-UX4-3-FICHE-GESTES-2,

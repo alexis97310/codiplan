@@ -1,6 +1,5 @@
 import { niveau } from "@/lib/auth/habilitations";
 import { type Role } from "@/lib/auth/roles";
-import { type CleTraduction } from "@/lib/i18n/fr";
 
 /**
  * QUI VOIT LA VALORISATION — la ligne « voir les montants de vente » de la
@@ -49,7 +48,12 @@ import { type CleTraduction } from "@/lib/i18n/fr";
  */
 export type AccesAuxMontants =
   | { readonly montre: true }
-  | { readonly montre: false; readonly cle: CleTraduction };
+  | {
+      readonly montre: false;
+      readonly cle:
+        | "intervention.valorisation.desactive_par_societe"
+        | "intervention.valorisation.sans_droit";
+    };
 
 /**
  * LE RÉGLAGE DE SOCIÉTÉ PASSE AVANT LE RÔLE (9I8-AFFICHAGE-DES-MONTANTS,

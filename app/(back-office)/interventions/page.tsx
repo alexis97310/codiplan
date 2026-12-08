@@ -39,7 +39,7 @@ import {
 } from "@/lib/calendar/fuseau";
 import { schemaFuseau } from "@/lib/calendar/fuseau-saisie";
 import { avecContexteApplicatif } from "@/lib/db/client";
-import { estCleTraduction, t } from "@/lib/i18n/fr";
+import { estCleTraduction, t } from "@/lib/i18n/domaines/back-office";
 import {
   compterInterventions,
   compterParVue,

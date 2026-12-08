@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { CaseACocher } from "@/components/ui/case-a-cocher";
 import { Dialogue } from "@/components/ui/dialogue";
 import { enDuree } from "@/lib/calendar/duree";
-import { t } from "@/lib/i18n/fr";
+import { t } from "@/lib/i18n/domaines/back-office";
 import { explicationRegle } from "@/lib/interventions/presentation-partagee";
 import type { RegleArrondi } from "@/lib/tarification/valorisation";
 

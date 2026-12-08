@@ -10,7 +10,7 @@ import { BarreActionCollee } from "@/components/ui/action-primaire";
 import { Choix } from "@/components/ui/choix";
 import { SectionFormulaire } from "@/components/ui/section-formulaire";
 import { obtenirSession } from "@/lib/auth/session";
-import { estCleTraduction, t } from "@/lib/i18n/fr";
+import { estCleTraduction, t } from "@/lib/i18n/domaines/back-office";
 import {
   libelleChampFacultatif,
   libelleChampObligatoire,

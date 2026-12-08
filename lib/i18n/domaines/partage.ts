@@ -318,6 +318,10 @@ export const partage = {
   "role.adv": "ADV",
   "role.technicien": "Technicien",
   "role.client": "Client",
+  "intervention.valorisation.sans_droit":
+    "Votre rôle ne donne pas accès aux montants de vente.",
+  "intervention.valorisation.desactive_par_societe":
+    "Affichage des montants désactivé par votre société.",
 } as const;
 
 export type CleTraductionPartage = keyof typeof partage;

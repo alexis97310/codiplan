@@ -3,7 +3,11 @@
 import { useState } from "react";
 
 import type { Fuseau } from "@/lib/calendar/fuseau";
-import { t, type CleTraduction } from "@/lib/i18n/fr";
+import {
+  estCleTraduction,
+  t,
+  type CleTraductionBackOffice,
+} from "@/lib/i18n/domaines/back-office";
 import { cn } from "@/lib/utils";
 
 import { FenetrePose } from "@/components/planning/fenetre-pose";
@@ -55,7 +59,7 @@ export function TrouverCreneau({
    * l'ouvre sous « Planifier maintenant », jamais une seconde ouverture
    * écrite à part.
    */
-  libelleBouton?: CleTraduction;
+  libelleBouton?: CleTraductionBackOffice;
   /**
    * « + CRÉER ICI » (PG-D5-CREER-ICI) — FACULTATIF, faux par défaut : sans
    * lui, la fenêtre s'ouvre au clic, exactement comme avant ce ticket.
@@ -74,7 +78,7 @@ export function TrouverCreneau({
   primaire?: boolean;
 }>) {
   const [ouverte, setOuverte] = useState(ouverteAuDepart);
-  const [refus, setRefus] = useState<CleTraduction | null>(null);
+  const [refus, setRefus] = useState<CleTraductionBackOffice | null>(null);
 
   async function confirmer(main: EnMain, cible: CibleDeDepot) {
     const issue = await posterDeplacement(main, cible);
@@ -93,7 +97,11 @@ export function TrouverCreneau({
         window.location.assign(urlDeRechargement(issue.avertissements));
         return;
       case "refuse":
-        setRefus(issue.cle);
+        setRefus(
+          estCleTraduction(issue.cle)
+            ? issue.cle
+            : "intervention.refus.inconnue",
+        );
         return;
       case "erreur_serveur":
       case "connexion_interrompue":

@@ -23,7 +23,11 @@ import {
   machinesAffichees,
 } from "@/lib/interventions/presentation-partagee";
 import { enRetard, type LigneEnRetard } from "@/lib/interventions/retard";
-import { estCleTraduction, t, type CleTraduction } from "@/lib/i18n/fr";
+import {
+  estCleTraduction,
+  t,
+  type CleTraductionBackOffice,
+} from "@/lib/i18n/domaines/back-office";
 import { mot, motDansUnePhrase } from "@/lib/i18n/vocabulaire";
 import type { IssueSignature } from "@/lib/interventions/saisie";
 import { quiTravaille } from "@/lib/interventions/personnes";
@@ -1180,7 +1184,7 @@ export function dateLocale(instant: Date, fuseau: Fuseau): string {
 
 /** Un évènement de la chronologie — un libellé (clé du dictionnaire) et son instant. */
 export type EvenementChronologie = {
-  readonly cle: CleTraduction;
+  readonly cle: CleTraductionBackOffice;
   readonly instant: Date;
 };
 
@@ -1358,7 +1362,9 @@ export function tempsParEtatAffiche(
  * avenir que ces deux statuts n'ont plus. Le texte d'origine reste exact
  * pour tout autre statut, où le compteur peut encore tourner.
  */
-export function texteSansSegment(statut: StatutIntervention): CleTraduction {
+export function texteSansSegment(
+  statut: StatutIntervention,
+): CleTraductionBackOffice {
   return statut === "cloturee" || statut === "annulee"
     ? "intervention.realisation.aucun_segment_termine"
     : "intervention.realisation.aucun_segment";
@@ -1859,7 +1865,7 @@ export type EtatEtapeFiche = "faite" | "courante" | "arretee" | "a_venir";
 export type EtapeFiche = {
   readonly cle: StatutIntervention;
   readonly etat: EtatEtapeFiche;
-  readonly precision?: CleTraduction;
+  readonly precision?: CleTraductionBackOffice;
 };
 
 export function etapesDeLIntervention(
