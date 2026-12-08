@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { fr, reste } from "@/lib/i18n/fr";
+import { backOffice } from "@/lib/i18n/domaines/back-office";
 import { partage } from "@/lib/i18n/domaines/partage";
 import { sansSession } from "@/lib/i18n/domaines/sans-session";
 import { terrain } from "@/lib/i18n/domaines/terrain";
@@ -27,7 +28,8 @@ describe("dictionnaire par domaine, sans collision silencieuse (9LBU)", () => {
       Object.keys(reste).length +
       Object.keys(partage).length +
       Object.keys(terrain).length +
-      Object.keys(sansSession).length;
+      Object.keys(sansSession).length +
+      Object.keys(backOffice).length;
 
     expect(sourcesCount).toBe(Object.keys(fr).length);
   });
@@ -40,6 +42,7 @@ describe("dictionnaire par domaine, sans collision silencieuse (9LBU)", () => {
       ["partage", partage],
       ["terrain", terrain],
       ["sansSession", sansSession],
+      ["backOffice", backOffice],
     ];
 
     const proprietaire = new Map<string, string>();
@@ -71,6 +74,13 @@ describe("dictionnaire par domaine, sans collision silencieuse (9LBU)", () => {
 
   it("sans-session.ts ne redéclare aucune clé déjà portée par partage.ts", () => {
     const doublons = Object.keys(sansSession).filter((cle) =>
+      Object.hasOwn(partage, cle),
+    );
+    expect(doublons).toEqual([]);
+  });
+
+  it("back-office.ts ne redéclare aucune clé déjà portée par partage.ts", () => {
+    const doublons = Object.keys(backOffice).filter((cle) =>
       Object.hasOwn(partage, cle),
     );
     expect(doublons).toEqual([]);
